@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10초 떡상 주제 발굴기</title>
+<style>
+  :root {
+    --bg: #111418;
+    --panel: #1b2027;
+    --line: #2c333d;
+    --text: #eef1f5;
+    --dim: #9aa4b2;
+    --accent: #4f9cff;
+    --red: #ff5a5a;
+    --red-bg: rgba(255, 90, 90, 0.13);
+    --orange: #ffa53d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 32px; margin: 0 0 4px; }
+  .sub { color: var(--dim); margin: 0 0 20px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  details.panel > summary {
+    cursor: pointer;
+    font-weight: bold;
+    list-style: none;
+  }
+  details.panel > summary::-webkit-details-marker { display: none; }
+  details.panel > summary::before { content: "▶ "; color: var(--dim); }
+  details.panel[open] > summary::before { content: "▼ "; }
+  .keystate { color: var(--dim); font-weight: normal; margin-left: 6px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  input[type=text], input[type=password], input[type=number], select {
+    background: #0c0f13;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 18px;
+    min-width: 0;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  #keyword { flex: 1 1 260px; font-size: 20px; }
+  #apiKey { flex: 1 1 260px; }
+  button {
+    background: var(--accent);
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); font-weight: normal; }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  .hint { color: var(--dim); font-size: 15px; margin: 8px 0 0; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; }
+  .opts label { display: flex; flex-direction: column; gap: 4px; color: var(--dim); font-size: 16px; }
+  .opts label.check { flex-direction: row; align-items: center; gap: 10px; color: var(--text); font-size: 17px; }
+  .opts input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); }
+  #msg { display: none; padding: 14px 16px; border-radius: 10px; margin-bottom: 16px; white-space: pre-line; }
+  #msg.err { display: block; background: var(--red-bg); border: 1px solid var(--red); }
+  #msg.info { display: block; background: #182335; border: 1px solid var(--accent); }
+  #status { color: var(--dim); margin: 0 0 10px; min-height: 1.5em; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { color: var(--dim); font-size: 15px; font-weight: normal; white-space: nowrap; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td.rank { color: var(--dim); text-align: center; }
+  img.thumb { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; display: block; background: #000; }
+  a.title { color: var(--text); text-decoration: none; font-weight: bold; }
+  a.title:hover { text-decoration: underline; }
+  .badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #ff0033;
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+    vertical-align: middle;
+  }
+  tr.hot { background: var(--red-bg); }
+  .ratio { font-weight: bold; }
+  .r10 { color: var(--red); }
+  .r5 { color: var(--orange); }
+  footer { color: var(--dim); font-size: 15px; margin-top: 24px; }
+
+  /* 휴대폰: 표를 카드처럼 */
+  @media (max-width: 760px) {
+    body { font-size: 17px; }
+    h1 { font-size: 26px; }
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; padding: 8px 10px; }
+    td { border: 0; padding: 4px 0; text-align: left !important; }
+    td[data-label]::before { content: attr(data-label) "  "; color: var(--dim); font-size: 14px; }
+    td.rank { text-align: left; }
+    img.thumb { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>10초 떡상 주제 발굴기</h1>
+  <p class="sub">키워드를 넣으면 최근에 구독자보다 훨씬 많이 본 유튜브 영상을 찾아 줍니다.</p>
+
+  <details class="panel" id="keyBox">
+    <summary>API 키 <span class="keystate" id="keyState"></span></summary>
+    <div class="row">
+      <input type="password" id="apiKey" placeholder="YouTube Data API v3 키를 붙여 넣으세요" autocomplete="off" spellcheck="false">
+      <button type="button" id="saveKey">저장</button>
+      <button type="button" class="ghost" id="delKey">지우기</button>
+    </div>
+    <p class="hint">키는 이 컴퓨터의 이 브라우저에만 저장됩니다. 파일 안에는 적히지 않습니다.</p>
+  </details>
+
+  <div class="panel">
+    <div class="row" style="margin-top:0">
+      <input type="text" id="keyword" placeholder="키워드 (예: 캠핑 요리)" enterkeyhint="search">
+      <button type="button" id="go">찾기</button>
+    </div>
+  </div>
+
+  <div class="panel opts">
+    <label>기간
+      <select id="days">
+        <option value="1">1일</option>
+        <option value="3">3일</option>
+        <option value="7" selected>7일</option>
+        <option value="14">14일</option>
+        <option value="30">30일</option>
+        <option value="90">90일</option>
+      </select>
+    </label>
+    <label>최소 조회수
+      <input type="number" id="minViews" value="10000" min="0" step="1000" inputmode="numeric">
+    </label>
+    <label>최대 구독자 (빈칸 = 제한 없음)
+      <input type="number" id="maxSubs" placeholder="제한 없음" min="0" step="1000" inputmode="numeric">
+    </label>
+    <label class="check"><input type="checkbox" id="noLongLive" checked> 1시간 넘는 라이브 다시보기 빼기</label>
+    <label class="check"><input type="checkbox" id="withShorts" checked> 쇼츠 포함</label>
+  </div>
+
+  <div id="msg"></div>
+  <p id="status"></p>
+
+  <table id="result" hidden>
+    <thead>
+      <tr>
+        <th>순위</th><th>썸네일</th><th>영상 제목</th><th>채널 이름</th>
+        <th class="num">구독자</th><th class="num">조회수</th><th class="num">배율</th><th>올린 날</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <footer>
+    키워드 한 번에 약 200 단위 사용, 무료 하루 한도 10,000 단위<br>
+    배율 = 조회수 ÷ 채널 구독자. '쇼츠'는 3분 이하 영상을 쇼츠로 추정한 표시입니다.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY_NAME = "ttb_youtube_api_key";
+  var API = "https://www.googleapis.com/youtube/v3/";
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- API 키 ----------
+  function getKey() { try { return localStorage.getItem(KEY_NAME) || ""; } catch (e) { return ""; } }
+  function refreshKeyBox() {
+    var has = !!getKey();
+    $("keyState").textContent = has ? "· 저장됨" : "· 없음";
+    $("keyBox").open = !has;
+    $("apiKey").value = "";
+    $("apiKey").placeholder = has ? "저장된 키가 있습니다 (바꾸려면 새 키를 넣고 저장)" : "YouTube Data API v3 키를 붙여 넣으세요";
+  }
+  $("saveKey").addEventListener("click", function () {
+    var v = $("apiKey").value.trim();
+    if (!v) { showMsg("err", "키 입력칸이 비어 있어요."); return; }
+    try { localStorage.setItem(KEY_NAME, v); } catch (e) { showMsg("err", "이 브라우저에 키를 저장할 수 없어요."); return; }
+    refreshKeyBox();
+    showMsg("info", "키를 저장했어요.");
+  });
+  $("apiKey").addEventListener("keydown", function (e) { if (e.key === "Enter") $("saveKey").click(); });
+  $("delKey").addEventListener("click", function () {
+    try { localStorage.removeItem(KEY_NAME); } catch (e) {}
+    refreshKeyBox();
+    showMsg("info", "저장된 키를 지웠어요.");
+  });
+
+  // ---------- 화면 도우미 ----------
+  function showMsg(kind, text) { var m = $("msg"); m.className = kind; m.textContent = text; }
+  function clearMsg() { var m = $("msg"); m.className = ""; m.textContent = ""; }
+  function comma(n) { return Number(n).toLocaleString("ko-KR"); }
+  function ratioText(r) {
+    if (r >= 100) return comma(Math.round(r)) + "배";
+    return r.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "배";
+  }
+  function dateText(iso) {
+    var d = new Date(iso);
+    return d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0");
+  }
+  // ISO 8601 길이(PT1H2M3S, P1DT2H 등) → 초
+  function seconds(dur) {
+    var m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(dur || "");
+    if (!m) return 0;
+    return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0);
+  }
+  function chunks(arr, size) {
+    var out = [];
+    for (var i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+    return out;
+  }
+
+  // ---------- API 호출 ----------
+  function ApiError(message) { this.message = message; }
+  function call(endpoint, params, key) {
+    var q = new URLSearchParams(params);
+    q.set("key", key);
+    return fetch(API + endpoint + "?" + q.toString())
+      .catch(function () { throw new ApiError("인터넷에 연결할 수 없어요."); })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok || data.error) {
+            var e = data.error || {};
+            var reason = e.errors && e.errors[0] && e.errors[0].reason ? " (" + e.errors[0].reason + ")" : "";
+            throw new ApiError((e.message || ("HTTP " + res.status)) + reason);
+          }
+          return data;
+        });
+      });
+  }
+
+  async function search() {
+    clearMsg();
+    var key = getKey();
+    if (!key) {
+      $("keyBox").open = true;
+      $("apiKey").focus();
+      showMsg("err", "먼저 API 키를 넣어 주세요");
+      return;
+    }
+    var kw = $("keyword").value.trim();
+    if (!kw) { showMsg("err", "키워드를 넣어 주세요."); $("keyword").focus(); return; }
+
+    var days = Number($("days").value) || 7;
+    var minViews = Number($("minViews").value) || 0;
+    var maxSubsRaw = $("maxSubs").value.trim();
+    var maxSubs = maxSubsRaw === "" ? Infinity : Number(maxSubsRaw);
+    var noLongLive = $("noLongLive").checked;
+    var withShorts = $("withShorts").checked;
+
+    var started = performance.now();
+    $("go").disabled = true;
+    $("status").textContent = "찾는 중…";
+    $("result").hidden = true;
+    $("rows").textContent = "";
+
+    try {
+      // 1) search.list — 최대 2쪽(100개)
+      var after = new Date(Date.now() - days * 86400000).toISOString().replace(/\.\d{3}Z$/, "Z");
+      var ids = [];
+      var pageToken = "";
+      for (var page = 0; page < 2; page++) {
+        var p = {
+          part: "id", q: kw, type: "video", order: "viewCount",
+          publishedAfter: after, regionCode: "KR", relevanceLanguage: "ko", maxResults: "50"
+        };
+        if (pageToken) p.pageToken = pageToken;
+        var s = await call("search", p, key);
+        (s.items || []).forEach(function (it) {
+          if (it.id && it.id.videoId && ids.indexOf(it.id.videoId) < 0) ids.push(it.id.videoId);
+        });
+        pageToken = s.nextPageToken || "";
+        if (!pageToken) break;
+      }
+
+      // 2) videos.list — 50개씩
+      var videos = [];
+      for (var c of chunks(ids, 50)) {
+        var v = await call("videos", {
+          part: "snippet,statistics,contentDetails,liveStreamingDetails", id: c.join(",")
+        }, key);
+        videos = videos.concat(v.items || []);
+      }
+
+      // 3) channels.list — 50개씩
+      var chIds = [];
+      videos.forEach(function (v) {
+        var id = v.snippet && v.snippet.channelId;
+        if (id && chIds.indexOf(id) < 0) chIds.push(id);
+      });
+      var subs = {};
+      for (var cc of chunks(chIds, 50)) {
+        var ch = await call("channels", { part: "statistics", id: cc.join(",") }, key);
+        (ch.items || []).forEach(function (it) {
+          var st = it.statistics || {};
+          if (st.hiddenSubscriberCount) return;          // 구독자 숨긴 채널 제외
+          var n = Number(st.subscriberCount || 0);
+          if (n > 0) subs[it.id] = n;                     // 구독자 0 채널 제외
+        });
+      }
+
+      // 4) 거르기 + 배율
+      var rows = [];
+      videos.forEach(function (v) {
+        var sn = v.snippet || {}, st = v.statistics || {}, cd = v.contentDetails || {};
+        if (sn.liveBroadcastContent && sn.liveBroadcastContent !== "none") return; // 지금 라이브·예정 제외
+        var sub = subs[sn.channelId];
+        if (!sub) return;
+        var views = Number(st.viewCount || 0);
+        if (views < minViews) return;
+        if (sub > maxSubs) return;
+        var sec = seconds(cd.duration);
+        if (noLongLive && v.liveStreamingDetails && sec > 3600) return;
+        var isShort = sec > 0 && sec <= 180;
+        if (!withShorts && isShort) return;
+        var th = sn.thumbnails || {};
+        rows.push({
+          id: v.id, title: sn.title || "", channel: sn.channelTitle || "", channelId: sn.channelId,
+          subs: sub, views: views, ratio: views / sub, date: sn.publishedAt,
+          thumb: (th.medium || th.high || th.default || {}).url || "", isShort: isShort
+        });
+      });
+      rows.sort(function (a, b) { return b.ratio - a.ratio; });
+
+      var secs = ((performance.now() - started) / 1000).toFixed(1);
+      $("status").textContent = "영상 " + comma(ids.length) + "개 중 " + comma(rows.length) + "개 · 걸린 시간 " + secs + "초";
+
+      if (!rows.length) {
+        showMsg("info", "조건에 맞는 영상이 없어요. 최소 조회수를 낮추거나 기간을 늘려 보세요");
+        return;
+      }
+      render(rows);
+    } catch (e) {
+      $("status").textContent = "";
+      var text = e instanceof ApiError ? e.message : String(e && e.message || e);
+      showMsg("err", "오류: " + text + "\n키가 맞는지, 구글 클라우드에서 YouTube Data API v3를 '사용'으로 켰는지 확인하세요");
+    } finally {
+      $("go").disabled = false;
+    }
+  }
+
+  function td(label, cls) {
+    var el = document.createElement("td");
+    if (label) el.setAttribute("data-label", label);
+    if (cls) el.className = cls;
+    return el;
+  }
+
+  function render(rows) {
+    var body = $("rows");
+    var frag = document.createDocumentFragment();
+    rows.forEach(function (r, i) {
+      var tr = document.createElement("tr");
+      if (r.ratio >= 10) tr.className = "hot";
+      var url = "https://www.youtube.com/watch?v=" + encodeURIComponent(r.id);
+
+      var c1 = td("순위", "rank"); c1.textContent = String(i + 1);
+
+      var c2 = td(null);
+      if (r.thumb) {
+        var a0 = document.createElement("a"); a0.href = url; a0.target = "_blank"; a0.rel = "noopener noreferrer";
+        var img = document.createElement("img"); img.className = "thumb"; img.loading = "lazy"; img.alt = ""; img.src = r.thumb;
+        a0.appendChild(img); c2.appendChild(a0);
+      }
+
+      var c3 = td(null);
+      var a = document.createElement("a"); a.className = "title"; a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = r.title; c3.appendChild(a);
+      if (r.isShort) { var b = document.createElement("span"); b.className = "badge"; b.textContent = "쇼츠"; c3.appendChild(b); }
+
+      var c4 = td("채널");
+      var ca = document.createElement("a"); ca.href = "https://www.youtube.com/channel/" + encodeURIComponent(r.channelId);
+      ca.target = "_blank"; ca.rel = "noopener noreferrer"; ca.style.color = "inherit"; ca.textContent = r.channel;
+      c4.appendChild(ca);
+
+      var c5 = td("구독자", "num"); c5.textContent = comma(r.subs);
+      var c6 = td("조회수", "num"); c6.textContent = comma(r.views);
+      var c7 = td("배율", "num ratio" + (r.ratio >= 10 ? " r10" : r.ratio >= 5 ? " r5" : "")); c7.textContent = ratioText(r.ratio);
+      var c8 = td("올린 날"); c8.textContent = dateText(r.date);
+
+      [c1, c2, c3, c4, c5, c6, c7, c8].forEach(function (c) { tr.appendChild(c); });
+      frag.appendChild(tr);
+    });
+    body.appendChild(frag);
+    $("result").hidden = false;
+  }
+
+  $("go").addEventListener("click", search);
+  $("keyword").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) search(); });
+
+  refreshKeyBox();
+})();
+</script>
+</body>
+</html>
