@@ -1,0 +1,203 @@
+// 화면 전체 흐름 테스트: 실제 앱 번들(app.js)을 브라우저에 띄우고,
+// Anthropic API 는 가짜 스트리밍 응답으로 대신합니다. (API 키·비용 없이 실행)
+//   npm run build && npm test
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+
+// Playwright 는 전역 설치본을 씁니다(npm i -g playwright && npx playwright install chromium).
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const WWW = path.resolve(here, "../../app/src/main/assets/www");
+const FIXTURES = path.resolve(here, "fixtures");
+
+const SAMPLE = {
+  drawing: {
+    drawing_type: "구조평면도",
+    building_use: "단독주택",
+    structure_type: "철근콘크리트 벽식",
+    scale: "표기 없음",
+    overall_dimensions: "14,700 × 7,200 mm",
+    summary: "fck 24MPa, 슬래브 210mm, 벽 200mm인 철근콘크리트 구조평면도입니다.",
+  },
+  base_quantities: [
+    { item: "슬래브 면적", value: 98.04, unit: "㎡", basis: "(14.7+0.5)×6.0 + 5.8×1.2" },
+    { item: "외벽 길이", value: 43.8, unit: "m", basis: "14.7+7.2+5.8+1.2+8.9+6.0" },
+  ],
+  materials: [
+    { trade: "골조", name: "레미콘", spec: "25-24-150", unit: "㎥", quantity: 56.5, waste_rate: 1, basis: "슬래브 19.1 + 벽 33 + 보 4 + SS1 0.45", confidence: "medium" },
+    { trade: "골조", name: "이형철근", spec: "SD400 D10", unit: "ton", quantity: 3.98, waste_rate: 3, basis: "슬래브 1.27 + 벽 2.23 + 보 0.5", confidence: "low" },
+    { trade: "골조", name: "합판 거푸집", spec: "12mm, 3회 전용", unit: "㎡", quantity: 452, waste_rate: 0, basis: "슬래브 94 + 벽 330 + 보 28", confidence: "medium" },
+    { trade: "단열", name: "압출법 단열재 <b>", spec: "100mm", unit: "㎡", quantity: 100, waste_rate: 10, basis: "외벽 43.8×2.79 − 개구부 22", confidence: "low" },
+  ],
+  assumptions: ["층고 3.0m로 가정"],
+  warnings: ["상단 큰 개구부 치수는 판독 불가"],
+  missing_info: ["기초평면도", "벽 배근표"],
+  accuracy_note: "레미콘 ±10%, 철근 ±25% 수준",
+};
+
+/** Anthropic Messages 스트리밍(SSE) 응답 흉내 */
+function sseBody(json) {
+  const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+  const text = JSON.stringify(json);
+  const chunks = text.match(/.{1,120}/gs);
+  return [
+    ev("message_start", {
+      message: { id: "msg_test", type: "message", role: "assistant", model: "claude-opus-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 5000, output_tokens: 1 } },
+    }),
+    ev("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
+    ...chunks.map((c) => ev("content_block_delta", { index: 0, delta: { type: "text_delta", text: c } })),
+    ev("content_block_stop", { index: 0 }),
+    ev("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 900 } }),
+    ev("message_stop", {}),
+  ].join("");
+}
+
+let server, base, browser;
+
+before(async () => {
+  server = http.createServer((req, res) => {
+    const p = path.join(WWW, decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/$/, "/index.html"));
+    if (!p.startsWith(WWW) || !fs.existsSync(p)) return res.writeHead(404).end();
+    const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" }[path.extname(p)] ?? "application/octet-stream";
+    res.writeHead(200, { "content-type": `${type}; charset=utf-8` }).end(fs.readFileSync(p));
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  base = `http://127.0.0.1:${server.address().port}/`;
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+async function newPage({ apiKey = "sk-ant-test-key", respond } = {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  if (apiKey) {
+    await context.addInitScript((k) => localStorage.setItem("me.settings.v1", JSON.stringify({ apiKey: k, baseURL: "" })), apiKey);
+  }
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const requests = [];
+  await page.route("https://api.anthropic.com/**", async (route) => {
+    const req = route.request();
+    requests.push({ url: req.url(), headers: await req.allHeaders(), body: req.postDataJSON() });
+    await (respond ?? ((r) => r.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body: sseBody(SAMPLE) })))(route);
+  });
+  await page.goto(base);
+  return { page, context, errors, requests };
+}
+
+test("도면을 올리면 요청을 보내고 결과·CSV·기록을 보여준다", async () => {
+  const { page, context, errors, requests } = await newPage();
+  const btn = page.locator("#btn-run");
+  assert.equal(await btn.isDisabled(), true, "파일이 없으면 버튼이 비활성");
+
+  await page.setInputFiles("#in-files", [path.join(FIXTURES, "floorplan.jpg"), path.join(FIXTURES, "structure.png")]);
+  await page.waitForFunction(() => document.querySelectorAll(".file-item:not(.loading)").length === 2);
+  assert.equal(await btn.isDisabled(), false);
+
+  await page.click('[data-trade="골조(철근콘크리트)"]');
+  await page.fill("#opt-height", "3.0");
+  await btn.click();
+  await page.waitForSelector("#view-result:not([hidden])", { timeout: 15000 });
+
+  // 요청 내용 확인
+  assert.equal(requests.length, 1);
+  const { url, headers, body } = requests[0];
+  assert.match(url, /\/v1\/messages(\?|$)/);
+  assert.equal(body.model, "claude-opus-5-5");
+  assert.equal(body.stream, true);
+  assert.equal(body.fallbacks, "default");
+  assert.match(headers["anthropic-beta"], /server-side-fallback-2026-07-01/);
+  assert.equal(headers.authorization, "Bearer sk-ant-test-key");
+  assert.equal(headers["anthropic-dangerous-direct-browser-access"], "true");
+  assert.equal(body.output_config.format.type, "json_schema");
+  assert.equal(body.output_config.effort, "high");
+  const blocks = body.messages[0].content;
+  const images = blocks.filter((b) => b.type === "image");
+  assert.equal(images.length, 2);
+  assert.ok(images.every((b) => b.source.media_type === "image/jpeg" && b.source.data.length > 1000));
+  const userText = blocks.at(-1).text;
+  assert.match(userText, /골조\(철근콘크리트\)/);
+  assert.match(userText, /층고: 3\.0 m/);
+
+  // 결과 화면
+  const mats = page.locator(".mat");
+  assert.equal(await mats.count(), 4);
+  const first = await mats.first().locator(".mat-qty b").textContent();
+  assert.equal(first, "57.07"); // 56.5 × 1.01
+  assert.equal(await page.locator(".mat-name", { hasText: "압출법 단열재 <b>" }).count(), 1, "모델 출력은 글자 그대로 표시(HTML 해석 안 함)");
+  await mats.first().locator("[data-basis]").click();
+  assert.equal(await mats.first().locator(".basis").isVisible(), true);
+  await page.click('[data-seg="notes"]');
+  assert.match(await page.locator("#seg-notes").textContent(), /벽 배근표/);
+  await page.screenshot({ path: path.join(os.tmpdir(), "me-result.png"), fullPage: true });
+
+  // CSV 저장
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
+  const csv = fs.readFileSync(await download.path(), "utf8");
+  assert.ok(csv.startsWith("﻿"), "엑셀용 BOM");
+  assert.match(csv, /레미콘,25-24-150,㎥,56\.5,1,57\.07,보통/);
+  assert.match(download.suggestedFilename(), /^material_estimate_\d{8}_\d{4}\.csv$/);
+
+  // 기록
+  await page.click('.tab[data-tab="history"]');
+  assert.equal(await page.locator("#history-list li").count(), 1);
+  await page.click("#history-list li");
+  assert.equal(await page.locator("#view-result").isVisible(), true);
+
+  // 뒤로가기(Android 버튼과 같은 동작)
+  assert.equal(await page.evaluate(() => window.__onBack()), true);
+  assert.equal(await page.locator("#view-new").isVisible(), true);
+  assert.equal(await page.evaluate(() => window.__onBack()), false, "첫 화면에서는 앱 종료로 넘김");
+
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("API 키가 틀리면 알기 쉬운 오류를 보여준다", async () => {
+  const { page, context } = await newPage({
+    respond: (r) => r.fulfill({ status: 401, headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }) }),
+  });
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "floorplan.jpg"));
+  await page.waitForFunction(() => !document.querySelector("#btn-run").disabled);
+  await page.click("#btn-run");
+  await page.waitForSelector("#toast.error:not([hidden])");
+  assert.match(await page.locator("#toast").textContent(), /API 키가 올바르지 않습니다/);
+  assert.equal(await page.locator("#overlay").isHidden(), true);
+  await context.close();
+});
+
+test("키가 없으면 설정 화면으로 안내하고, 저장하면 유지된다", async () => {
+  const { page, context, requests } = await newPage({ apiKey: "" });
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "floorplan.jpg"));
+  await page.waitForFunction(() => !document.querySelector("#btn-run").disabled);
+  await page.click("#btn-run");
+  assert.equal(await page.locator("#view-settings").isVisible(), true);
+  assert.equal(requests.length, 0);
+  await page.fill("#set-key", "sk-ant-new");
+  await page.click("#btn-save-settings");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("me.settings.v1")).apiKey), "sk-ant-new");
+  await context.close();
+});
+
+test("분석 중 취소할 수 있다", async () => {
+  const { page, context } = await newPage({ respond: () => new Promise(() => {}) }); // 응답 없음
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "floorplan.jpg"));
+  await page.waitForFunction(() => !document.querySelector("#btn-run").disabled);
+  await page.click("#btn-run");
+  await page.waitForSelector("#overlay:not([hidden])");
+  await page.click("#btn-cancel");
+  await page.waitForSelector("#overlay", { state: "hidden" });
+  assert.match(await page.locator("#toast").textContent(), /취소/);
+  await context.close();
+});

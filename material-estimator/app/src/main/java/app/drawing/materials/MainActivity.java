@@ -1,0 +1,240 @@
+package app.drawing.materials;
+
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.FileProvider;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.webkit.WebViewAssetLoader;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * 앱 화면은 assets/www 의 웹 페이지입니다. 이 액티비티는 그 페이지를 띄우고
+ * 카메라·파일 선택·CSV 공유·뒤로가기만 Android 기능으로 연결합니다.
+ */
+public class MainActivity extends ComponentActivity {
+
+    private static final String HOST = "appassets.androidplatform.net";
+    private static final String START_URL = "https://" + HOST + "/assets/www/index.html";
+    private static final int NAVY = Color.rgb(0x1f, 0x3a, 0x5f);
+
+    private WebView webView;
+    private ValueCallback<Uri[]> pendingChooser;
+    private Uri pendingPhoto;
+
+    private final ActivityResultLauncher<Uri> takePicture =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), ok -> {
+                deliver(ok && pendingPhoto != null ? new Uri[]{pendingPhoto} : null);
+                pendingPhoto = null;
+            });
+
+    private final ActivityResultLauncher<Intent> pickFiles =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                Intent data = result.getData();
+                if (result.getResultCode() != RESULT_OK || data == null) {
+                    deliver(null);
+                    return;
+                }
+                ClipData clip = data.getClipData();
+                if (clip != null && clip.getItemCount() > 0) {
+                    Uri[] uris = new Uri[clip.getItemCount()];
+                    for (int i = 0; i < uris.length; i++) uris[i] = clip.getItemAt(i).getUri();
+                    deliver(uris);
+                } else if (data.getData() != null) {
+                    deliver(new Uri[]{data.getData()});
+                } else {
+                    deliver(null);
+                }
+            });
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        bars.setAppearanceLightStatusBars(false); // 남색 상단바 위 흰 아이콘
+        bars.setAppearanceLightNavigationBars(true);
+
+        // [상태바 높이 남색 영역] + [WebView] + [하단 시스템바/키보드 높이 흰 영역]
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.WHITE);
+        View top = new View(this);
+        top.setBackgroundColor(NAVY);
+        View bottom = new View(this);
+        bottom.setBackgroundColor(Color.WHITE);
+        webView = new WebView(this);
+        root.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+        root.addView(webView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(bottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+        setContentView(root);
+
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(sys.left, 0, sys.right, 0);
+            top.getLayoutParams().height = sys.top;
+            bottom.getLayoutParams().height = Math.max(sys.bottom, ime.bottom);
+            top.requestLayout();
+            bottom.requestLayout();
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        setUpWebView();
+        if (savedInstanceState != null) webView.restoreState(savedInstanceState);
+        else webView.loadUrl(START_URL);
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                webView.evaluateJavascript("(window.__onBack && window.__onBack()) === true", handled -> {
+                    if (!"true".equals(handled)) finish();
+                });
+            }
+        });
+    }
+
+    private void setUpWebView() {
+        boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        WebView.setWebContentsDebuggingEnabled(debuggable);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true); // 설정·기록 저장(localStorage)
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true); // 선택한 사진(content://) 읽기
+        s.setMediaPlaybackRequiresUserGesture(true);
+
+        // assets 를 https 주소로 제공해 일반 웹페이지처럼 동작하게 합니다.
+        WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .setDomain(HOST)
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return loader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                if (HOST.equals(url.getHost())) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, url)); // 외부 링크는 브라우저로
+                } catch (ActivityNotFoundException ignored) {
+                }
+                return true;
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (pendingChooser != null) pendingChooser.onReceiveValue(null);
+                pendingChooser = callback;
+                try {
+                    if (params.isCaptureEnabled()) openCamera();
+                    else openPicker(params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                    return true;
+                } catch (ActivityNotFoundException | IOException e) {
+                    deliver(null);
+                    Toast.makeText(MainActivity.this, "카메라나 파일 앱을 열 수 없습니다.", Toast.LENGTH_SHORT).show();
+                    return true;
+                }
+            }
+        });
+
+        webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
+    }
+
+    private void openCamera() throws IOException {
+        File dir = new File(getCacheDir(), "camera");
+        if (!dir.exists() && !dir.mkdirs()) throw new IOException("cache dir");
+        File photo = new File(dir, "drawing_" + System.currentTimeMillis() + ".jpg");
+        pendingPhoto = FileProvider.getUriForFile(this, getPackageName() + ".files", photo);
+        takePicture.launch(pendingPhoto);
+    }
+
+    private void openPicker(boolean multiple) {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "application/pdf"});
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple);
+        pickFiles.launch(Intent.createChooser(intent, "도면 선택"));
+    }
+
+    private void deliver(Uri[] uris) {
+        if (pendingChooser != null) {
+            pendingChooser.onReceiveValue(uris);
+            pendingChooser = null;
+        }
+    }
+
+    /** 웹 화면에서 window.AndroidBridge 로 부르는 기능 */
+    public class Bridge {
+        @JavascriptInterface
+        public void shareFile(String name, String mime, String content) {
+            try {
+                File dir = new File(getCacheDir(), "exports");
+                if (!dir.exists() && !dir.mkdirs()) throw new IOException("cache dir");
+                File file = new File(dir, new File(name).getName()); // 경로 문자 제거
+                try (FileOutputStream out = new FileOutputStream(file)) {
+                    out.write(content.getBytes(StandardCharsets.UTF_8));
+                }
+                Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", file);
+                Intent send = new Intent(Intent.ACTION_SEND)
+                        .setType(mime)
+                        .putExtra(Intent.EXTRA_STREAM, uri)
+                        .putExtra(Intent.EXTRA_SUBJECT, file.getName())
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(Intent.createChooser(send, "산출서 저장·공유")));
+            } catch (IOException | RuntimeException e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "파일을 저장하지 못했습니다.", Toast.LENGTH_SHORT).show());
+            }
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        webView.saveState(outState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        webView.destroy();
+        super.onDestroy();
+    }
+}

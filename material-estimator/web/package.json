@@ -1,0 +1,19 @@
+{
+  "name": "material-estimator-web",
+  "version": "1.0.0",
+  "description": "도면 자재 산출 앱 화면(WebView)",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "build": "esbuild src/main.ts --bundle --minify --format=iife --target=es2020 --outfile=../app/src/main/assets/www/app.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

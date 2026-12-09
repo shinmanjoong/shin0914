@@ -1,0 +1,427 @@
+import {
+  describeError,
+  makeClient,
+  orderQuantity,
+  runEstimate,
+  type EstimateOptions,
+  type EstimateResult,
+} from "./estimate";
+import { MAX_FILES, prepareFile, type PreparedFile } from "./files";
+import { CONFIDENCE_LABEL, formatNumber, groupByTrade, toCsv } from "./report";
+import {
+  addHistory,
+  deleteHistory,
+  loadHistory,
+  loadSettings,
+  saveSettings,
+  type HistoryItem,
+} from "./storage";
+
+declare global {
+  interface Window {
+    /** Android 앱에서 주입하는 브리지(브라우저에서는 없음) */
+    AndroidBridge?: { shareFile(name: string, mime: string, content: string): void };
+    /** Android 뒤로가기 버튼이 누르면 호출. 처리했으면 true */
+    __onBack?: () => boolean;
+  }
+}
+
+const TRADES = [
+  "골조(철근콘크리트)",
+  "조적·미장",
+  "내장 마감",
+  "타일·방수",
+  "단열",
+  "창호",
+  "지붕",
+  "외장",
+  "설비·난방",
+  "전기",
+  "데크·외부",
+];
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+const esc = (s: unknown) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+// ---------- 상태 ----------
+type Tab = "new" | "history" | "settings";
+let tab: Tab = "new";
+let showingResult = false;
+let files: PreparedFile[] = [];
+let pending = 0;
+const selectedTrades = new Set<string>();
+let current: HistoryItem | null = null;
+let abort: AbortController | null = null;
+
+// ---------- 공통 ----------
+let toastTimer = 0;
+function toast(msg: string, isError = false) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.toggle("error", isError);
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => (el.hidden = true), isError ? 6000 : 2500);
+}
+
+function render() {
+  const onResult = tab === "new" && showingResult;
+  $("view-new").hidden = !(tab === "new" && !showingResult);
+  $("view-result").hidden = !onResult;
+  $("view-history").hidden = tab !== "history";
+  $("view-settings").hidden = tab !== "settings";
+  $("action-new").hidden = !(tab === "new" && !showingResult);
+  $("action-result").hidden = !onResult;
+  $("btn-back").hidden = !onResult;
+  $("title").textContent =
+    tab === "history" ? "분석 기록" : tab === "settings" ? "설정" : onResult ? "산출 결과" : "도면 자재 산출";
+  document.querySelectorAll<HTMLButtonElement>(".tab").forEach((b) =>
+    b.classList.toggle("active", b.dataset.tab === tab),
+  );
+  if (tab === "history") renderHistory();
+}
+
+function go(next: Tab) {
+  tab = next;
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ---------- 파일 ----------
+function renderFiles() {
+  const list = $("file-list");
+  list.innerHTML = files
+    .map(
+      (f) => `<li class="file-item">
+        <img src="${f.thumb}" alt="">
+        <div class="fi-name">${esc(f.name)}<span class="fi-size">${esc(f.sizeLabel)}</span></div>
+        <button class="rm" data-rm="${f.id}" aria-label="삭제"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </li>`,
+    )
+    .join("");
+  if (pending) list.insertAdjacentHTML("beforeend", `<li class="file-item loading"><div class="fi-name">파일 준비 중… (${pending})</div></li>`);
+  $("file-count").textContent = files.length ? `${files.length}개` : "";
+  $("file-hint").hidden = files.length > 0;
+  ($("btn-run") as HTMLButtonElement).disabled = files.length === 0 || pending > 0;
+}
+
+async function addFiles(list: FileList | null) {
+  if (!list?.length) return;
+  const incoming = [...list].slice(0, Math.max(0, MAX_FILES - files.length));
+  if (incoming.length < list.length) toast(`도면은 최대 ${MAX_FILES}개까지 올릴 수 있습니다.`, true);
+  pending += incoming.length;
+  renderFiles();
+  for (const f of incoming) {
+    try {
+      files.push(await prepareFile(f));
+    } catch (e) {
+      toast(describeError(e), true);
+    } finally {
+      pending--;
+      renderFiles();
+    }
+  }
+}
+
+// ---------- 옵션 ----------
+function renderChips() {
+  $("trade-chips").innerHTML = TRADES.map(
+    (t) => `<button type="button" class="chip${selectedTrades.has(t) ? " on" : ""}" data-trade="${esc(t)}">${esc(t)}</button>`,
+  ).join("");
+}
+
+function readOptions(): EstimateOptions {
+  return {
+    trades: TRADES.filter((t) => selectedTrades.has(t)),
+    structure: ($("opt-structure") as HTMLSelectElement).value,
+    floorHeight: ($("opt-height") as HTMLInputElement).value.trim(),
+    floors: ($("opt-floors") as HTMLInputElement).value.trim(),
+    includeWaste: ($("opt-waste") as HTMLInputElement).checked,
+    note: ($("opt-note") as HTMLTextAreaElement).value,
+  };
+}
+
+// ---------- 분석 실행 ----------
+const STEPS = ["치수와 범례를 읽고 있습니다", "기본 수량을 계산하고 있습니다", "자재 목록을 만들고 있습니다"];
+
+async function run() {
+  const settings = loadSettings();
+  if (!settings.apiKey && !settings.baseURL) {
+    toast("먼저 설정에서 Claude API 키를 입력해 주세요.", true);
+    go("settings");
+    return;
+  }
+  const options = readOptions();
+  const started = Date.now();
+  $("overlay").hidden = false;
+  $("ov-step").textContent = STEPS[0];
+  const timer = window.setInterval(() => {
+    const s = Math.round((Date.now() - started) / 1000);
+    $("ov-time").textContent = s < 60 ? `${s}초` : `${Math.floor(s / 60)}분 ${s % 60}초`;
+  }, 500);
+  abort = new AbortController();
+  try {
+    const client = makeClient(settings.apiKey || "proxy", settings.baseURL);
+    const result = await runEstimate(
+      client,
+      files,
+      options,
+      ({ materials }) => {
+        $("ov-step").textContent = materials > 0 ? `자재 ${materials}개 산출 중` : STEPS[1];
+      },
+      abort.signal,
+    );
+    const item: HistoryItem = {
+      id: String(started),
+      title: makeTitle(result, files),
+      createdAt: started,
+      thumb: files.find((f) => f.mediaType !== "application/pdf")?.thumb ?? files[0].thumb,
+      fileNames: files.map((f) => f.name),
+      options,
+      result,
+    };
+    addHistory(item);
+    showResult(item);
+  } catch (e) {
+    toast(describeError(e), true);
+  } finally {
+    clearInterval(timer);
+    $("overlay").hidden = true;
+    abort = null;
+  }
+}
+
+function makeTitle(r: EstimateResult, fs: { name: string }[]): string {
+  const parts = [r.drawing.building_use, r.drawing.drawing_type].filter((s) => s && s !== "미상");
+  return parts.join(" ") || fs[0]?.name || "도면 분석";
+}
+
+// ---------- 결과 ----------
+function showResult(item: HistoryItem) {
+  current = item;
+  showingResult = true;
+  tab = "new";
+  const r = item.result;
+  const lowCount = r.materials.filter((m) => m.confidence === "low").length;
+
+  $("res-summary").innerHTML = `
+    <div class="sum-head"><div>
+      <h2>${esc(item.title)}</h2>
+      <div class="sum-sub">${new Date(item.createdAt).toLocaleString("ko-KR")} · 도면 ${item.fileNames.length}개</div>
+    </div></div>
+    ${r.drawing.summary ? `<p class="sum-text">${esc(r.drawing.summary)}</p>` : ""}
+    <dl class="kv">
+      <dt>도면</dt><dd>${esc(r.drawing.drawing_type)}</dd>
+      <dt>구조</dt><dd>${esc(r.drawing.structure_type)}</dd>
+      <dt>축척</dt><dd>${esc(r.drawing.scale)}</dd>
+      <dt>치수</dt><dd>${esc(r.drawing.overall_dimensions)}</dd>
+    </dl>
+    <div class="stats">
+      <div class="stat"><b>${r.materials.length}</b><span>자재 항목</span></div>
+      <div class="stat"><b>${groupByTrade(r.materials).length}</b><span>공종</span></div>
+      <div class="stat"><b>${lowCount}</b><span>낮은 신뢰도</span></div>
+    </div>`;
+
+  $("seg-materials").innerHTML = r.materials.length
+    ? groupByTrade(r.materials)
+        .map(
+          ([trade, ms]) => `<div class="trade-group">
+        <div class="trade-head">${esc(trade)} <span>${ms.length}개</span></div>
+        ${ms
+          .map(
+            (m) => `<div class="mat">
+            <div class="mat-top">
+              <div><div class="mat-name">${esc(m.name)}</div><div class="mat-spec">${esc(m.spec)}</div></div>
+              <div class="mat-qty"><b>${formatNumber(orderQuantity(m))}</b> ${esc(m.unit)}
+                <small>${m.waste_rate > 0 ? `정미 ${formatNumber(m.quantity)} + 할증 ${formatNumber(m.waste_rate)}%` : "할증 없음"}</small></div>
+            </div>
+            <div class="mat-foot">
+              <span class="badge ${esc(m.confidence)}">신뢰도 ${esc(CONFIDENCE_LABEL[m.confidence] ?? m.confidence)}</span>
+              <button class="basis-btn" data-basis>산출 근거</button>
+            </div>
+            <div class="basis" hidden>${esc(m.basis)}</div>
+          </div>`,
+          )
+          .join("")}
+      </div>`,
+        )
+        .join("")
+    : `<p class="empty">산출된 자재가 없습니다. ‘가정·주의’ 탭을 확인해 주세요.</p>`;
+
+  $("seg-base").innerHTML = r.base_quantities.length
+    ? `<div class="card"><table class="tbl">${r.base_quantities
+        .map(
+          (q) => `<tr><td>${esc(q.item)}<span class="b">${esc(q.basis)}</span></td>
+          <td class="v">${formatNumber(q.value)} ${esc(q.unit)}</td></tr>`,
+        )
+        .join("")}</table></div>`
+    : `<p class="empty">기본 수량이 없습니다.</p>`;
+
+  const list = (title: string, items: string[], cls = "") =>
+    items.length
+      ? `<div class="card ${cls}"><div class="card-title">${title}</div><ul class="note-list">${items
+          .map((t) => `<li>${esc(t)}</li>`)
+          .join("")}</ul></div>`
+      : "";
+  $("seg-notes").innerHTML =
+    list("주의할 점", r.warnings, "warn") +
+    list("가정한 값", r.assumptions) +
+    list("정확도를 높이려면", r.missing_info, "need") +
+    (r.accuracy_note ? `<div class="card"><div class="card-title">예상 정확도</div><p style="margin:0">${esc(r.accuracy_note)}</p></div>` : "");
+
+  selectSeg("materials");
+  render();
+  window.scrollTo(0, 0);
+}
+
+function selectSeg(name: string) {
+  document.querySelectorAll<HTMLButtonElement>(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.seg === name));
+  for (const s of ["materials", "base", "notes"]) $(`seg-${s}`).hidden = s !== name;
+}
+
+function exportCsv() {
+  if (!current) return;
+  const csv = toCsv(current.result, current.title);
+  const d = new Date(current.createdAt);
+  const p2 = (v: number) => String(v).padStart(2, "0");
+  // 일부 브라우저는 한글 파일명을 무시하므로 영문으로 저장합니다.
+  const name = `material_estimate_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.csv`;
+  if (window.AndroidBridge) {
+    window.AndroidBridge.shareFile(name, "text/csv", csv);
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("CSV 파일을 저장했습니다.");
+}
+
+function newAnalysis() {
+  showingResult = false;
+  current = null;
+  files = [];
+  renderFiles();
+  go("new");
+}
+
+// ---------- 기록 ----------
+function renderHistory() {
+  const items = loadHistory();
+  $("history-empty").hidden = items.length > 0;
+  $("history-list").innerHTML = items
+    .map(
+      (h) => `<li data-open="${h.id}">
+        <img src="${h.thumb}" alt="">
+        <div class="h-main"><div class="h-title">${esc(h.title)}</div>
+          <div class="h-sub">${new Date(h.createdAt).toLocaleString("ko-KR")} · 자재 ${h.result.materials.length}개</div></div>
+        <button class="rm" data-del="${h.id}" aria-label="삭제"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+      </li>`,
+    )
+    .join("");
+}
+
+// ---------- 설정 ----------
+function fillSettings() {
+  const s = loadSettings();
+  ($("set-key") as HTMLInputElement).value = s.apiKey;
+  ($("set-base") as HTMLInputElement).value = s.baseURL;
+}
+
+// ---------- 이벤트 ----------
+function bind() {
+  for (const id of ["in-camera", "in-files"]) {
+    const input = $(id) as HTMLInputElement;
+    input.addEventListener("change", async () => {
+      await addFiles(input.files);
+      input.value = "";
+    });
+  }
+  $("file-list").addEventListener("click", (e) => {
+    const id = (e.target as HTMLElement).closest<HTMLElement>("[data-rm]")?.dataset.rm;
+    if (!id) return;
+    files = files.filter((f) => f.id !== id);
+    renderFiles();
+  });
+  $("trade-chips").addEventListener("click", (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>("[data-trade]")?.dataset.trade;
+    if (!t) return;
+    if (selectedTrades.has(t)) selectedTrades.delete(t);
+    else selectedTrades.add(t);
+    renderChips();
+  });
+  $("btn-run").addEventListener("click", run);
+  $("btn-cancel").addEventListener("click", () => abort?.abort());
+  $("btn-export").addEventListener("click", exportCsv);
+  $("btn-new").addEventListener("click", newAnalysis);
+  $("btn-back").addEventListener("click", () => window.__onBack?.());
+  document.querySelectorAll<HTMLButtonElement>(".tab").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (b.dataset.tab === "settings") fillSettings();
+      go(b.dataset.tab as Tab);
+    }),
+  );
+  document.querySelectorAll<HTMLButtonElement>(".seg-btn").forEach((b) =>
+    b.addEventListener("click", () => selectSeg(b.dataset.seg!)),
+  );
+  $("seg-materials").addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-basis]");
+    const basis = btn?.closest(".mat")?.querySelector<HTMLElement>(".basis");
+    if (basis) basis.hidden = !basis.hidden;
+  });
+  $("history-list").addEventListener("click", (e) => {
+    const target = e.target as HTMLElement;
+    const del = target.closest<HTMLElement>("[data-del]")?.dataset.del;
+    if (del) {
+      if (confirm("이 기록을 삭제할까요?")) {
+        deleteHistory(del);
+        renderHistory();
+      }
+      return;
+    }
+    const open = target.closest<HTMLElement>("[data-open]")?.dataset.open;
+    const item = open && loadHistory().find((h) => h.id === open);
+    if (item) showResult(item);
+  });
+  $("set-show").addEventListener("change", (e) => {
+    ($("set-key") as HTMLInputElement).type = (e.target as HTMLInputElement).checked ? "text" : "password";
+  });
+  $("btn-save-settings").addEventListener("click", () => {
+    const apiKey = ($("set-key") as HTMLInputElement).value.trim();
+    const baseURL = ($("set-base") as HTMLInputElement).value.trim().replace(/\/+$/, "");
+    if (apiKey && !apiKey.startsWith("sk-ant-")) toast("Anthropic API 키는 보통 sk-ant- 로 시작합니다. 다시 확인해 주세요.", true);
+    saveSettings({ apiKey, baseURL });
+    $("settings-saved").hidden = false;
+    setTimeout(() => ($("settings-saved").hidden = true), 2000);
+  });
+
+  // Android 뒤로가기: 처리하면 true, 아니면 앱 종료
+  window.__onBack = () => {
+    if (!$("overlay").hidden) {
+      abort?.abort();
+      return true;
+    }
+    if (tab === "new" && showingResult) {
+      showingResult = false;
+      render();
+      return true;
+    }
+    if (tab !== "new") {
+      go("new");
+      return true;
+    }
+    return false;
+  };
+}
+
+renderChips();
+renderFiles();
+bind();
+render();
+if (!loadSettings().apiKey && !loadSettings().baseURL) {
+  toast("처음 사용하시면 설정에서 Claude API 키를 입력해 주세요.");
+}

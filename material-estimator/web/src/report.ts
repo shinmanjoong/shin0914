@@ -1,0 +1,74 @@
+import { orderQuantity, round2, type EstimateResult } from "./estimate";
+
+function csvCell(v: string | number): string {
+  const s = String(v ?? "");
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function row(cells: (string | number)[]): string {
+  return cells.map(csvCell).join(",");
+}
+
+/** 엑셀에서 바로 열리는 CSV(UTF-8 BOM 포함) */
+export function toCsv(r: EstimateResult, title: string): string {
+  const lines: string[] = [];
+  lines.push(row(["자재 물량 산출서", title]));
+  lines.push(row(["도면 종류", r.drawing.drawing_type]));
+  lines.push(row(["구조", r.drawing.structure_type]));
+  lines.push(row(["전체 치수", r.drawing.overall_dimensions]));
+  lines.push("");
+  lines.push(row(["[기본 수량]"]));
+  lines.push(row(["항목", "값", "단위", "산출 근거"]));
+  for (const q of r.base_quantities) lines.push(row([q.item, round2(q.value), q.unit, q.basis]));
+  lines.push("");
+  lines.push(row(["[자재 목록]"]));
+  lines.push(
+    row(["No", "공종", "자재명", "규격", "단위", "정미 수량", "할증률(%)", "소요 수량", "신뢰도", "산출 근거"]),
+  );
+  r.materials.forEach((m, i) =>
+    lines.push(
+      row([
+        i + 1,
+        m.trade,
+        m.name,
+        m.spec,
+        m.unit,
+        round2(m.quantity),
+        m.waste_rate,
+        orderQuantity(m),
+        CONFIDENCE_LABEL[m.confidence] ?? m.confidence,
+        m.basis,
+      ]),
+    ),
+  );
+  const section = (name: string, items: string[]) => {
+    if (!items.length) return;
+    lines.push("");
+    lines.push(row([`[${name}]`]));
+    items.forEach((t) => lines.push(row(["-", t])));
+  };
+  section("가정", r.assumptions);
+  section("주의", r.warnings);
+  section("추가로 필요한 정보", r.missing_info);
+  lines.push("");
+  lines.push(row(["정확도", r.accuracy_note]));
+  lines.push(row(["※ AI 개략 산출 결과입니다. 발주·계약 전 적산 담당자의 검토가 필요합니다."]));
+  return "﻿" + lines.join("\r\n");
+}
+
+export const CONFIDENCE_LABEL: Record<string, string> = { high: "높음", medium: "보통", low: "낮음" };
+
+/** 공종별로 묶기(입력 순서 유지) */
+export function groupByTrade<T extends { trade: string }>(items: T[]): [string, T[]][] {
+  const map = new Map<string, T[]>();
+  for (const it of items) {
+    const key = it.trade?.trim() || "기타";
+    if (!map.has(key)) map.set(key, []);
+    map.get(key)!.push(it);
+  }
+  return [...map.entries()];
+}
+
+export function formatNumber(v: number): string {
+  return round2(v).toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+}

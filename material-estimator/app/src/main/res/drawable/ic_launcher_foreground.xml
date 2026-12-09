@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 108dp 캔버스, 가운데 72dp 안에 도면(평면) + 자(ruler) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 평면도 외곽 -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:fillColor="#00000000"
+        android:strokeLineJoin="round"
+        android:pathData="M32,34 L76,34 L76,70 L32,70 Z" />
+    <!-- 내벽 -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M54,34 L54,52 M32,52 L46,52 M54,60 L54,70" />
+    <!-- 치수선 -->
+    <path android:strokeColor="#F2A900" android:strokeWidth="2.5" android:strokeLineCap="round"
+        android:pathData="M32,27 L76,27 M32,24 L32,30 M76,24 L76,30" />
+    <!-- 자 -->
+    <path android:fillColor="#F2A900"
+        android:pathData="M60,74 L82,52 L88,58 L66,80 Z" />
+    <path android:strokeColor="#1F3A5F" android:strokeWidth="1.5" android:strokeLineCap="round"
+        android:pathData="M66,68 L69,71 M70,64 L72,66 M74,60 L77,63 M78,56 L80,58" />
+</vector>
