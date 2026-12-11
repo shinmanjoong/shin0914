@@ -1,0 +1,21 @@
+<html><head><link rel=stylesheet href=common.css></head><body style="background:#B23A2E;position:relative;color:#F4EFE4;box-shadow:inset 0 -14px 0 #F4EFE4">
+<div class=kr style="position:absolute;left:70px;top:40px;font-size:300px;font-weight:700;line-height:1;letter-spacing:-10px">丁未</div>
+<div class=serif style="position:absolute;left:80px;top:400px;font-size:60px;font-weight:700">2027</div>
+<div class=serif style="position:absolute;left:80px;top:475px;font-size:40px">Year of the Red Goat</div>
+<div style="position:absolute;left:80px;top:540px;font-size:24px;opacity:.85">Jeong (fire · red) + Mi (goat)</div>
+<svg width=470 height=470 style="position:absolute;right:50px;top:100px" viewBox="-235 -235 470 470">
+ <g id=w></g>
+</svg>
+<script>
+const cols=['#1F4E79','#1F4E79','#B23A2E','#B23A2E','#D9A21B','#D9A21B','#F4EFE4','#F4EFE4','#222','#222'];
+const names=[['2024','Blue'],['2026','Red'],['2028','Yellow'],['2030','White'],['2032','Black']];
+const g=document.getElementById('w');let s='';
+for(let i=0;i<5;i++){const a0=(i*72-90-36)*Math.PI/180,a1=((i+1)*72-90-36)*Math.PI/180,r=210,ri=95;
+ const c=['#1F4E79','#7a1f17','#D9A21B','#F4EFE4','#222'][i];
+ s+=`<path d="M${ri*Math.cos(a0)} ${ri*Math.sin(a0)} L${r*Math.cos(a0)} ${r*Math.sin(a0)} A${r} ${r} 0 0 1 ${r*Math.cos(a1)} ${r*Math.sin(a1)} L${ri*Math.cos(a1)} ${ri*Math.sin(a1)} A${ri} ${ri} 0 0 0 ${ri*Math.cos(a0)} ${ri*Math.sin(a0)}Z" fill="${c}" stroke="#B23A2E" stroke-width=6 />`;
+ const am=(a0+a1)/2,tx=152*Math.cos(am),ty=152*Math.sin(am),tc=(i==2||i==3)?'#222':'#F4EFE4';
+ s+=`<text x=${tx} y=${ty-4} text-anchor=middle font-family="Noto Serif" font-weight=700 font-size=24 fill="${tc}">${names[i][1]}</text><text x=${tx} y=${ty+22} text-anchor=middle font-family="Noto Sans" font-size=17 fill="${tc}">${names[i][0]}–${+names[i][0]+1}</text>`;}
+s+='<circle r=88 fill="#F4EFE4" /><text y=14 text-anchor=middle font-size=60>🐐</text><text y=60 text-anchor=middle font-family="Noto Sans" font-size=15 fill="#444">every 2 years</text>';
+g.innerHTML=s;
+</script>
+<div class="stripe" style="bottom:0"><i></i><i></i><i></i><i></i><i></i></div></body></html>

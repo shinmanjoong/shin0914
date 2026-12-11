@@ -1,0 +1,25 @@
+<html><head><link rel=stylesheet href=common.css></head><body style="background:#e9dfcc;position:relative">
+<svg width=1200 height=675 style="position:absolute">
+ <defs><pattern id=wood width=1200 height=40 patternUnits=userSpaceOnUse><rect width=1200 height=40 fill="#c9a57a" /><path d="M0 20 Q300 10 600 22 T1200 18" stroke="#b8925f" stroke-width=3 fill=none /></pattern></defs>
+ <rect width=1200 height=675 fill="url(#wood)" />
+ <!-- spoon & chopsticks -->
+ <g transform="translate(860,120) rotate(8)"><rect x=0 y=0 width=14 height=440 rx=7 fill="#bfc3c7" /><rect x=30 y=0 width=14 height=440 rx=7 fill="#aeb2b6" /></g>
+ <g transform="translate(980,110) rotate(4)"><rect x=-8 y=120 width=16 height=330 rx=8 fill="#c7cbcf" /><ellipse cx=0 cy=70 rx=44 ry=62 fill="#d3d7db" /><ellipse cx=0 cy=70 rx=34 ry=50 fill="#e4e7ea" /></g>
+ <!-- bowl -->
+ <circle cx=470 cy=340 r=290 fill="#1f1f1f" /><circle cx=470 cy=340 r=262 fill="#3a2a22" />
+ <circle cx=470 cy=340 r=245 fill="#efe6d2" />
+ <g id=cakes></g>
+</svg>
+<div class=serif style="position:absolute;right:40px;bottom:50px;text-align:right;color:#2b1d12"><div style="font-size:54px;font-weight:700">Tteokguk</div><div style="font-size:26px">Korean New Year rice cake soup</div></div>
+<script>
+let s='',rnd=(a,b)=>a+Math.random()*(b-a);Math.random=(()=>{let x=7;return()=>(x=(x*16807)%2147483647)/2147483647})();
+for(let i=0;i<34;i++){const r=rnd(0,190),a=rnd(0,6.28),x=470+r*Math.cos(a),y=340+r*Math.sin(a);
+ s+=`<ellipse cx=${x} cy=${y} rx=40 ry=22 transform="rotate(${rnd(0,180)} ${x} ${y})" fill="#fbfaf6" stroke="#e2dccd" stroke-width=2 />`;}
+for(let i=0;i<22;i++){const r=rnd(0,150),a=rnd(0,6.28),x=470+r*Math.cos(a),y=340+r*Math.sin(a);
+ s+=`<rect x=${x} y=${y} width=46 height=7 rx=3 transform="rotate(${rnd(0,180)} ${x} ${y})" fill="${i%2?'#F2C230':'#fff8e6'}" />`;}
+for(let i=0;i<40;i++){const r=rnd(0,120),a=rnd(0,6.28);s+=`<rect x=${470+r*Math.cos(a)} y=${340+r*Math.sin(a)} width=${rnd(6,14)} height=${rnd(4,9)} fill="#1b2a1b" transform="rotate(${rnd(0,90)} ${470+r*Math.cos(a)} ${340+r*Math.sin(a)})" />`;}
+for(let i=0;i<10;i++){const r=rnd(0,90),a=rnd(0,6.28);s+=`<circle cx=${470+r*Math.cos(a)} cy=${340+r*Math.sin(a)} r=${rnd(6,10)} fill="#7a4a2e" />`;}
+for(let i=0;i<8;i++){const r=rnd(0,140),a=rnd(0,6.28);s+=`<rect x=${470+r*Math.cos(a)} y=${340+r*Math.sin(a)} width=26 height=6 rx=3 fill="#4f8a3a" transform="rotate(${rnd(0,180)} ${470+r*Math.cos(a)} ${340+r*Math.sin(a)})" />`;}
+document.getElementById('cakes').innerHTML=s;
+</script>
+<div class="stripe" style="bottom:0"><i></i><i></i><i></i><i></i><i></i></div></body></html>
