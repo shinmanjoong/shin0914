@@ -1,0 +1,7 @@
+html,body{margin:0;padding:0}
+body{width:1200px;height:675px;overflow:hidden;font-family:'Noto Sans',sans-serif}
+.serif{font-family:'Noto Serif','Noto Serif KR',serif}
+.kr{font-family:'Noto Serif KR',serif}
+.stripe{position:absolute;left:0;right:0;height:14px;display:flex}
+.stripe i{flex:1}
+.stripe i:nth-child(1){background:#1F4E79}.stripe i:nth-child(2){background:#B23A2E}.stripe i:nth-child(3){background:#D9A21B}.stripe i:nth-child(4){background:#F4EFE4}.stripe i:nth-child(5){background:#222}

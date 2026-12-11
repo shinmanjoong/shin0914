@@ -1,0 +1,54 @@
+/* ===== Korea Plus: obangsaek & hanji theme =====
+   Paste into: Theme > Customize > Advanced > Add CSS
+   Written for the Contempo theme; most rules also work on Soho/Emporio/Notable. */
+
+
+/* page */
+body{background:#F7F2E7!important;color:#1d1d1b;font-family:'Noto Sans','Segoe UI',Roboto,Arial,sans-serif}
+a{color:#1F4E79}
+a:hover{color:#B23A2E}
+
+/* five-colour stripe at the very top */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:6px;z-index:9999;
+ background:linear-gradient(90deg,#1F4E79 0%,#1F4E79 20%,#B23A2E 20%,#B23A2E 40%,#D9A21B 40%,#D9A21B 60%,#e6dcc6 60%,#e6dcc6 80%,#222 80%,#222 100%)}
+
+/* header */
+.centered-top-container,.centered-top-firstline,.bg-photo-container,header{background:transparent}
+.bg-photo{background:#F7F2E7!important}
+.Header h1,.Header h1 a,.blog-name{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important;color:#1d1d1b!important;font-weight:700}
+.Header .description{color:#5c5a55!important;font-family:'Noto Serif',Georgia,'Times New Roman',serif}
+
+/* post cards & post page */
+.post-outer-container,.post-outer,.sidebar-container .widget{background:#fff;border:1px solid #e6dcc6;border-radius:10px;box-shadow:none}
+.post-title,.post-title a,h3.post-title{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important;color:#1d1d1b!important;font-weight:700;line-height:1.3}
+.post-title a:hover{color:#B23A2E!important}
+.byline,.post-header,.post-footer{color:#5c5a55}
+
+.post-body{font-size:18px;line-height:1.8;color:#2b2a28}
+.post-body p{margin:0 0 1.1em}
+.post-body h3{font-family:'Noto Serif',Georgia,'Times New Roman',serif;font-size:1.45em;color:#1d1d1b;margin:1.8em 0 .6em;padding-left:14px;border-left:5px solid #B23A2E}
+.post-body ul{padding-left:1.3em}
+.post-body li{margin:.35em 0}
+.post-body b,.post-body strong{color:#1d1d1b}
+.post-body i{color:#3e3c38}
+.post-body img{border-radius:8px}
+.post-body hr{border:0;height:4px;margin:2.2em 0;
+ background:linear-gradient(90deg,#1F4E79 0%,#1F4E79 20%,#B23A2E 20%,#B23A2E 40%,#D9A21B 40%,#D9A21B 60%,#e6dcc6 60%,#e6dcc6 80%,#222 80%,#222 100%)}
+
+/* tables (zodiac colour table etc.) */
+.post-body table{border-collapse:collapse!important;width:100%;border:0!important;margin:1em 0 1.4em;font-size:.95em}
+.post-body th{background:#1F4E79;color:#fff;font-weight:600;text-align:left}
+.post-body th,.post-body td{border:0!important;border-bottom:1px solid #e6dcc6!important;padding:10px 12px!important}
+.post-body tr:nth-child(even) td{background:#faf7f0}
+
+/* app call-to-action link at the end of a post */
+.post-body a[href*="play.google.com"]{display:inline-block;background:#B23A2E;color:#fff!important;
+ padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:600}
+.post-body a[href*="play.google.com"]:hover{background:#8f2c22}
+
+/* labels / buttons */
+.post-labels a,.Label a,.label-name{color:#1F4E79}
+.flat-button,.jump-link a,.blog-pager a{color:#B23A2E!important;font-weight:600}
+.sidebar-container .widget h3.title,.widget .title{font-family:'Noto Serif',Georgia,'Times New Roman',serif;color:#1d1d1b}
+
+@media (max-width:640px){.post-body{font-size:17px}.post-body h3{font-size:1.3em}}
