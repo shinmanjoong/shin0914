@@ -1,9 +1,9 @@
 /* =========================================================
    Korea Plus 블로그 디자인 (Contempo 테마용)
-   붙여넣는 곳: 테마 → 맞춤설정 → 고급 → "CSS 추가"
+   붙여넣는 곳: 테마 → 맞춤설정 → 고급 → "CSS 추가" (기존 내용 맨 아래에 이어 붙이기)
    색: 한지 바탕 + 오방색(청·적·황·백·흑) 포인트
    ========================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
+/* 글꼴(Noto Sans KR / Noto Serif KR)은 사이드바 앱 배너 가젯 안의 <link> 줄로 불러옵니다. */
 
 :root {
   --kp-bg: #f6f1e7;        /* 한지 */
