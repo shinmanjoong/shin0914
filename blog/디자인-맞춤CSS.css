@@ -211,3 +211,7 @@ body, .post-body, .widget, input, select {
   .post-title, .post-title a { font-size: 20px !important; }
   .snippet-item, .post-body { font-size: 16px !important; }
 }
+
+/* 글 미리보기·본문 글씨가 굵게 보이는 것 바로잡기 */
+.snippet-item, .snippet-container, .post-body { font-weight: 400 !important; }
+.post-outer-container:first-child { border-top: 4px solid var(--kp-red) !important; background: var(--kp-card) !important; }
