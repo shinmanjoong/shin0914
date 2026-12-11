@@ -9,11 +9,11 @@
 ## 2. 라벨(카테고리) 이름: 영어로 통일
 | 라벨 | 메뉴 링크 (페이지 가젯 → 외부 링크 추가) |
 |---|---|
-| Korean Food | https://river0914.blogspot.com/search/label/Korean%20Food |
-| K-Drama | https://river0914.blogspot.com/search/label/K-Drama |
-| K-Pop | https://river0914.blogspot.com/search/label/K-Pop |
-| Korean Life | https://river0914.blogspot.com/search/label/Korean%20Life |
-| Fortune & Traditions | https://river0914.blogspot.com/search/label/Fortune%20%26%20Traditions |
+| Korean Food | https://thekoreaplus.blogspot.com/search/label/Korean%20Food |
+| K-Drama | https://thekoreaplus.blogspot.com/search/label/K-Drama |
+| K-Pop | https://thekoreaplus.blogspot.com/search/label/K-Pop |
+| Korean Life | https://thekoreaplus.blogspot.com/search/label/Korean%20Life |
+| Fortune & Traditions | https://thekoreaplus.blogspot.com/search/label/Fortune%20%26%20Traditions |
 
 메뉴 순서: Home → Korean Food → K-Drama → K-Pop → Korean Life → Fortune & Traditions → About → Contact
 
