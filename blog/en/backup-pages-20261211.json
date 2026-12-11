@@ -1,0 +1,75 @@
+{
+  "kind": "blogger#pageList",
+  "items": [
+    {
+      "kind": "blogger#page",
+      "id": "7248700487583132069",
+      "status": "DRAFT",
+      "blog": {
+        "id": "7766835476438578030"
+      },
+      "published": "2026-12-11T21:24:01+09:00",
+      "updated": "2026-12-11T21:33:25+09:00",
+      "url": "https://river0914.blogspot.com/",
+      "selfLink": "https://www.googleapis.com/blogger/v3/blogs/7766835476438578030/pages/7248700487583132069",
+      "title": "Privacy Policy",
+      "content": "\u003cp\u003e\u003cb\u003eKorea Plus\u003c/b\u003e (river0914.blogspot.com, \"the blog\") respects your privacy. This page explains what information is collected and how it is used.\u003c/p\u003e\n\n\u003ch3\u003e1. Information collected\u003c/h3\u003e\n\u003cp\u003eThe blog does not ask visitors to sign up or enter personal information. However, the following may be collected automatically or provided by you:\u003c/p\u003e\n\u003cul\u003e\n  \u003cli\u003e\u003cb\u003eCollected automatically:\u003c/b\u003e The blogging platform (Google Blogger) and Google services may collect visit logs, browser type, device information, IP address and cookies.\u003c/li\u003e\n  \u003cli\u003e\u003cb\u003eProvided by you:\u003c/b\u003e Your name, email address and message when you leave a comment or contact the blog by email.\u003c/li\u003e\n\u003c/ul\u003e\n\n\u003ch3\u003e2. How information is used\u003c/h3\u003e\n\u003cul\u003e\n  \u003cli\u003eTo reply to inquiries and manage comments\u003c/li\u003e\n  \u003cli\u003eTo review visitor statistics and improve the blog\u003c/li\u003e\n  \u003cli\u003eTo show advertising (see section 3)\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003eThis information is not used for any other purpose and is never sold to third parties.\u003c/p\u003e\n\n\u003ch3\u003e3. Advertising and cookies\u003c/h3\u003e\n\u003cp\u003eThe blog may display Google AdSense ads.\u003c/p\u003e\n\u003cul\u003e\n  \u003cli\u003eThird-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.\u003c/li\u003e\n  \u003cli\u003eGoogle's use of advertising cookies enables it and its partners to serve ads to users based on their visits to this site and/or other sites on the Internet.\u003c/li\u003e\n  \u003cli\u003eYou may opt out of personalized advertising by visiting \u003ca href=\"https://adssettings.google.com\" rel=\"nofollow\"\u003eGoogle Ads Settings\u003c/a\u003e. You can opt out of some third-party vendors' use of cookies for personalized advertising at \u003ca href=\"https://www.aboutads.info/choices\" rel=\"nofollow\"\u003ewww.aboutads.info\u003c/a\u003e.\u003c/li\u003e\n  \u003cli\u003eTo learn how Google uses data in connection with advertising, see \u003ca href=\"https://policies.google.com/technologies/partner-sites\" rel=\"nofollow\"\u003eHow Google uses information from sites or apps that use our services\u003c/a\u003e.\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003eYou can refuse cookies in your browser settings, but some features may not work properly if you do.\u003c/p\u003e\n\n\u003ch3\u003e4. External links\u003c/h3\u003e\n\u003cp\u003ePosts may link to external sites such as YouTube or Google Play. Those sites handle personal data according to their own policies.\u003c/p\u003e\n\n\u003ch3\u003e5. Retention and deletion\u003c/h3\u003e\n\u003cp\u003eInquiry emails are kept only as long as needed after a reply and then deleted. To request deletion of a comment or message, please use the contact details below.\u003c/p\u003e\n\n\u003ch3\u003e6. Contact\u003c/h3\u003e\n\u003cp\u003ePrivacy questions: [ADD EMAIL ADDRESS] (or use the Contact page in the menu)\u003c/p\u003e\n\n\u003ch3\u003e7. Effective date\u003c/h3\u003e\n\u003cp\u003eThis privacy policy is effective from December 11, 2026. Any changes will be posted on this page.\u003c/p\u003e\n",
+      "author": {
+        "id": "14812444452662527981",
+        "displayName": "like a flowing river",
+        "url": "https://www.blogger.com/profile/14812444452662527981",
+        "image": {
+          "url": "//blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjpRsCaJpDYPe5RUBEvzIZxg_VI6p3psweF8-jv2wIBnDm0Mf4NCbacX_l3tmWjw8X1b3gVyYOPCsQ0l-MqITMDJ-57JvjgOyiRSgDqY4aYNIHj0UZ_dFeOTYx6uJ0xM_gkeHmh1z1u9_ru_kRCzpg1nsA0XtaJmehF39OuiPtobmLQ/s35/pexels-magicbowls-3543912.jpg"
+        }
+      },
+      "etag": "\"dGltZXN0YW1wOiAxNzk2OTkyNDA1MDQ2Cm9mZnNldDogMzI0MDAwMDAK\""
+    },
+    {
+      "kind": "blogger#page",
+      "id": "4145476608381425789",
+      "status": "DRAFT",
+      "blog": {
+        "id": "7766835476438578030"
+      },
+      "published": "2026-12-11T21:24:00+09:00",
+      "updated": "2026-12-11T21:33:24+09:00",
+      "url": "https://river0914.blogspot.com/",
+      "selfLink": "https://www.googleapis.com/blogger/v3/blogs/7766835476438578030/pages/4145476608381425789",
+      "title": "Contact",
+      "content": "\u003cp\u003eIf you've found a mistake in a post, or there's a topic you'd like me to cover, I'd love to hear from you.\u003c/p\u003e\n\n\u003cul\u003e\n  \u003cli\u003eEmail: [ADD EMAIL ADDRESS]\u003c/li\u003e\n  \u003cli\u003eOr simply leave a comment under any post.\u003c/li\u003e\n\u003c/ul\u003e\n\n\u003cp\u003eI usually reply within two or three days.\u003c/p\u003e\n\n\u003ch3\u003eHappy to hear about\u003c/h3\u003e\n\u003cul\u003e\n  \u003cli\u003eCorrections (wrong or outdated information)\u003c/li\u003e\n  \u003cli\u003eTopic suggestions\u003c/li\u003e\n  \u003cli\u003eProblems with the fortune, tarot &amp; lotto app\u003c/li\u003e\n  \u003cli\u003eCopyright concerns: send me the post URL and details, and I'll look into it right away.\u003c/li\u003e\n\u003c/ul\u003e\n\n\u003cp\u003eI may not reply to advertising emails or link-exchange requests.\u003c/p\u003e\n",
+      "author": {
+        "id": "14812444452662527981",
+        "displayName": "like a flowing river",
+        "url": "https://www.blogger.com/profile/14812444452662527981",
+        "image": {
+          "url": "//blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjpRsCaJpDYPe5RUBEvzIZxg_VI6p3psweF8-jv2wIBnDm0Mf4NCbacX_l3tmWjw8X1b3gVyYOPCsQ0l-MqITMDJ-57JvjgOyiRSgDqY4aYNIHj0UZ_dFeOTYx6uJ0xM_gkeHmh1z1u9_ru_kRCzpg1nsA0XtaJmehF39OuiPtobmLQ/s35/pexels-magicbowls-3543912.jpg"
+        }
+      },
+      "etag": "\"dGltZXN0YW1wOiAxNzk2OTkyNDA0MDQxCm9mZnNldDogMzI0MDAwMDAK\""
+    },
+    {
+      "kind": "blogger#page",
+      "id": "5426743513827755843",
+      "status": "DRAFT",
+      "blog": {
+        "id": "7766835476438578030"
+      },
+      "published": "2026-12-11T21:23:59+09:00",
+      "updated": "2026-12-11T21:33:23+09:00",
+      "url": "https://river0914.blogspot.com/",
+      "selfLink": "https://www.googleapis.com/blogger/v3/blogs/7766835476438578030/pages/5426743513827755843",
+      "title": "About",
+      "content": "\u003cp\u003eHi, and welcome to \u003cb\u003eKorea Plus\u003c/b\u003e. I'm river, and this blog is about Korean culture as it's actually lived: the holidays, the food, the small customs and the everyday habits that guidebooks tend to skip.\u003c/p\u003e\n\n\u003cp\u003eIf you've ever watched a K-drama and wondered why everyone bows on New Year's Day, why a mother is secretly visiting a fortune teller, or what that soup with the white oval slices is, this blog is for you.\u003c/p\u003e\n\n\u003ch3\u003eWhat I write about\u003c/h3\u003e\n\n\u003cul\u003e\n  \u003cli\u003e\u003cb\u003eKorean Food\u003c/b\u003e: holiday dishes, regional specialties, and how Koreans really eat them\u003c/li\u003e\n  \u003cli\u003e\u003cb\u003eKorean Culture\u003c/b\u003e: holidays, family life, travel and the things worth knowing before you visit\u003c/li\u003e\n  \u003cli\u003e\u003cb\u003eKorean Traditions\u003c/b\u003e: the zodiac, saju (Korean fortune-telling) and seasonal customs that are still part of daily life\u003c/li\u003e\n  \u003cli\u003e\u003cb\u003eK-Drama &amp; K-Pop\u003c/b\u003e: the culture behind the scenes you see on screen\u003c/li\u003e\n\u003c/ul\u003e\n\n\u003cp\u003eI try to keep things easy to read without cutting corners. Dates, numbers and facts are checked before they go up, and when something changes, I update the post.\u003c/p\u003e\n\n\u003ch3\u003eFortune, tarot &amp; lotto app\u003c/h3\u003e\n\n\u003cp\u003eAlongside the blog, I'm building a small app that brings together birth-date fortunes, tarot cards and lotto number picks.\u003cbr /\u003e\n👉 \u003ca href=\"https://play.google.com/store/apps/details?id=app.saju.fortune\"\u003eSee it on Google Play\u003c/a\u003e\u003c/p\u003e\n\n\u003cp\u003eSpotted a mistake or have a question? Get in touch through the \u003cb\u003eContact\u003c/b\u003e page in the menu.\u003c/p\u003e\n",
+      "author": {
+        "id": "14812444452662527981",
+        "displayName": "like a flowing river",
+        "url": "https://www.blogger.com/profile/14812444452662527981",
+        "image": {
+          "url": "//blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjpRsCaJpDYPe5RUBEvzIZxg_VI6p3psweF8-jv2wIBnDm0Mf4NCbacX_l3tmWjw8X1b3gVyYOPCsQ0l-MqITMDJ-57JvjgOyiRSgDqY4aYNIHj0UZ_dFeOTYx6uJ0xM_gkeHmh1z1u9_ru_kRCzpg1nsA0XtaJmehF39OuiPtobmLQ/s35/pexels-magicbowls-3543912.jpg"
+        }
+      },
+      "etag": "\"dGltZXN0YW1wOiAxNzk2OTkyNDAzMDQ2Cm9mZnNldDogMzI0MDAwMDAK\""
+    }
+  ],
+  "etag": "\"MjAyNi0xMi0xMVQxMjo0MTowMS41MDNa\""
+}
