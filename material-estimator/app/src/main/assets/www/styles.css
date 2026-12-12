@@ -175,3 +175,4 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--navy-2); ou
 .toast.error { background: var(--bad); }
 .trade-head > :first-child { min-width: 0; }
 .trade-head span { flex: none; }
+.flush { margin: 0; }

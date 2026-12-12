@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
+  <!-- AI 응답이 화면에 들어가므로, 혹시 스크립트가 끼어들어도 실행되지 않게 막습니다. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f3a5f">
   <title>도면 자재 산출</title>
@@ -107,14 +109,14 @@
         <div class="card-title">Claude API 키</div>
         <p class="hint">도면 분석에 Anthropic의 Claude API를 사용합니다. <b>console.anthropic.com</b>에서 키를 발급받아 입력하세요. 키는 이 기기에만 저장됩니다.</p>
         <div class="field">
-          <input id="set-key" type="password" autocomplete="off" placeholder="sk-ant-...">
+          <input id="set-key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sk-ant-...">
         </div>
         <label class="switch-row small"><span>키 보이기</span><input type="checkbox" id="set-show"></label>
       </div>
       <div class="card">
         <div class="card-title">중계 서버 주소 <span class="muted">(선택)</span></div>
         <p class="hint">회사 서버를 거쳐 호출할 때만 입력하세요. 비워 두면 Anthropic API에 바로 연결합니다.</p>
-        <div class="field"><input id="set-base" type="url" placeholder="https://"></div>
+        <div class="field"><input id="set-base" type="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://"></div>
       </div>
       <button class="btn primary block" id="btn-save-settings">저장</button>
       <p class="saved" id="settings-saved" hidden>저장했습니다.</p>

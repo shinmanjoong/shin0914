@@ -23,14 +23,25 @@ function readAsDataURL(blob: Blob): Promise<string> {
   });
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
+/** 파일을 그대로 디코딩합니다(data URL 로 바꾸면 큰 사진에서 메모리를 몇 배 더 씁니다). */
+function loadImage(file: File): Promise<HTMLImageElement> {
+  const url = URL.createObjectURL(file);
+  return new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("이미지를 열 수 없습니다. JPG/PNG 형식인지 확인해 주세요."));
-    img.src = src;
-  });
+    img.onerror = () =>
+      reject(
+        new Error(
+          isHeic(file)
+            ? `${file.name}: HEIC(고효율) 사진은 열 수 없습니다. 앱의 ‘촬영’ 버튼으로 찍거나, 카메라 설정에서 ‘고효율 사진’을 끄고 다시 찍어 주세요.`
+            : `${file.name}: 이미지를 열 수 없습니다. JPG/PNG 형식인지 확인해 주세요.`,
+        ),
+      );
+    img.src = url;
+  }).finally(() => URL.revokeObjectURL(url));
 }
+
+const isHeic = (f: File) => /^image\/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name);
 
 function draw(img: HTMLImageElement, maxEdge: number, mime: string, quality: number, maxPixels = Infinity): string {
   const iw = img.naturalWidth;
@@ -90,7 +101,7 @@ export async function prepareFile(file: File, budget: number): Promise<PreparedF
   if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
     throw new Error(`${file.name}: 이미지(JPG, PNG) 또는 PDF 파일만 올릴 수 있습니다.`);
   }
-  const img = await loadImage(await readAsDataURL(file));
+  const img = await loadImage(file);
   const full = draw(img, MAX_EDGE, "image/jpeg", 0.92, MAX_PIXELS);
   const thumb = draw(img, 240, "image/jpeg", 0.8);
   const data = full.slice(full.indexOf(",") + 1);

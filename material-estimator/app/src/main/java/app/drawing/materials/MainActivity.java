@@ -1,14 +1,18 @@
 package app.drawing.materials;
 
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.webkit.JsResult;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -177,6 +181,28 @@ public class MainActivity extends ComponentActivity {
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
+            // 기본 대화상자는 "https://appassets... 의 메시지" 같은 영어 제목이 붙어 나옵니다.
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setPositiveButton("확인", (d, w) -> result.confirm())
+                        .setNegativeButton("취소", (d, w) -> result.cancel())
+                        .setOnCancelListener(d -> result.cancel())
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setPositiveButton("확인", (d, w) -> result.confirm())
+                        .setOnCancelListener(d -> result.confirm())
+                        .show();
+                return true;
+            }
+
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (pendingChooser != null) pendingChooser.onReceiveValue(null);
@@ -222,6 +248,15 @@ public class MainActivity extends ComponentActivity {
 
     /** 웹 화면에서 window.AndroidBridge 로 부르는 기능 */
     public class Bridge {
+        /** 분석(1~3분) 중 화면이 꺼져 연결이 끊기지 않게 합니다. */
+        @JavascriptInterface
+        public void keepScreenOn(boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
         @JavascriptInterface
         public void shareFile(String name, String mime, String content) {
             try {
@@ -255,6 +290,13 @@ public class MainActivity extends ComponentActivity {
                     f.delete();
             }
         }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // 화면을 다시 만들지 않으므로(진행 중인 분석 보호) 시스템 글자 크기만 직접 반영합니다.
+        if (webView != null) webView.getSettings().setTextZoom(Math.round(newConfig.fontScale * 100));
     }
 
     @Override

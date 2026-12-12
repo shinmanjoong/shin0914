@@ -20,7 +20,10 @@ import {
 declare global {
   interface Window {
     /** Android 앱에서 주입하는 브리지(브라우저에서는 없음) */
-    AndroidBridge?: { shareFile(name: string, mime: string, content: string): void };
+    AndroidBridge?: {
+      shareFile(name: string, mime: string, content: string): void;
+      keepScreenOn?(on: boolean): void;
+    };
     /** Android 뒤로가기 버튼이 누르면 호출. 처리했으면 true */
     __onBack?: () => boolean;
   }
@@ -108,8 +111,16 @@ function renderFiles() {
   ($("btn-run") as HTMLButtonElement).disabled = files.length === 0 || pending > 0;
 }
 
-async function addFiles(list: FileList | null) {
-  if (!list?.length) return;
+// 파일 선택이 연달아 들어와도 한 번에 하나씩 처리해야 남은 용량 계산이 맞습니다.
+let addQueue: Promise<void> = Promise.resolve();
+function addFiles(list: FileList | null): Promise<void> {
+  const picked = list ? [...list] : [];
+  addQueue = addQueue.then(() => addFilesNow(picked));
+  return addQueue;
+}
+
+async function addFilesNow(list: File[]) {
+  if (!list.length) return;
   // 아직 준비 중인 파일(pending)도 개수에 넣어야 연달아 추가할 때 한도를 넘지 않습니다.
   const incoming = [...list].slice(0, Math.max(0, MAX_FILES - files.length - pending));
   if (incoming.length < list.length) toast(`도면은 최대 ${MAX_FILES}개까지 올릴 수 있습니다.`, true);
@@ -135,12 +146,18 @@ function renderChips() {
   ).join("");
 }
 
+/** 0보다 큰 숫자만 보내고, 나머지(빈칸·음수·0)는 "모름"으로 처리합니다. */
+function positive(v: string): string {
+  const n = Number(v.trim());
+  return v.trim() && Number.isFinite(n) && n > 0 ? v.trim() : "";
+}
+
 function readOptions(): EstimateOptions {
   return {
     trades: TRADES.filter((t) => selectedTrades.has(t)),
     structure: ($("opt-structure") as HTMLSelectElement).value,
-    floorHeight: ($("opt-height") as HTMLInputElement).value.trim(),
-    floors: ($("opt-floors") as HTMLInputElement).value.trim(),
+    floorHeight: positive(($("opt-height") as HTMLInputElement).value),
+    floors: positive(($("opt-floors") as HTMLInputElement).value),
     includeWaste: ($("opt-waste") as HTMLInputElement).checked,
     note: ($("opt-note") as HTMLTextAreaElement).value,
   };
@@ -153,6 +170,7 @@ async function run() {
   const settings = loadSettings();
   if (!settings.apiKey && !settings.baseURL) {
     toast("먼저 설정에서 Claude API 키를 입력해 주세요.", true);
+    fillSettings();
     go("settings");
     return;
   }
@@ -160,6 +178,9 @@ async function run() {
   const started = Date.now();
   $("overlay").hidden = false;
   $("ov-step").textContent = STEPS[0];
+  $("ov-time").textContent = "0초";
+  // 분석은 1~3분 걸립니다. 그사이 화면이 꺼지면 연결이 끊길 수 있어 켜 둡니다.
+  window.AndroidBridge?.keepScreenOn?.(true);
   const timer = window.setInterval(() => {
     const s = Math.round((Date.now() - started) / 1000);
     $("ov-time").textContent = s < 60 ? `${s}초` : `${Math.floor(s / 60)}분 ${s % 60}초`;
@@ -191,6 +212,7 @@ async function run() {
     toast(describeError(e), true);
   } finally {
     clearInterval(timer);
+    window.AndroidBridge?.keepScreenOn?.(false);
     $("overlay").hidden = true;
     abort = null;
   }
@@ -273,7 +295,7 @@ function showResult(item: HistoryItem, from: Tab) {
     list("주의할 점", r.warnings, "warn") +
     list("가정한 값", r.assumptions) +
     list("정확도를 높이려면", r.missing_info, "need") +
-    (r.accuracy_note ? `<div class="card"><div class="card-title">예상 정확도</div><p style="margin:0">${esc(r.accuracy_note)}</p></div>` : "");
+    (r.accuracy_note ? `<div class="card"><div class="card-title">예상 정확도</div><p class="flush">${esc(r.accuracy_note)}</p></div>` : "");
 
   selectSeg("materials");
   render();
@@ -319,11 +341,11 @@ function renderHistory() {
   $("history-empty").hidden = items.length > 0;
   $("history-list").innerHTML = items
     .map(
-      (h) => `<li data-open="${h.id}">
-        <img src="${h.thumb}" alt="">
+      (h) => `<li data-open="${esc(h.id)}">
+        <img src="${esc(h.thumb)}" alt="">
         <div class="h-main"><div class="h-title">${esc(h.title)}</div>
           <div class="h-sub">${new Date(h.createdAt).toLocaleString("ko-KR")} · 자재 ${h.result.materials.length}개</div></div>
-        <button class="rm" data-del="${h.id}" aria-label="삭제"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+        <button class="rm" data-del="${esc(h.id)}" aria-label="삭제"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
       </li>`,
     )
     .join("");

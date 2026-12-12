@@ -353,3 +353,115 @@ test("[버그] 좁은 화면(320px)에서 긴 자재명·규격이 있어도 가
   }
   await context.close();
 });
+
+// ---------- 2차 검수 ----------
+
+test("[2차] CSV 에서 -로 시작하는 계산식(-1+2)도 수식으로 실행되지 않는다", async () => {
+  const sample = { ...SAMPLE, materials: [{ ...SAMPLE.materials[0], spec: "-1+2", basis: "-5" }] };
+  const { page, context } = await newPage({ respond: sseRoute(sseBody(sample)) });
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
+  const csv = fs.readFileSync(await download.path(), "utf8");
+  assert.ok(csv.includes(",'-1+2,"), "-1+2 가 수식으로 남음");
+  assert.ok(/,-5\r?\n|,-5$/m.test(csv), "숫자 -5 는 그대로 둬야 함");
+  await context.close();
+});
+
+test("[2차] 파일을 연달아 두 번 골라도 전체 용량 한도를 넘지 않는다", async () => {
+  const { page, context } = await newPage();
+  const big = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(14 * 1024 * 1024, 32)]);
+  // 두 번째 선택이 첫 번째 파일 준비가 끝나기 전에 들어오는 상황
+  await page.evaluate(async (b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const input = document.getElementById("in-files");
+    for (const n of [1, 2]) {
+      const dt = new DataTransfer();
+      dt.items.add(new File([bytes], `big${n}.pdf`, { type: "application/pdf" }));
+      input.files = dt.files;
+      input.dispatchEvent(new Event("change"));
+    }
+  }, big.toString("base64"));
+  await page.waitForFunction(() => !document.querySelector(".file-item.loading"), null, { timeout: 30000 });
+  assert.equal(await page.locator(".file-item").count(), 1);
+  await context.close();
+});
+
+test("[2차] 층고·층수에 음수나 0을 넣으면 보내지 않는다", async () => {
+  const { page, context, requests } = await newPage();
+  await page.fill("#opt-height", "-3");
+  await page.fill("#opt-floors", "0");
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  const text = requests[0].body.messages[0].content.at(-1).text;
+  assert.match(text, /층고: 도면에서 읽거나 가정/);
+  assert.match(text, /층수: 도면에서 읽거나 가정/);
+  await context.close();
+});
+
+test("[2차] HEIC 사진은 이유와 해결 방법을 알려준다", async () => {
+  const { page, context } = await newPage();
+  await page.setInputFiles("#in-files", { name: "IMG_0001.HEIC", mimeType: "image/heic", buffer: Buffer.from("....ftypheic....") });
+  await page.waitForFunction(() => !document.querySelector(".file-item.loading"));
+  assert.match(await page.locator("#toast").textContent(), /HEIC/);
+  await context.close();
+});
+
+test("[2차] API 키 입력칸은 키보드 자동 수정·학습을 끈다", async () => {
+  const { page, context } = await newPage();
+  for (const id of ["set-key", "set-base"]) {
+    const attrs = await page.evaluate((i) => {
+      const el = document.getElementById(i);
+      return [el.getAttribute("autocapitalize"), el.getAttribute("autocorrect"), el.getAttribute("spellcheck")];
+    }, id);
+    assert.deepEqual(attrs, ["off", "off", "false"], id);
+  }
+  await context.close();
+});
+
+test("[2차] 보안 정책(CSP)으로 끼어든 스크립트는 실행되지 않는다", async () => {
+  const { page, context, errors } = await newPage();
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML("beforeend", '<img src="x" onerror="window.__pwned = 1">');
+  });
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.__pwned), undefined);
+  // 정상 흐름은 정책에 막히지 않아야 함
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("[2차] 분석하는 동안 화면이 꺼지지 않게 하고, 끝나면 되돌린다", async () => {
+  const { page, context } = await newPage();
+  await page.evaluate(() => {
+    window.__calls = [];
+    window.AndroidBridge = { shareFile() {}, keepScreenOn: (on) => window.__calls.push(on) };
+  });
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.deepEqual(await page.evaluate(() => window.__calls), [true, false]);
+  await context.close();
+});
+
+test("[2차] 두 번째 분석은 경과 시간이 0초부터 시작한다", async () => {
+  let n = 0;
+  const { page, context } = await newPage({
+    respond: async (r) => {
+      n++;
+      if (n === 1) {
+        await new Promise((res) => setTimeout(res, 2200));
+        return r.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body: sseBody(SAMPLE) });
+      }
+      // 두 번째는 응답하지 않고 대기
+    },
+  });
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  await page.click("#btn-back");
+  await page.click("#btn-run");
+  assert.equal(await page.locator("#ov-time").textContent(), "0초");
+  await page.click("#btn-cancel");
+  await context.close();
+});
