@@ -53,6 +53,26 @@ npm run build
 - 패키지명: `app.drawing.materials`. Play에 올린 뒤에는 바꿀 수 없으니 먼저 원하는 값으로 바꾸세요. 바꿀 곳은 `app/build.gradle`의 namespace와 applicationId, 그리고 java 폴더 경로와 `package` 선언입니다.
 - minSdk 26 (Android 8.0 이상), targetSdk 36
 
+### 명령줄로 서명된 배포 파일 만들기
+
+`material-estimator` 폴더에 `keystore.properties`를 두면 배포 빌드에 자동으로 서명합니다. 이 파일과 키(`.jks`)는 `.gitignore`에 있어 저장소에 올라가지 않습니다.
+
+```
+storeFile=/키/파일/경로/release.jks
+storePassword=비밀번호
+keyAlias=drawing-materials
+keyPassword=비밀번호
+```
+
+```bash
+./gradlew assembleRelease bundleRelease
+```
+
+- 설치용 APK: `app/build/outputs/apk/release/app-release.apk`
+- Play 스토어 업로드용: `app/build/outputs/bundle/release/app-release.aab`
+
+**서명 키를 잃어버리면 같은 앱으로 업데이트를 올릴 수 없습니다.** 키 파일과 비밀번호를 안전한 곳 두 군데 이상에 보관하세요. Play 스토어에서는 ‘Play 앱 서명’을 켜 두면 이 키는 업로드 키로만 쓰이고, 잃어버려도 Google에 재설정을 요청할 수 있습니다.
+
 ## 처음 실행할 때: API 키 입력
 
 앱 하단 **설정** 탭에서 Claude API 키를 입력합니다.

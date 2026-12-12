@@ -1,5 +1,11 @@
 plugins { id 'com.android.application' }
 
+// 서명 정보는 저장소에 올리지 않는 keystore.properties 에서 읽습니다.
+// (storeFile, storePassword, keyAlias, keyPassword) 파일이 없으면 서명 없이 빌드됩니다.
+def signingProps = new Properties()
+def signingFile = rootProject.file('keystore.properties')
+if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+
 android {
     namespace 'app.drawing.materials'
     compileSdk 36
@@ -12,8 +18,20 @@ android {
         versionName '1.0.0'
     }
 
+    signingConfigs {
+        if (signingFile.exists()) {
+            release {
+                storeFile rootProject.file(signingProps['storeFile'])
+                storePassword signingProps['storePassword']
+                keyAlias signingProps['keyAlias']
+                keyPassword signingProps['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (signingFile.exists()) signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

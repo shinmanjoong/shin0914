@@ -7,3 +7,4 @@ local.properties
 *.jks
 *.keystore
 /web/node_modules
+keystore.properties
