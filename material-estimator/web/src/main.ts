@@ -6,7 +6,7 @@ import {
   type EstimateOptions,
   type EstimateResult,
 } from "./estimate";
-import { MAX_FILES, prepareFile, type PreparedFile } from "./files";
+import { MAX_FILES, MAX_TOTAL_BASE64, prepareFile, type PreparedFile } from "./files";
 import { CONFIDENCE_LABEL, formatNumber, groupByTrade, toCsv } from "./report";
 import {
   addHistory,
@@ -49,6 +49,7 @@ const esc = (s: unknown) =>
 type Tab = "new" | "history" | "settings";
 let tab: Tab = "new";
 let showingResult = false;
+let resultFrom: Tab = "new"; // 결과를 연 화면(뒤로가기 시 돌아갈 곳)
 let files: PreparedFile[] = [];
 let pending = 0;
 const selectedTrades = new Set<string>();
@@ -109,13 +110,15 @@ function renderFiles() {
 
 async function addFiles(list: FileList | null) {
   if (!list?.length) return;
-  const incoming = [...list].slice(0, Math.max(0, MAX_FILES - files.length));
+  // 아직 준비 중인 파일(pending)도 개수에 넣어야 연달아 추가할 때 한도를 넘지 않습니다.
+  const incoming = [...list].slice(0, Math.max(0, MAX_FILES - files.length - pending));
   if (incoming.length < list.length) toast(`도면은 최대 ${MAX_FILES}개까지 올릴 수 있습니다.`, true);
   pending += incoming.length;
   renderFiles();
   for (const f of incoming) {
     try {
-      files.push(await prepareFile(f));
+      const used = files.reduce((sum, x) => sum + x.data.length, 0);
+      files.push(await prepareFile(f, MAX_TOTAL_BASE64 - used));
     } catch (e) {
       toast(describeError(e), true);
     } finally {
@@ -183,7 +186,7 @@ async function run() {
       result,
     };
     addHistory(item);
-    showResult(item);
+    showResult(item, "new");
   } catch (e) {
     toast(describeError(e), true);
   } finally {
@@ -199,9 +202,10 @@ function makeTitle(r: EstimateResult, fs: { name: string }[]): string {
 }
 
 // ---------- 결과 ----------
-function showResult(item: HistoryItem) {
+function showResult(item: HistoryItem, from: Tab) {
   current = item;
   showingResult = true;
+  resultFrom = from;
   tab = "new";
   const r = item.result;
   const lowCount = r.materials.filter((m) => m.confidence === "low").length;
@@ -328,6 +332,8 @@ function renderHistory() {
 // ---------- 설정 ----------
 function fillSettings() {
   const s = loadSettings();
+  ($("set-show") as HTMLInputElement).checked = false;
+  ($("set-key") as HTMLInputElement).type = "password";
   ($("set-key") as HTMLInputElement).value = s.apiKey;
   ($("set-base") as HTMLInputElement).value = s.baseURL;
 }
@@ -361,8 +367,11 @@ function bind() {
   $("btn-back").addEventListener("click", () => window.__onBack?.());
   document.querySelectorAll<HTMLButtonElement>(".tab").forEach((b) =>
     b.addEventListener("click", () => {
-      if (b.dataset.tab === "settings") fillSettings();
-      go(b.dataset.tab as Tab);
+      const next = b.dataset.tab as Tab;
+      if (next === "settings") fillSettings();
+      // 기록에서 연 결과를 보다가 다른 탭으로 가면 결과를 닫습니다(분석 탭이 엉뚱한 결과를 보여주지 않게).
+      if (showingResult && resultFrom !== "new") showingResult = false;
+      go(next);
     }),
   );
   document.querySelectorAll<HTMLButtonElement>(".seg-btn").forEach((b) =>
@@ -385,7 +394,7 @@ function bind() {
     }
     const open = target.closest<HTMLElement>("[data-open]")?.dataset.open;
     const item = open && loadHistory().find((h) => h.id === open);
-    if (item) showResult(item);
+    if (item) showResult(item, "history");
   });
   $("set-show").addEventListener("change", (e) => {
     ($("set-key") as HTMLInputElement).type = (e.target as HTMLInputElement).checked ? "text" : "password";
@@ -393,6 +402,11 @@ function bind() {
   $("btn-save-settings").addEventListener("click", () => {
     const apiKey = ($("set-key") as HTMLInputElement).value.trim();
     const baseURL = ($("set-base") as HTMLInputElement).value.trim().replace(/\/+$/, "");
+    // 앱 화면은 https 로 열리므로 http 서버는 브라우저가 막습니다(혼합 콘텐츠). 저장 전에 알려 줍니다.
+    if (baseURL && !/^https:\/\/[^\s/]+/i.test(baseURL)) {
+      toast("중계 서버 주소는 https:// 로 시작해야 합니다.", true);
+      return;
+    }
     if (apiKey && !apiKey.startsWith("sk-ant-")) toast("Anthropic API 키는 보통 sk-ant- 로 시작합니다. 다시 확인해 주세요.", true);
     saveSettings({ apiKey, baseURL });
     $("settings-saved").hidden = false;
@@ -407,7 +421,7 @@ function bind() {
     }
     if (tab === "new" && showingResult) {
       showingResult = false;
-      render();
+      go(resultFrom);
       return true;
     }
     if (tab !== "new") {

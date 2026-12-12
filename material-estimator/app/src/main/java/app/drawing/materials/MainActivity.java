@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -110,12 +111,15 @@ public class MainActivity extends ComponentActivity {
         });
 
         setUpWebView();
-        if (savedInstanceState != null) webView.restoreState(savedInstanceState);
-        else webView.loadUrl(START_URL);
+        // 앱 상태(설정·기록)는 localStorage 에 있으므로 항상 첫 화면부터 엽니다.
+        // (restoreState 는 프로세스 종료 뒤 실패하면 null 을 돌려 빈 화면이 될 수 있습니다.)
+        webView.loadUrl(START_URL);
+        new Thread(this::cleanCache).start();
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (webView == null) { finish(); return; }
                 webView.evaluateJavascript("(window.__onBack && window.__onBack()) === true", handled -> {
                     if (!"true".equals(handled)) finish();
                 });
@@ -153,6 +157,20 @@ public class MainActivity extends ComponentActivity {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, url)); // 외부 링크는 브라우저로
                 } catch (ActivityNotFoundException ignored) {
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // 기본 동작은 앱 전체 종료입니다. 화면만 다시 만듭니다.
+                deliver(null);
+                if (view == webView) {
+                    ((ViewGroup) view.getParent()).removeView(view);
+                    view.destroy();
+                    webView = null;
+                    Toast.makeText(MainActivity.this, "화면을 다시 불러옵니다.", Toast.LENGTH_SHORT).show();
+                    recreate();
                 }
                 return true;
             }
@@ -226,15 +244,28 @@ public class MainActivity extends ComponentActivity {
         }
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        webView.saveState(outState);
+    /** 지난 실행에서 남은 촬영 사진·내보낸 CSV 정리 (하루 지난 것만) */
+    private void cleanCache() {
+        long cutoff = System.currentTimeMillis() - 24L * 60 * 60 * 1000;
+        for (String name : new String[]{"camera", "exports"}) {
+            File[] files = new File(getCacheDir(), name).listFiles();
+            if (files == null) continue;
+            for (File f : files) {
+                if (f.lastModified() < cutoff) //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+            }
+        }
     }
 
     @Override
     protected void onDestroy() {
-        webView.destroy();
+        deliver(null);
+        if (webView != null) {
+            ViewGroup parent = (ViewGroup) webView.getParent();
+            if (parent != null) parent.removeView(webView);
+            webView.destroy();
+            webView = null;
+        }
         super.onDestroy();
     }
 }

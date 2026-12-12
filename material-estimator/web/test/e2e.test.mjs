@@ -155,7 +155,9 @@ test("도면을 올리면 요청을 보내고 결과·CSV·기록을 보여준�
   await page.click("#history-list li");
   assert.equal(await page.locator("#view-result").isVisible(), true);
 
-  // 뒤로가기(Android 버튼과 같은 동작)
+  // 뒤로가기(Android 버튼과 같은 동작): 결과 → 기록 → 분석 첫 화면 → 앱 종료
+  assert.equal(await page.evaluate(() => window.__onBack()), true);
+  assert.equal(await page.locator("#view-history").isVisible(), true);
   assert.equal(await page.evaluate(() => window.__onBack()), true);
   assert.equal(await page.locator("#view-new").isVisible(), true);
   assert.equal(await page.evaluate(() => window.__onBack()), false, "첫 화면에서는 앱 종료로 넘김");
@@ -199,5 +201,155 @@ test("분석 중 취소할 수 있다", async () => {
   await page.click("#btn-cancel");
   await page.waitForSelector("#overlay", { state: "hidden" });
   assert.match(await page.locator("#toast").textContent(), /취소/);
+  await context.close();
+});
+
+// ---------------------------------------------------------------------------
+// 검수에서 찾은 버그 재현 테스트
+// ---------------------------------------------------------------------------
+
+/** 첫 모델이 중간에 거절하고 대체 모델이 이어서 답한 스트림 */
+function sseFallbackBody(json) {
+  const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+  return [
+    ev("message_start", { message: { id: "m", type: "message", role: "assistant", model: "claude-opus-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } }),
+    ev("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
+    ev("content_block_delta", { index: 0, delta: { type: "text_delta", text: '{"drawing":{"drawing_type":"구조' } }),
+    ev("content_block_stop", { index: 0 }),
+    ev("content_block_start", { index: 1, content_block: { type: "fallback", from: { model: "claude-opus-5-5" }, to: { model: "claude-opus-5" } } }),
+    ev("content_block_stop", { index: 1 }),
+    ev("content_block_start", { index: 2, content_block: { type: "text", text: "" } }),
+    ev("content_block_delta", { index: 2, delta: { type: "text_delta", text: JSON.stringify(json) } }),
+    ev("content_block_stop", { index: 2 }),
+    ev("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 9 } }),
+    ev("message_stop", {}),
+  ].join("");
+}
+
+const sseRoute = (body) => (r) => r.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body });
+
+async function analyze(page, file = path.join(FIXTURES, "floorplan.jpg")) {
+  await page.setInputFiles("#in-files", file);
+  await page.waitForFunction(() => !document.querySelector("#btn-run").disabled);
+  await page.click("#btn-run");
+}
+
+test("[버그] 대체 모델로 넘어간 응답도 결과를 읽는다", async () => {
+  const { page, context } = await newPage({ respond: sseRoute(sseFallbackBody(SAMPLE)) });
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden]), #toast.error:not([hidden])");
+  assert.equal(await page.locator("#view-result").isVisible(), true, await page.locator("#toast").textContent());
+  await context.close();
+});
+
+test("[버그] 장·개·본 같은 낱개 단위는 소요 수량을 올림한다", async () => {
+  const sample = { ...SAMPLE, materials: [{ trade: "내장", name: "석고보드", spec: "9.5T 900×1800", unit: "장", quantity: 115, waste_rate: 5, basis: "-", confidence: "high" }] };
+  const { page, context } = await newPage({ respond: sseRoute(sseBody(sample)) });
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.equal(await page.locator(".mat-qty b").first().textContent(), "121");
+  await context.close();
+});
+
+test("[버그] 파일을 연달아 추가해도 최대 10개를 넘지 않는다", async () => {
+  const { page, context } = await newPage();
+  const img = fs.readFileSync(path.join(FIXTURES, "floorplan.jpg"));
+  const batch = (p) => Array.from({ length: 6 }, (_, i) => ({ name: `${p}${i}.jpg`, mimeType: "image/jpeg", buffer: img }));
+  await page.setInputFiles("#in-files", batch("a"));
+  await page.setInputFiles("#in-files", batch("b"));
+  await page.waitForFunction(() => !document.querySelector(".file-item.loading"), null, { timeout: 30000 });
+  await page.waitForTimeout(300);
+  assert.ok((await page.locator(".file-item").count()) <= 10, `${await page.locator(".file-item").count()}개`);
+  await context.close();
+});
+
+test("[버그] 기록에서 연 결과는 뒤로가기 시 기록으로 돌아간다", async () => {
+  const { page, context } = await newPage();
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  await page.click('.tab[data-tab="history"]');
+  await page.click("#history-list li .h-main");
+  await page.click("#btn-back");
+  assert.equal(await page.locator("#view-history").isVisible(), true);
+  await context.close();
+});
+
+test("[버그] CSV 에서 =, +, @ 로 시작하는 글자는 수식으로 실행되지 않게 한다", async () => {
+  const sample = { ...SAMPLE, materials: [{ ...SAMPLE.materials[0], basis: "=HYPERLINK(\"http://x\")" }] };
+  const { page, context } = await newPage({ respond: sseRoute(sseBody(sample)) });
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
+  const csv = fs.readFileSync(await download.path(), "utf8");
+  assert.ok(!/,"?=HYPERLINK/.test(csv), "수식이 그대로 들어감");
+  await context.close();
+});
+
+test("[버그] 확장자·형식 정보가 없는 PDF 도 PDF 로 인식한다", async () => {
+  const { page, context } = await newPage();
+  await page.setInputFiles("#in-files", { name: "document_123", mimeType: "", buffer: Buffer.from("%PDF-1.4\n%fake\n") });
+  await page.waitForFunction(() => !document.querySelector(".file-item.loading"));
+  assert.equal(await page.locator(".file-item").count(), 1, await page.locator("#toast").textContent());
+  await context.close();
+});
+
+test("[버그] 전체 용량이 요청 한도를 넘으면 미리 막는다", async () => {
+  const { page, context } = await newPage();
+  const big = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(14 * 1024 * 1024, 32)]);
+  await page.setInputFiles("#in-files", [1, 2].map((i) => ({ name: `big${i}.pdf`, mimeType: "application/pdf", buffer: big })));
+  await page.waitForFunction(() => !document.querySelector(".file-item.loading"), null, { timeout: 30000 });
+  assert.equal(await page.locator(".file-item").count(), 1);
+  assert.match(await page.locator("#toast").textContent(), /용량/);
+  await context.close();
+});
+
+test("[버그] 깨진 기록이 있어도 기록 화면이 열린다", async () => {
+  const { page, context, errors } = await newPage();
+  await page.evaluate(() => localStorage.setItem("me.history.v1", JSON.stringify([{ id: "1", title: "x", createdAt: 1 }, null])));
+  await page.click('.tab[data-tab="history"]');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("[버그] 중계 서버 주소는 https 만 저장한다", async () => {
+  const { page, context } = await newPage();
+  await page.click('.tab[data-tab="settings"]');
+  await page.fill("#set-base", "http://192.168.0.10:8080");
+  await page.click("#btn-save-settings");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("me.settings.v1")).baseURL), "");
+  await context.close();
+});
+
+test("[개선] 이미지는 서버 처리 한도(약 375만 화소) 안으로 줄여 보낸다", async () => {
+  const { page, context, requests } = await newPage();
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  const img = requests[0].body.messages[0].content.find((b) => b.type === "image");
+  const [w, h] = await page.evaluate(async (d) => {
+    const i = new Image();
+    i.src = `data:image/jpeg;base64,${d}`;
+    await i.decode();
+    return [i.naturalWidth, i.naturalHeight];
+  }, img.source.data);
+  assert.ok(Math.max(w, h) <= 2576 && w * h <= 4784 * 784, `${w}×${h}`);
+  await context.close();
+});
+
+test("[버그] 좁은 화면(320px)에서 긴 자재명·규격이 있어도 가로로 넘치지 않는다", async () => {
+  const long = "아주긴자재이름이들어가는경우를시험하는문자열ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const sample = {
+    ...SAMPLE,
+    base_quantities: [{ item: long, value: 123456.78, unit: "㎡", basis: long }],
+    materials: [{ trade: long, name: long, spec: long, unit: "ton", quantity: 12345.6, waste_rate: 3, basis: long, confidence: "low" }],
+    assumptions: [long], warnings: [long], missing_info: [long],
+  };
+  const { page, context } = await newPage({ respond: sseRoute(sseBody(sample)) });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  for (const seg of ["materials", "base", "notes"]) {
+    await page.click(`[data-seg="${seg}"]`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, `${seg} 탭이 가로로 넘침`);
+  }
   await context.close();
 });

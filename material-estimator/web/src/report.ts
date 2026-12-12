@@ -1,7 +1,10 @@
 import { orderQuantity, round2, type EstimateResult } from "./estimate";
 
 function csvCell(v: string | number): string {
-  const s = String(v ?? "");
+  let s = String(v ?? "");
+  // 엑셀이 =, +, @, - 로 시작하는 글자를 수식으로 실행하지 않게 앞에 ' 를 붙입니다(CSV 수식 주입 방지).
+  // 숫자 값과 "-" 한 글자는 그대로 둡니다.
+  if (typeof v === "string" && /^[=+@\t\r]|^-(?=\S)(?!\d)/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

@@ -240,6 +240,10 @@ export async function runEstimate(
   );
 
   let text = "";
+  stream.on("streamEvent", (ev) => {
+    // 서버가 다른 모델로 넘겨 처음부터 다시 쓰기 시작하면 진행 표시도 처음부터
+    if (ev.type === "content_block_start" && ev.content_block.type === "fallback") text = "";
+  });
   stream.on("text", (delta) => {
     text += delta;
     onProgress?.({ chars: text.length, materials: (text.match(/"waste_rate"/g) ?? []).length });
@@ -254,7 +258,10 @@ export async function runEstimate(
     throw new EstimateError("결과가 너무 길어 중간에 끊겼습니다. 공종을 나눠서 다시 분석해 주세요.");
   }
 
+  // 대체 모델로 넘어간 경우, 앞 모델이 쓰다 만 글은 버리고 마지막 모델의 답만 씁니다.
+  const lastFallback = message.content.map((b) => b.type).lastIndexOf("fallback");
   const json = message.content
+    .slice(lastFallback + 1)
     .map((b) => (b.type === "text" ? b.text : ""))
     .join("")
     .trim();
@@ -268,8 +275,19 @@ export async function runEstimate(
 /** 응답을 화면에서 안전하게 쓸 수 있게 정리합니다. */
 export function normalizeResult(raw: EstimateResult): EstimateResult {
   const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  const d = raw.drawing ?? ({} as Partial<EstimateResult["drawing"]>);
+  const t = (v: unknown) => (typeof v === "string" ? v : "");
   return {
     ...raw,
+    drawing: {
+      drawing_type: t(d.drawing_type),
+      building_use: t(d.building_use),
+      structure_type: t(d.structure_type),
+      scale: t(d.scale),
+      overall_dimensions: t(d.overall_dimensions),
+      summary: t(d.summary),
+    },
+    accuracy_note: t(raw.accuracy_note),
     base_quantities: (raw.base_quantities ?? []).map((q) => ({ ...q, value: n(q.value) })),
     materials: (raw.materials ?? []).map((m) => ({
       ...m,
@@ -282,9 +300,20 @@ export function normalizeResult(raw: EstimateResult): EstimateResult {
   };
 }
 
-/** 할증 포함 수량 */
+/** 낱개로 사는 자재 단위: 소요 수량을 정수로 올림합니다(120.75장 → 121장). */
+const COUNT_UNITS = new Set([
+  "장", "매", "개", "ea", "본", "롤", "포", "대", "세트", "set", "조", "통", "짝", "봉", "개소", "상자", "box", "pcs",
+]);
+
+export function isCountUnit(unit: string): boolean {
+  return COUNT_UNITS.has(unit.trim().toLowerCase());
+}
+
+/** 할증 포함 소요 수량 */
 export function orderQuantity(m: Material): number {
-  return round2(m.quantity * (1 + m.waste_rate / 100));
+  const q = m.quantity * (1 + m.waste_rate / 100);
+  // 부동소수 오차(115×1.05=120.75000000000001)로 한 개 더 올리지 않게 소수 둘째 자리에서 먼저 정리
+  return isCountUnit(m.unit) ? Math.ceil(round2(q)) : round2(q);
 }
 
 export function round2(v: number): number {
@@ -301,9 +330,22 @@ export function describeError(err: unknown): string {
     return "이 API 키로는 해당 모델을 사용할 수 없습니다.";
   if (err instanceof Anthropic.RateLimitError)
     return "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
+  if (err instanceof Anthropic.ContentTooLargeError)
+    return "도면 파일 용량이 너무 큽니다. 파일 수를 줄이거나 PDF 를 나눠서 올려 주세요.";
   if (err instanceof Anthropic.BadRequestError)
     return `요청 형식 오류: ${err.message}. 파일이 너무 크거나 지원하지 않는 형식일 수 있습니다.`;
-  if (err instanceof Anthropic.InternalServerError)
+  if (err instanceof Anthropic.PaymentRequiredError)
+    return "API 크레딧이 부족합니다. console.anthropic.com 에서 결제 정보를 확인해 주세요.";
+  // 시간 초과(504)는 서버 오류의 하위 종류라 먼저 확인합니다.
+  if (
+    err instanceof Anthropic.APIConnectionTimeoutError ||
+    err instanceof Anthropic.GatewayTimeoutError ||
+    err instanceof Anthropic.RequestTimeoutError
+  )
+    return "응답 시간이 초과되었습니다. 도면 수를 줄이거나 공종을 나눠 다시 시도해 주세요.";
+  if (
+    err instanceof Anthropic.InternalServerError // 500, 503, 529 포함
+  )
     return "서버가 일시적으로 혼잡합니다. 잠시 후 다시 시도해 주세요.";
   if (err instanceof Anthropic.APIConnectionError)
     return "네트워크에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.";

@@ -29,7 +29,11 @@ function read<T>(key: string, fallback: T): T {
 }
 
 export function loadSettings(): Settings {
-  return { apiKey: "", baseURL: "", ...read<Partial<Settings>>(K_SETTINGS, {}) };
+  const s = read<Partial<Settings> | null>(K_SETTINGS, {}) ?? {};
+  return {
+    apiKey: typeof s.apiKey === "string" ? s.apiKey : "",
+    baseURL: typeof s.baseURL === "string" ? s.baseURL : "",
+  };
 }
 
 export function saveSettings(s: Settings): void {
@@ -37,7 +41,17 @@ export function saveSettings(s: Settings): void {
 }
 
 export function loadHistory(): HistoryItem[] {
-  return read<HistoryItem[]>(K_HISTORY, []);
+  const list = read<unknown>(K_HISTORY, []);
+  if (!Array.isArray(list)) return [];
+  // 저장 중 끊기거나 예전 형식인 기록은 건너뜁니다(화면 전체가 멈추지 않게).
+  return list.filter(
+    (h): h is HistoryItem =>
+      !!h &&
+      typeof h === "object" &&
+      typeof (h as HistoryItem).id === "string" &&
+      Array.isArray((h as HistoryItem).result?.materials) &&
+      Array.isArray((h as HistoryItem).fileNames),
+  );
 }
 
 export function addHistory(item: HistoryItem): void {

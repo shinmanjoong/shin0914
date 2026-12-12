@@ -1,8 +1,11 @@
 import type { DrawingInput } from "./estimate";
 
-/** Claude 가 처리하는 이미지 최대 해상도(긴 변). 더 크면 서버에서 줄이므로 미리 맞춰 보냅니다. */
+/** Claude 가 처리하는 이미지 한도: 긴 변 2576px, 이미지당 약 4,784토큰(28×28px 당 1토큰).
+ *  이보다 크면 서버가 어차피 줄이므로, 미리 맞춰 보내 업로드 시간과 데이터를 아낍니다. */
 export const MAX_EDGE = 2576;
-export const MAX_PDF_BYTES = 30 * 1024 * 1024;
+export const MAX_PIXELS = 4784 * 784;
+/** API 요청 한 번의 최대 크기는 32MB. 지시문·여유분을 빼고 파일(base64) 합계를 30MB 로 제한합니다. */
+export const MAX_TOTAL_BASE64 = 30 * 1024 * 1024;
 export const MAX_FILES = 10;
 
 export interface PreparedFile extends DrawingInput {
@@ -29,10 +32,12 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-function draw(img: HTMLImageElement, maxEdge: number, mime: string, quality: number): string {
-  const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
-  const w = Math.max(1, Math.round(img.naturalWidth * scale));
-  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+function draw(img: HTMLImageElement, maxEdge: number, mime: string, quality: number, maxPixels = Infinity): string {
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const scale = Math.min(1, maxEdge / Math.max(iw, ih), Math.sqrt(maxPixels / (iw * ih)));
+  const w = Math.max(1, Math.floor(iw * scale));
+  const h = Math.max(1, Math.floor(ih * scale));
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -54,16 +59,28 @@ const PDF_THUMB =
     '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="10" fill="#fde8e8"/><text x="48" y="58" font-family="sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#c0392b">PDF</text></svg>',
   );
 
-/** 사진·스캔·PDF 를 API 에 보낼 형태로 바꿉니다. 이미지는 긴 변 2576px 이하 JPEG 로 줄입니다. */
-export async function prepareFile(file: File): Promise<PreparedFile> {
+/** 파일 앞부분이 "%PDF-" 인지 확인합니다. 일부 파일 앱은 이름·형식 정보 없이 파일을 넘겨줍니다. */
+async function looksLikePdf(file: File): Promise<boolean> {
+  if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) return true;
+  const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+  return String.fromCharCode(...head) === "%PDF-";
+}
+
+/** base64 로 바뀐 뒤의 크기(원본의 약 4/3) */
+export const base64Size = (bytes: number) => Math.ceil(bytes / 3) * 4;
+
+/** 사진·스캔·PDF 를 API 에 보낼 형태로 바꿉니다. 이미지는 처리 한도 안의 JPEG 로 줄입니다.
+ *  budget: 아직 쓸 수 있는 요청 용량(base64 기준) */
+export async function prepareFile(file: File, budget: number): Promise<PreparedFile> {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-  if (isPdf) {
-    if (file.size > MAX_PDF_BYTES) throw new Error(`${file.name}: PDF 는 30MB 이하만 올릴 수 있습니다.`);
+  const tooBig = () =>
+    new Error(`${file.name}: 용량이 커서 더 올릴 수 없습니다. 한 번에 보낼 수 있는 도면은 모두 합쳐 약 22MB 입니다.`);
+  if (await looksLikePdf(file)) {
+    if (base64Size(file.size) > budget) throw tooBig();
     const url = await readAsDataURL(file);
     return {
       id,
-      name: file.name,
+      name: /\.pdf$/i.test(file.name) ? file.name : `${file.name || "document"}.pdf`,
       mediaType: "application/pdf",
       data: url.slice(url.indexOf(",") + 1),
       thumb: PDF_THUMB,
@@ -74,9 +91,10 @@ export async function prepareFile(file: File): Promise<PreparedFile> {
     throw new Error(`${file.name}: 이미지(JPG, PNG) 또는 PDF 파일만 올릴 수 있습니다.`);
   }
   const img = await loadImage(await readAsDataURL(file));
-  const full = draw(img, MAX_EDGE, "image/jpeg", 0.92);
+  const full = draw(img, MAX_EDGE, "image/jpeg", 0.92, MAX_PIXELS);
   const thumb = draw(img, 240, "image/jpeg", 0.8);
   const data = full.slice(full.indexOf(",") + 1);
+  if (data.length > budget) throw tooBig();
   return {
     id,
     name: file.name || "photo.jpg",
