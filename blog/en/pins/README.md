@@ -2,7 +2,7 @@
 
 ## 1. 계정 준비 (처음 한 번)
 1. https://business.pinterest.com 에서 **비즈니스 계정**을 만든다 (무료). 이름: `Korea Plus`
-2. 설정 → **계정 연결(Claimed accounts)** → 웹사이트 `thekoreaplus.blogspot.com` 연결은 블로거에서 불가하므로 건너뛴다.
+2. (선택) 설정 → **계정 연결(Claimed accounts)** → 웹사이트 → **HTML 태그**를 골라, 구글·Bing 때처럼 블로거 테마 `<head>` 아래에 붙여 넣는다. 연결하면 핀 통계를 볼 수 있다.
 3. 프로필 소개: `Korean food, K-dramas, K-pop and everyday life in Korea, explained simply.`
 4. 보드 3개 만들기:
    - **Korean Food & Recipes**
