@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>불법도박 신고</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#fff; --ink:#17202a; --muted:#5f6b7a; --line:#e2e6eb;
+    --brand:#1f4e8c; --brand-ink:#fff; --high:#c0392b; --mid:#d68910; --low:#2e7d4f;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px;line-height:1.5}
+  header{background:var(--brand);color:var(--brand-ink);padding:16px 16px 12px}
+  header h1{margin:0;font-size:19px;letter-spacing:-.3px}
+  header p{margin:2px 0 0;font-size:12.5px;opacity:.85}
+  nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+  nav button{flex:1;border:0;background:none;padding:12px 4px;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;font-family:inherit}
+  nav button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:700}
+  nav .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:9px;background:var(--high);color:#fff;font-size:11px;line-height:18px}
+  main{padding:14px 14px 40px;max-width:720px;margin:0 auto}
+  section{display:none} section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+  .card h2{font-size:16px;margin:0 0 8px}
+  .card h3{font-size:14.5px;margin:12px 0 6px}
+  .muted{color:var(--muted);font-size:13px}
+  .warn{background:#fff6e5;border-color:#f3d9a4}
+  label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+  input[type=text],input[type=url],textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row > *{flex:1}
+  button.btn{border:0;border-radius:10px;padding:11px 14px;font-size:14.5px;font-weight:600;background:var(--brand);color:#fff;font-family:inherit;cursor:pointer}
+  button.btn.ghost{background:#eaf0f8;color:var(--brand)}
+  button.btn.red{background:var(--high)}
+  button.btn.sm{padding:7px 10px;font-size:13px;flex:0 0 auto}
+  button.btn:disabled{opacity:.5}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;margin:2px 3px 2px 0;background:#eef1f5;color:#34495e}
+  .lvl{display:inline-block;padding:3px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:12.5px}
+  .lvl.high{background:var(--high)} .lvl.mid{background:var(--mid)} .lvl.low{background:var(--low)} .lvl.legal{background:#5d6d7e}
+  .meter{height:8px;border-radius:4px;background:#eceff3;overflow:hidden;margin:8px 0}
+  .meter i{display:block;height:100%}
+  .item{border-top:1px solid var(--line);padding:11px 0}
+  .item:first-child{border-top:0;padding-top:0}
+  .url{word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+  .done{opacity:.6}
+  .agency{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0}
+  .agency:first-of-type{border-top:0}
+  .agency .num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .agency b{display:block}
+  pre.report{white-space:pre-wrap;background:#f7f8fa;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;font-family:inherit;margin:8px 0}
+  .empty{text-align:center;color:var(--muted);padding:24px 0}
+  .queue{font-size:13px;color:var(--muted);margin-top:6px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+  .toast.on{opacity:.92}
+  details summary{cursor:pointer;color:var(--brand);font-size:13.5px}
+  ol.steps{padding-left:20px;margin:6px 0} ol.steps li{margin:3px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>불법도박 신고</h1>
+  <p>의심 사이트를 찾고 · 검사하고 · 증거를 정리해 공식 기관에 신고합니다</p>
+</header>
+<nav id="tabs">
+  <button data-tab="search" class="on">찾기</button>
+  <button data-tab="check">검사</button>
+  <button data-tab="list">신고목록<span class="badge" id="badge" hidden></span></button>
+  <button data-tab="report">신고처</button>
+</nav>
+
+<main>
+<!-- ───────── 찾기 ───────── -->
+<section id="search" class="on">
+  <div class="card warn">
+    <b>⚠ 먼저 읽어 주세요</b>
+    <div class="muted" style="color:#7a5a12">의심 사이트에 <b>회원가입·입금·개인정보 입력을 절대 하지 마세요.</b> 도박에 참여하면 신고자도 처벌받을 수 있습니다. 이 앱은 사이트의 <b>글자만</b> 가져와 분석하며, 사이트를 앱 안에서 열지 않습니다.</div>
+  </div>
+
+  <div class="card">
+    <h2>1. 검색어 고르기</h2>
+    <div class="muted">불법 도박 광고에 자주 쓰이는 표현입니다. 여러 개를 골라 조합할 수 있습니다.</div>
+    <div class="chips" id="kwChips" style="margin-top:8px"></div>
+    <label for="kwInput">검색어 (직접 수정 가능)</label>
+    <input type="text" id="kwInput" placeholder="예: 바카라 가입코드">
+    <h3>검색 엔진에서 열기</h3>
+    <div class="row">
+      <button class="btn ghost" data-engine="google">구글</button>
+      <button class="btn ghost" data-engine="naver">네이버</button>
+      <button class="btn ghost" data-engine="daum">다음</button>
+      <button class="btn ghost" data-engine="bing">빙</button>
+    </div>
+    <p class="muted" style="margin-bottom:0">외부 브라우저로 검색 결과가 열립니다. 결과 속 링크는 누르지 말고, <b>주소를 길게 눌러 복사</b>한 뒤 아래에 붙여넣으세요. 브라우저의 <b>공유 → 불법도박 신고</b>로 보내도 됩니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. 찾은 주소 모으기</h2>
+    <label for="bulk">검색 결과·문자·SNS 광고 글을 그대로 붙여넣으면 주소만 골라냅니다</label>
+    <textarea id="bulk" placeholder="예) 신규 첫충 20% 매충 10% ▶ abc-777.com 가입코드 7777 / 텔레그램 @xxxx"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="extractBtn">주소 골라내서 검사하기</button>
+    </div>
+    <div id="extractOut" class="queue"></div>
+  </div>
+</section>
+
+<!-- ───────── 검사 ───────── -->
+<section id="check">
+  <div class="card">
+    <h2>사이트 검사</h2>
+    <label for="urlInput">사이트 주소</label>
+    <input type="url" id="urlInput" placeholder="예: abc-777.com" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="checkBtn">자동 검사</button>
+    </div>
+    <div class="queue" id="queueInfo"></div>
+    <div id="appOnly" class="muted" hidden style="margin-top:8px">※ 지금은 웹 브라우저에서 보고 있어 사이트 내용을 자동으로 가져올 수 없습니다. 안드로이드 앱에서는 자동 검사가 됩니다. 아래 "직접 붙여넣기"를 사용하세요.</div>
+    <details style="margin-top:10px" id="manualBox">
+      <summary>사이트가 안 열리거나 로그인이 필요하면: 직접 붙여넣기</summary>
+      <label for="manualText">광고 문구나 화면에 보이는 글자를 붙여넣으세요</label>
+      <textarea id="manualText" placeholder="예) 스포츠 · 바카라 · 슬롯 / 첫충 10% / 환전 무제한 / 가입코드 문의 텔레그램"></textarea>
+      <button class="btn ghost" id="manualBtn" style="margin-top:8px;width:100%">붙여넣은 글로 검사</button>
+    </details>
+  </div>
+  <div id="result"></div>
+</section>
+
+<!-- ───────── 신고목록 ───────── -->
+<section id="list">
+  <div class="card">
+    <div class="row" style="align-items:center">
+      <h2 style="margin:0">신고목록</h2>
+      <select id="filter" style="flex:0 0 130px">
+        <option value="todo">신고 전</option>
+        <option value="done">신고 완료</option>
+        <option value="all">전체</option>
+      </select>
+    </div>
+    <div class="muted" id="listSummary" style="margin-top:4px"></div>
+  </div>
+  <div class="card" id="listBox"></div>
+  <div class="card">
+    <h2>여러 건 한 번에 신고하기</h2>
+    <div class="muted">신고 전 상태이면서 위험도 '높음·주의'인 사이트를 한 장의 신고서로 묶습니다.</div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="bulkReportBtn">묶음 신고서 만들기</button>
+      <button class="btn ghost" id="exportBtn">전체 백업</button>
+    </div>
+    <div id="bulkReportOut"></div>
+  </div>
+</section>
+
+<!-- ───────── 신고처 ───────── -->
+<section id="report">
+  <div class="card">
+    <h2>어디에 신고하나요?</h2>
+    <div class="muted">신고서를 복사한 뒤 아래 사이트의 신고 양식에 붙여넣으면 됩니다. 한 곳에만 해도 기관끼리 차단·수사를 의뢰하지만, 여러 곳에 해도 괜찮습니다.</div>
+    <div id="agencies" style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <h2>신고 순서</h2>
+    <ol class="steps">
+      <li><b>찾기</b>에서 의심 사이트 주소를 모읍니다.</li>
+      <li><b>검사</b>로 불법 정황(충전·환전, 카지노 게임, 가입코드 등)을 기록합니다.</li>
+      <li><b>신고목록</b>에서 신고서를 복사하거나 공유합니다.</li>
+      <li>아래 기관 사이트에 붙여넣어 접수하고, 목록에서 <b>신고 완료</b>로 표시합니다.</li>
+    </ol>
+    <div class="muted">증거를 더 남기려면 휴대폰 화면 캡처를 함께 첨부하세요. (사이트 주소창이 보이게)</div>
+  </div>
+  <div class="card">
+    <h2>도박 문제로 힘들다면</h2>
+    <div class="muted">본인이나 가족이 도박 문제를 겪고 있다면 24시간 무료 상담을 받을 수 있습니다.</div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost" data-dial="1336">☎ 1336 도박문제 상담</button>
+    </div>
+  </div>
+  <div class="card muted">
+    자동 검사 결과는 참고용입니다. 합법 사업자(스포츠토토 베트맨, 동행복권, 경마·경륜·경정, 강원랜드 등)는 자동으로 구분하지만, 최종 판단은 신고를 받는 기관이 합니다.
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ════════════════ 기본 데이터 ════════════════ */
+const AGENCIES = [
+  { name:'사행산업통합감독위원회 불법사행산업감시신고센터', what:'불법 도박사이트 신고 · 수사의뢰 · 신고 포상금', url:'https://singo.ngcc.go.kr', tel:'1855-0112' },
+  { name:'방송통신심의위원회', what:'불법 사이트 접속 차단 요청 (불법·유해정보 신고)', url:'https://www.kocsc.or.kr', tel:'1377' },
+  { name:'경찰청 사이버범죄 신고시스템 (ECRM)', what:'운영자 수사 의뢰 · 사기 피해 신고', url:'https://ecrm.police.go.kr', tel:'112' },
+];
+
+const KEYWORD_PRESETS = ['바카라','카지노','슬롯','토토','스포츠베팅','파워볼','홀덤','가입코드','첫충','매충','환전','안전놀이터','메이저놀이터','먹튀검증','꽁머니','신규사이트'];
+
+// 불법 정황 단어 사전: [분류, 점수, 단어들]
+const RULES = [
+  ['충전·환전(현금 베팅)', 4, ['첫충','매충','돌발충전','돌발','충전','환전','입금계좌','출금','페이백','롤링','콤프','무제한 베팅','무제한베팅','꽁머니','보너스머니','입플','입금플러스','지인추천']],
+  ['가입 유도', 3, ['가입코드','추천코드','추천인코드','가입 코드','신규가입','안전놀이터','메이저놀이터','먹튀검증','먹튀 없는','먹튀없는','토토사이트','카지노사이트','검증사이트','보증업체','보증금']],
+  ['카지노·게임', 3, ['바카라','블랙잭','룰렛','슬롯','홀덤','식보','드래곤타이거','에볼루션','프라그마틱','라이브카지노','온라인카지노','카지노','파워볼','파워사다리','사다리','미니게임','그래프게임','키노','스피드키노','포커']],
+  ['스포츠 베팅', 2, ['스포츠베팅','토토','배당','라이브베팅','인플레이','크로스','승무패','핸디캡','언더오버','실시간베팅','단폴','다폴']],
+  ['비공식 연락', 1, ['텔레그램','telegram','카톡상담','카카오톡 상담','고객센터 24시','24시간 상담','라인 상담']],
+  ['해외 라이선스 표방', 2, ['큐라소','curacao','몰타','malta gaming','필리핀 라이선스','pagcor','해외 라이선스']],
+  ['영문 도박 용어', 2, ['casino','baccarat','slot','sportsbook','betting','powerball','evolution gaming']],
+];
+
+// 합법 사행사업자 (오탐 방지)
+const LEGAL = [
+  ['betman.co.kr','스포츠토토 공식 발매 (베트맨)'],
+  ['sportstoto.co.kr','스포츠토토 공식'],
+  ['kspo.or.kr','국민체육진흥공단'],
+  ['dhlottery.co.kr','동행복권 (복권)'],
+  ['kra.co.kr','한국마사회 (경마)'],
+  ['kcycle.or.kr','경륜'],
+  ['kboat.or.kr','경정'],
+  ['kangwonland.com','강원랜드'],
+  ['high1.com','강원랜드 하이원'],
+  ['ngcc.go.kr','사행산업통합감독위원회'],
+  ['kcgp.or.kr','한국도박문제예방치유원'],
+];
+const SEARCH_ENGINE_HOSTS = ['google.','naver.com','daum.net','bing.com','youtube.com','namu.wiki','wikipedia.org','tistory.com','blog.naver.com','kakao.com','instagram.com','facebook.com','x.com','twitter.com','t.me'];
+const RISKY_TLDS = ['xyz','top','vip','bet','casino','club','site','online','win','shop','icu','cc','me','live','fun','pro','gg','io','in','asia'];
+
+/* ════════════════ 유틸 ════════════════ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isApp = !!(window.Native && window.Native.isApp && window.Native.isApp());
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),1800); }
+function fmtTime(ts){ const d=new Date(ts); const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+function normalizeUrl(raw){
+  let s = String(raw||'').trim().replace(/[)\]}>.,'"]+$/,'');
+  if(!s) return null;
+  if(!/^https?:\/\//i.test(s)) s = 'http://' + s;
+  try{
+    const u = new URL(s);
+    if(!/^https?:$/.test(u.protocol)) return null;
+    if(!u.hostname.includes('.') && !/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)) return null;
+    u.hash='';
+    return u.toString();
+  }catch(e){ return null; }
+}
+function hostOf(url){ try{ return new URL(url).hostname.replace(/^www\./,'').toLowerCase(); }catch(e){ return ''; } }
+function legalMatch(host){ return LEGAL.find(([d]) => host===d || host.endsWith('.'+d)); }
+
+function openExternal(url){ if(isApp) Native.openExternal(url); else window.open(url,'_blank','noopener'); }
+function dial(n){ if(isApp) Native.dial(n); else location.href='tel:'+n.replace(/\D/g,''); }
+async function copyText(t){
+  if(isApp){ Native.copy(t); return; }
+  try{ await navigator.clipboard.writeText(t); toast('복사했습니다.'); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('복사했습니다.'); }
+}
+function shareText(subject, text){
+  if(isApp){ Native.share(subject, text); return; }
+  if(navigator.share){ navigator.share({title:subject,text}).catch(()=>{}); } else copyText(text);
+}
+
+/* ════════════════ 저장소 ════════════════ */
+const KEY='gw.records.v1';
+let records = [];
+try{ records = JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ records=[]; }
+function save(){ localStorage.setItem(KEY, JSON.stringify(records)); renderBadge(); }
+function upsert(rec){
+  const i = records.findIndex(r => r.host===rec.host);
+  if(i>=0){ rec.id=records[i].id; rec.status=records[i].status; rec.reportedAt=records[i].reportedAt; rec.memo=records[i].memo||''; records[i]=rec; }
+  else records.unshift(rec);
+  save();
+}
+
+/* ════════════════ 분석 엔진 ════════════════ */
+function htmlToText(html){
+  // DOMParser 는 스크립트를 실행하지 않습니다.
+  const doc = new DOMParser().parseFromString(html||'', 'text/html');
+  const title = (doc.querySelector('title')?.textContent || '').trim().slice(0,120);
+  const metas = [...doc.querySelectorAll('meta[name=description],meta[name=keywords],meta[property="og:title"],meta[property="og:description"]')]
+    .map(m=>m.getAttribute('content')||'').join(' ');
+  const alts = [...doc.querySelectorAll('img[alt],[title]')].map(e=>e.getAttribute('alt')||e.getAttribute('title')||'').join(' ');
+  doc.querySelectorAll('script,style,noscript').forEach(e=>e.remove());
+  const body = doc.body ? doc.body.textContent : '';
+  const links = [...doc.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(Boolean);
+  const hasPassword = !!doc.querySelector('input[type=password]');
+  const tg = links.some(h=>/t\.me\/|telegram/i.test(h));
+  return { title, text: [title, metas, alts, body].join(' ').replace(/\s+/g,' '), hasPassword, tg, linkCount: links.length };
+}
+
+function domainFlags(host){
+  const f=[]; if(!host) return f;
+  const parts=host.split('.'); const tld=parts[parts.length-1]; const name=parts.length>1?parts[parts.length-2]:host;
+  if(/^\d+\.\d+\.\d+\.\d+$/.test(host)) f.push(['IP 주소로만 운영',3]);
+  if(/\d{2,}/.test(name)) f.push(['도메인에 숫자 포함 (차단 회피용 번호 도메인 의심)',2]);
+  if(RISKY_TLDS.includes(tld) && !host.endsWith('.co.kr')) f.push([`'.${tld}' 해외 도메인`,1]);
+  if(/(toto|casino|bet|slot|bacca|power|sports|vip|win|777|888)/i.test(name)) f.push(['도박 연상 도메인 이름',2]);
+  if(name.length>=12 && /[a-z]\d|\d[a-z]/i.test(name)) f.push(['무작위로 보이는 긴 도메인',1]);
+  return f;
+}
+
+function analyze({url, host, text, title, extra={}}){
+  const lower = (text||'').toLowerCase();
+  const hits=[]; let score=0;
+  for(const [cat,w,words] of RULES){
+    const found = [...new Set(words.filter(k => lower.includes(k.toLowerCase())))];
+    if(found.length){
+      const s = Math.min(w*found.length, w*3);
+      score+=s; hits.push({cat, words:found.slice(0,8), s});
+    }
+  }
+  const dflags = domainFlags(host);
+  dflags.forEach(([,s])=>score+=s);
+  const signs=[];
+  if(extra.hasPassword && /가입|코드|추천/.test(text||'')){ signs.push('로그인·가입코드를 요구하는 폐쇄형 사이트'); score+=2; }
+  if(extra.tg){ signs.push('텔레그램 링크로 상담 유도'); score+=1; }
+  if(extra.redirected){ signs.push('다른 주소로 자동 이동 (차단 회피 의심)'); score+=1; }
+
+  const legal = legalMatch(host);
+  const cats = hits.map(h=>h.cat);
+  const combo = cats.includes('충전·환전(현금 베팅)') && (cats.includes('카지노·게임') || cats.includes('스포츠 베팅'));
+  if(combo){ score+=4; signs.push('게임 + 현금 충전·환전 조합 (불법 도박의 핵심 정황)'); }
+
+  let level;
+  if(legal) level='legal';
+  else if(score>=14 || (combo && score>=10)) level='high';
+  else if(score>=6) level='mid';
+  else level='low';
+  return { url, host, title:title||'', score, level, hits, domainFlags:dflags.map(d=>d[0]), signs, legal: legal?legal[1]:'' };
+}
+
+const LEVEL_TXT = { high:'위험 높음', mid:'주의', low:'정황 적음', legal:'합법 사업자' };
+const LEVEL_COLOR = { high:'var(--high)', mid:'var(--mid)', low:'var(--low)', legal:'#5d6d7e' };
+
+/* ════════════════ 페이지 가져오기 ════════════════ */
+const pending = {};
+window.__onFetch = (id, json) => { const cb=pending[id]; delete pending[id]; if(cb) cb(JSON.parse(json)); };
+function fetchPage(url){
+  return new Promise(res=>{
+    if(!isApp) return res({ok:false, error:'BROWSER_MODE'});
+    const id = 'f'+Date.now()+Math.random().toString(36).slice(2,7);
+    pending[id]=res; Native.fetchPage(url, id);
+    setTimeout(()=>{ if(pending[id]){ delete pending[id]; res({ok:false,error:'시간 초과'}); } }, 40000);
+  });
+}
+
+/* ════════════════ 검사 흐름 ════════════════ */
+let queue=[]; let busy=false;
+function enqueue(urls){
+  const fresh = urls.filter(u => !queue.includes(u));
+  queue.push(...fresh);
+  showTab('check');
+  runQueue();
+}
+async function runQueue(){
+  if(busy) return; busy=true;
+  while(queue.length){
+    const url=queue.shift();
+    $('#urlInput').value=url;
+    updateQueueInfo(url);
+    await checkUrl(url);
+  }
+  busy=false; updateQueueInfo(null);
+}
+function updateQueueInfo(cur){
+  $('#queueInfo').textContent = cur ? `검사 중: ${hostOf(cur)}${queue.length?` · 대기 ${queue.length}건`:''}` : '';
+  $('#checkBtn').disabled = !!cur;
+}
+
+async function checkUrl(url){
+  const host = hostOf(url);
+  const legal = legalMatch(host);
+  $('#result').innerHTML = `<div class="card"><div class="muted">${esc(host)} 의 내용을 가져오는 중…</div></div>`;
+  const r = await fetchPage(url);
+  let rec;
+  if(r.ok){
+    const finalHost = hostOf(r.finalUrl||url);
+    const parsed = htmlToText(r.html);
+    rec = analyze({ url, host, text: parsed.text + ' ' + finalHost, title: parsed.title,
+      extra:{ hasPassword:parsed.hasPassword, tg:parsed.tg, redirected: finalHost && finalHost!==host } });
+    rec.finalUrl = r.finalUrl; rec.httpStatus = r.status; rec.fetched = true;
+    rec.redirects = r.redirects || [];
+    if(finalHost && finalHost!==host && !legal){
+      rec.domainFlags.push(...domainFlags(finalHost).map(d=>d[0]+' (이동한 주소)'));
+    }
+  } else {
+    rec = analyze({ url, host, text: host, title:'' });
+    rec.fetched = false; rec.fetchError = r.error==='BROWSER_MODE' ? '' : r.error;
+    if(r.error!=='BROWSER_MODE') rec.signs.push('사이트 응답 없음 · 이미 차단됐거나 주소를 자주 바꾸는 경우일 수 있음');
+  }
+  finishRecord(rec);
+}
+
+function checkManual(){
+  const text=$('#manualText').value.trim();
+  if(!text) return toast('붙여넣은 글이 없습니다.');
+  const url = normalizeUrl($('#urlInput').value) || (extractUrls(text)[0]) || '';
+  const host = hostOf(url);
+  const rec = analyze({ url: url||'(주소 미상)', host, text: text+' '+host, title:'' });
+  rec.fetched=false; rec.manual=true; rec.evidenceText=text.slice(0,500);
+  if(!host) rec.host = '글-'+Date.now();
+  finishRecord(rec);
+}
+
+function finishRecord(rec){
+  rec.id = rec.id || 'r'+Date.now()+Math.random().toString(36).slice(2,6);
+  rec.checkedAt = Date.now();
+  rec.status = 'todo';
+  if(rec.level!=='low' && rec.level!=='legal') upsert(rec);
+  else if(records.some(r=>r.host===rec.host)) upsert(rec);
+  renderResult(rec);
+}
+
+let lastResult=null;
+function renderResult(rec){
+  lastResult=rec;
+  const pct = Math.min(100, Math.round(rec.score/24*100));
+  const saved = records.some(r=>r.host===rec.host);
+  let html = `<div class="card">
+    <div class="row" style="align-items:center"><div><span class="lvl ${rec.level}">${LEVEL_TXT[rec.level]}</span> <span class="muted">점수 ${rec.score}</span></div></div>
+    <div class="meter"><i style="width:${rec.level==='legal'?100:pct}%;background:${LEVEL_COLOR[rec.level]}"></i></div>
+    <div class="url">${esc(rec.url)}</div>
+    ${rec.finalUrl && hostOf(rec.finalUrl)!==rec.host ? `<div class="muted">→ 이동한 주소: <span class="url">${esc(rec.finalUrl)}</span></div>`:''}
+    ${rec.title?`<div class="muted">페이지 제목: ${esc(rec.title)}</div>`:''}
+    ${rec.fetched===false && !rec.manual && !rec.fetchError && !isApp ? `<div class="muted">브라우저 모드라 주소만 분석했습니다. 내용은 "직접 붙여넣기"로 추가하세요.</div>`:''}
+    ${rec.fetchError?`<div class="muted">접속 실패: ${esc(rec.fetchError)}</div>`:''}`;
+  if(rec.legal) html += `<h3>정식 허가 사업자입니다</h3><div class="muted">${esc(rec.legal)} — 신고 대상이 아닙니다. 다만 이 회사를 사칭한 비슷한 주소일 수 있으니 주소를 한 번 더 확인하세요.</div>`;
+  if(rec.hits.length){
+    html += `<h3>발견된 불법 정황</h3>`;
+    rec.hits.forEach(h=>{ html += `<div style="margin:4px 0"><b style="font-size:13.5px">${esc(h.cat)}</b><br>${h.words.map(w=>`<span class="tag">${esc(w)}</span>`).join('')}</div>`; });
+  }
+  if(rec.signs.length || rec.domainFlags.length){
+    html += `<h3>기타 의심 신호</h3>` + [...rec.signs, ...rec.domainFlags].map(s=>`<span class="tag">${esc(s)}</span>`).join('');
+  }
+  if(!rec.hits.length && rec.level==='low') html += `<p class="muted">뚜렷한 도박 정황을 찾지 못했습니다. 로그인 뒤에만 내용이 보이는 사이트라면 "직접 붙여넣기"로 광고 문구를 넣어 다시 검사하세요.</p>`;
+  if(rec.level!=='legal'){
+    html += `<div class="row" style="margin-top:12px">
+      ${saved?`<button class="btn" onclick="openReport('${esc(rec.id)}')">신고서 보기</button>`:`<button class="btn ghost" onclick="forceSave()">그래도 신고목록에 추가</button>`}
+    </div>`;
+    if(saved) html += `<div class="muted" style="margin-top:6px">신고목록에 저장했습니다.</div>`;
+  }
+  html += `</div>`;
+  $('#result').innerHTML = html;
+}
+window.forceSave = () => { if(!lastResult) return; upsert(lastResult); renderResult(lastResult); toast('신고목록에 추가했습니다.'); };
+
+/* ════════════════ 주소 골라내기 ════════════════ */
+function extractUrls(text){
+  const re = /\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/[^\s<>"'，、]*)?|(?:https?:\/\/)?\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?(?:\/[^\s<>"']*)?)/gi;
+  const out = new Map();
+  for(const m of (text||'').matchAll(re)){
+    const u = normalizeUrl(m[1]); if(!u) continue;
+    const h = hostOf(u);
+    if(!h || SEARCH_ENGINE_HOSTS.some(s=>h.includes(s))) continue;
+    if(/\.(png|jpe?g|gif|webp|svg)$/i.test(h)) continue;
+    if(!out.has(h)) out.set(h,u);
+  }
+  return [...out.values()];
+}
+
+/* ════════════════ 신고서 ════════════════ */
+function evidenceLines(r){
+  const L=[];
+  r.hits.forEach(h=>L.push(`${h.cat}: ${h.words.join(', ')}`));
+  r.signs.forEach(s=>L.push(s));
+  r.domainFlags.forEach(s=>L.push(s));
+  return L;
+}
+function reportText(r){
+  const lines = [
+    '[불법 온라인 도박사이트 신고]','',
+    `■ 사이트 주소: ${r.url}`,
+  ];
+  if(r.finalUrl && hostOf(r.finalUrl)!==r.host) lines.push(`■ 접속 시 이동한 주소: ${r.finalUrl}`);
+  lines.push(`■ 확인 일시: ${fmtTime(r.checkedAt)}`);
+  if(r.title) lines.push(`■ 페이지 제목: ${r.title}`);
+  if(r.httpStatus) lines.push(`■ 접속 상태: HTTP ${r.httpStatus}`);
+  lines.push('■ 확인된 불법 정황:');
+  evidenceLines(r).forEach(l=>lines.push(`  - ${l}`));
+  if(r.evidenceText) lines.push('■ 광고 문구 원문:', '  '+r.evidenceText);
+  if(r.memo) lines.push(`■ 신고자 메모: ${r.memo}`);
+  lines.push('', '위 사이트는 허가받지 않은 온라인 도박(사행행위)을 제공·광고하는 것으로 보여 차단 및 수사를 요청합니다.');
+  return lines.join('\n');
+}
+function bulkReportText(list){
+  const head=['[불법 온라인 도박사이트 일괄 신고]', `작성 일시: ${fmtTime(Date.now())} · 총 ${list.length}건`, ''];
+  const body=list.map((r,i)=>{
+    const ev=evidenceLines(r).slice(0,4).join(' / ');
+    return `${i+1}. ${r.url}${r.finalUrl&&hostOf(r.finalUrl)!==r.host?` (→ ${r.finalUrl})`:''}\n   확인: ${fmtTime(r.checkedAt)} · 위험도 ${LEVEL_TXT[r.level]}\n   정황: ${ev||'-'}`;
+  });
+  return [...head, ...body, '', '위 사이트들은 허가받지 않은 온라인 도박을 제공·광고하는 것으로 보여 차단 및 수사를 요청합니다.'].join('\n');
+}
+
+/* ════════════════ 목록 화면 ════════════════ */
+let openId=null;
+function renderList(){
+  const f=$('#filter').value;
+  const list = records.filter(r => f==='all' || r.status===f);
+  const todo = records.filter(r=>r.status==='todo').length;
+  $('#listSummary').textContent = `전체 ${records.length}건 · 신고 전 ${todo}건 · 신고 완료 ${records.length-todo}건`;
+  if(!list.length){ $('#listBox').innerHTML = `<div class="empty">${f==='done'?'아직 신고 완료한 사이트가 없습니다.':'저장된 의심 사이트가 없습니다.<br>찾기·검사 탭에서 시작하세요.'}</div>`; return; }
+  $('#listBox').innerHTML = list.map(r=>{
+    const isOpen = openId===r.id;
+    return `<div class="item ${r.status==='done'?'done':''}" id="it-${esc(r.id)}">
+      <div class="row" style="align-items:center">
+        <div style="flex:1;min-width:0" onclick="toggleItem('${esc(r.id)}')">
+          <span class="lvl ${r.level}">${LEVEL_TXT[r.level]}</span>
+          ${r.status==='done'?`<span class="tag">✔ 신고 완료 ${r.reportedAt?fmtTime(r.reportedAt).slice(5,10):''}</span>`:''}
+          <div class="url" style="margin-top:4px">${esc(r.manual && r.host.startsWith('글-') ? '(주소 없는 광고 글)' : r.host)}</div>
+          <div class="muted">${fmtTime(r.checkedAt)} · ${esc(r.hits.map(h=>h.cat).join(', ')||'주소 정황')}</div>
+        </div>
+        <button class="btn sm ghost" onclick="toggleItem('${esc(r.id)}')">${isOpen?'닫기':'신고서'}</button>
+      </div>
+      ${isOpen?`
+        <pre class="report">${esc(reportText(r))}</pre>
+        <label>메모 (예: 받은 문자 번호, 광고를 본 곳)</label>
+        <input type="text" value="${esc(r.memo||'')}" onchange="setMemo('${esc(r.id)}', this.value)">
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" onclick="copyReport('${esc(r.id)}')">복사</button>
+          <button class="btn sm ghost" onclick="shareReport('${esc(r.id)}')">공유</button>
+          <button class="btn sm ghost" onclick="recheck('${esc(r.id)}')">다시 검사</button>
+          ${r.status==='todo'
+            ? `<button class="btn sm" style="background:var(--low)" onclick="markDone('${esc(r.id)}')">신고 완료로 표시</button>`
+            : `<button class="btn sm ghost" onclick="markTodo('${esc(r.id)}')">신고 전으로 되돌리기</button>`}
+          <button class="btn sm red" onclick="removeRec('${esc(r.id)}')">삭제</button>
+        </div>
+        <div class="muted" style="margin-top:8px">신고처: ${AGENCIES.map((a,i)=>`<a href="#" onclick="openExternal('${a.url}');return false">${esc(a.name.split(' ')[0])}</a>`).join(' · ')}</div>
+      `:''}
+    </div>`;
+  }).join('');
+}
+const byId = id => records.find(r=>r.id===id);
+window.toggleItem = id => { openId = openId===id?null:id; renderList(); };
+window.openReport = id => { openId=id; $('#filter').value = byId(id)?.status==='done'?'done':'todo'; showTab('list'); setTimeout(()=>document.getElementById('it-'+id)?.scrollIntoView({block:'start'}),50); };
+window.setMemo = (id,v) => { const r=byId(id); if(r){ r.memo=v.slice(0,300); save(); renderList(); } };
+window.copyReport = id => copyText(reportText(byId(id)));
+window.shareReport = id => shareText('불법 도박사이트 신고', reportText(byId(id)));
+window.markDone = id => { const r=byId(id); r.status='done'; r.reportedAt=Date.now(); save(); openId=null; renderList(); toast('신고 완료로 표시했습니다. 감사합니다!'); };
+window.markTodo = id => { const r=byId(id); r.status='todo'; r.reportedAt=null; save(); renderList(); };
+window.removeRec = id => { if(!confirm('이 기록을 삭제할까요?')) return; records=records.filter(r=>r.id!==id); save(); renderList(); };
+window.recheck = id => { const r=byId(id); if(r && !r.host.startsWith('글-')) enqueue([r.url]); };
+window.openExternal = openExternal;
+
+function renderBadge(){
+  const n = records.filter(r=>r.status==='todo').length;
+  const b=$('#badge'); b.hidden=!n; b.textContent=n;
+}
+
+/* ════════════════ 찾기 화면 ════════════════ */
+const chosen = new Set();
+function renderChips(){
+  $('#kwChips').innerHTML = KEYWORD_PRESETS.map(k=>`<button class="chip ${chosen.has(k)?'on':''}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
+}
+$('#kwChips').addEventListener('click', e=>{
+  const k=e.target.dataset.k; if(!k) return;
+  chosen.has(k)?chosen.delete(k):chosen.add(k);
+  $('#kwInput').value=[...chosen].join(' '); renderChips();
+});
+const ENGINES = {
+  google: q=>`https://www.google.com/search?q=${encodeURIComponent(q)}`,
+  naver:  q=>`https://search.naver.com/search.naver?query=${encodeURIComponent(q)}`,
+  daum:   q=>`https://search.daum.net/search?q=${encodeURIComponent(q)}`,
+  bing:   q=>`https://www.bing.com/search?q=${encodeURIComponent(q)}`,
+};
+$$('[data-engine]').forEach(b=>b.addEventListener('click',()=>{
+  const q=$('#kwInput').value.trim(); if(!q) return toast('검색어를 고르거나 입력하세요.');
+  openExternal(ENGINES[b.dataset.engine](q));
+}));
+$('#extractBtn').addEventListener('click',()=>{
+  const urls=extractUrls($('#bulk').value);
+  if(!urls.length){ $('#extractOut').textContent='주소를 찾지 못했습니다. 예: abc-777.com 처럼 점(.)이 들어간 주소가 있어야 합니다.'; return; }
+  $('#extractOut').textContent=`${urls.length}개 주소를 찾았습니다: ${urls.map(hostOf).join(', ')}`;
+  enqueue(urls);
+});
+
+/* ════════════════ 검사·목록 버튼 ════════════════ */
+$('#checkBtn').addEventListener('click',()=>{
+  const u=normalizeUrl($('#urlInput').value);
+  if(!u) return toast('올바른 주소를 입력하세요. 예: abc-777.com');
+  enqueue([u]);
+});
+$('#urlInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#checkBtn').click(); });
+$('#manualBtn').addEventListener('click',checkManual);
+$('#filter').addEventListener('change',()=>{ openId=null; renderList(); });
+$('#bulkReportBtn').addEventListener('click',()=>{
+  const list=records.filter(r=>r.status==='todo' && (r.level==='high'||r.level==='mid') && !r.host.startsWith('글-'));
+  if(!list.length){ $('#bulkReportOut').innerHTML='<p class="muted">묶을 사이트가 없습니다.</p>'; return; }
+  const t=bulkReportText(list);
+  $('#bulkReportOut').innerHTML=`<pre class="report">${esc(t)}</pre>
+    <div class="row"><button class="btn sm" id="bCopy">복사</button><button class="btn sm ghost" id="bShare">공유</button>
+    <button class="btn sm" style="background:var(--low)" id="bDone">${list.length}건 모두 신고 완료로 표시</button></div>`;
+  $('#bCopy').onclick=()=>copyText(t);
+  $('#bShare').onclick=()=>shareText('불법 도박사이트 일괄 신고',t);
+  $('#bDone').onclick=()=>{ const now=Date.now(); list.forEach(r=>{r.status='done';r.reportedAt=now;}); save(); renderList(); $('#bulkReportOut').innerHTML=''; toast(`${list.length}건을 신고 완료로 표시했습니다.`); };
+});
+$('#exportBtn').addEventListener('click',()=>{
+  if(!records.length) return toast('백업할 기록이 없습니다.');
+  shareText('불법도박 신고 기록 백업', JSON.stringify(records,null,1));
+});
+
+/* ════════════════ 신고처 화면 ════════════════ */
+$('#agencies').innerHTML = AGENCIES.map((a,i)=>`<div class="agency">
+  <div class="num">${i+1}</div>
+  <div style="flex:1"><b>${esc(a.name)}</b><span class="muted">${esc(a.what)}</span>
+    <div class="row" style="margin-top:6px">
+      <button class="btn sm" onclick="openExternal('${a.url}')">신고 사이트 열기</button>
+      <button class="btn sm ghost" onclick="dial('${a.tel}')">☎ ${esc(a.tel)}</button>
+    </div></div></div>`).join('');
+window.dial = dial;
+$$('[data-dial]').forEach(b=>b.addEventListener('click',()=>dial(b.dataset.dial)));
+
+/* ════════════════ 탭 · 뒤로가기 · 공유 받기 ════════════════ */
+let tabHistory=[];
+function showTab(id, push=true){
+  const cur=$('section.on')?.id;
+  if(cur===id) return;
+  if(push && cur) tabHistory.push(cur);
+  $$('section').forEach(s=>s.classList.toggle('on', s.id===id));
+  $$('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===id));
+  if(id==='list') renderList();
+  window.scrollTo(0,0);
+}
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+window.goBack = () => { if(!tabHistory.length) return false; showTab(tabHistory.pop(), false); return true; };
+
+window.onSharedText = t => {
+  const urls = extractUrls(t);
+  if(urls.length) enqueue(urls);
+  else { showTab('check'); $('#manualBox').open=true; $('#manualText').value=t; toast('주소가 없어 글 내용으로 검사할 수 있게 넣어 두었습니다.'); }
+};
+
+/* ════════════════ 시작 ════════════════ */
+if(!isApp) $('#appOnly').hidden=false;
+renderChips(); renderBadge();
+if(isApp){ const t=Native.takeSharedText(); if(t) window.onSharedText(t); }
+</script>
+</body>
+</html>

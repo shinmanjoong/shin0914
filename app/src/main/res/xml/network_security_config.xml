@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 불법 사이트 상당수가 http 로만 열리므로 '검사용 텍스트 수집'에 한해 평문 통신을 허용합니다.
+     가져온 내용은 실행하지 않고 글자만 분석합니다. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

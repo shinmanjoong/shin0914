@@ -1,14 +1,27 @@
-# 운세·타로·로또 — Android 프로젝트
+# 불법도박 신고 — Android 앱
 
-Android Studio(최신 안정판)에서 이 폴더를 열면 됩니다. (Open → 이 폴더 선택 → Gradle Sync)
+사설(불법) 온라인 도박 사이트를 **찾고 → 검사하고 → 증거를 정리해 → 공식 기관에 신고**하는 앱입니다.
 
-## Google Play용 AAB 만들기
-1. 메뉴 **Build → Generate Signed App Bundle / APK → Android App Bundle** 선택
-2. **Create new...** 로 업로드 키(.jks)를 만들고 비밀번호를 기록해 둡니다. 키 파일은 잃어버리면 복구가 어려우니 별도 보관하세요.
+## 기능
+| 탭 | 하는 일 |
+|---|---|
+| **찾기** | 불법 도박 광고에 자주 쓰이는 검색어(바카라, 가입코드, 첫충 …)를 골라 구글·네이버·다음·빙에서 검색합니다. 검색 결과나 스팸 문자·SNS 광고 글을 붙여넣으면 주소만 골라내 한꺼번에 검사합니다. 브라우저에서 **공유 → 불법도박 신고**로 링크를 보낼 수도 있습니다. |
+| **검사** | 사이트의 HTML을 **글자로만** 받아와(스크립트는 실행하지 않음) 충전·환전, 카지노 게임, 가입코드, 텔레그램 상담, 번호 도메인, 리다이렉트 같은 정황을 점수로 매깁니다. 베트맨, 동행복권, 마사회, 강원랜드 같은 합법 사업자는 따로 구분합니다. 로그인해야 보이는 사이트는 광고 문구를 붙여넣어 검사합니다. |
+| **신고목록** | 의심 사이트를 기기 안에 저장하고 신고서를 자동으로 씁니다(주소, 확인 일시, 이동한 주소, 발견된 정황). 신고서는 복사·공유하거나 여러 건을 묶을 수 있고, 신고 완료로 표시해 둘 수 있습니다. |
+| **신고처** | 사행산업통합감독위원회 불법사행산업감시신고센터(1855-0112), 방송통신심의위원회(1377), 경찰청 사이버범죄 신고시스템(112)으로 연결합니다. 도박문제 상담 1336 안내도 들어 있습니다. |
+
+안전 설계: 의심 사이트를 앱 안에서 열지 않습니다(웹뷰가 앱 화면 밖으로 이동하지 못하게 막음). 기록은 기기에만 저장하며 서버로 보내지 않습니다.
+
+## 빌드
+Android Studio(최신 안정판)에서 이 폴더를 열고 Gradle Sync를 하면 됩니다.
+
+### Google Play용 AAB
+1. **Build → Generate Signed App Bundle / APK → Android App Bundle**
+2. **Create new...** 로 업로드 키(.jks)를 만들고 비밀번호를 따로 보관합니다.
 3. **release** 로 빌드하면 `app/release/app-release.aab` 가 생깁니다.
-4. Play Console → 앱 만들기 → 프로덕션/비공개 테스트에 이 AAB를 업로드합니다. (Play 앱 서명 사용을 권장합니다.)
 
 ## 설정값
-- 패키지명(applicationId): `app.saju.fortune` — Play에 올리면 바꿀 수 없으니 올리기 전에 원하는 값으로 수정하세요. (app/build.gradle 의 namespace/applicationId, MainActivity 패키지 폴더·선언)
-- targetSdk 36 / minSdk 24 / versionCode 1 (업데이트마다 versionCode를 1씩 올려야 합니다)
-- 앱 화면은 `app/src/main/assets/www/index.html` 입니다.
+- 패키지명: `app.report.gamblewatch` (`app/build.gradle`, `MainActivity` 패키지)
+- targetSdk 36 / minSdk 24 / versionCode 1
+- 화면: `app/src/main/assets/www/index.html` · 네이티브 기능: `app/src/main/java/app/report/gamblewatch/MainActivity.java`
+- 검사 단어 사전(`RULES`), 합법 사업자 목록(`LEGAL`), 신고 기관(`AGENCIES`)은 `index.html` 위쪽에서 고칠 수 있습니다.
