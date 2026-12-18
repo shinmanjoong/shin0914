@@ -19,16 +19,8 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.Charset;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * 화면은 assets/www/index.html 이 담당하고,
@@ -37,10 +29,6 @@ import java.util.regex.Pattern;
 public class MainActivity extends Activity {
 
     private static final String HOME = "file:///android_asset/www/index.html";
-    private static final int MAX_BYTES = 1_500_000;
-    private static final int MAX_REDIRECTS = 5;
-    private static final String UA =
-            "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
 
     private WebView web;
     private final ExecutorService pool = Executors.newFixedThreadPool(3);
@@ -104,89 +92,27 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    private static boolean isWebUrl(String url) {
-        if (url == null) return false;
-        String u = url.trim().toLowerCase(Locale.ROOT);
-        return u.startsWith("http://") || u.startsWith("https://");
-    }
+    private static boolean isWebUrl(String url) { return PageFetcher.isWebUrl(url); }
 
-    /** 페이지를 '글자로만' 받아옵니다. 스크립트·이미지는 실행하거나 받지 않습니다. */
+    /** PageFetcher 결과를 웹 화면이 읽는 JSON 으로 바꿉니다. */
     private JSONObject fetch(String startUrl) {
+        PageFetcher.Result r = PageFetcher.fetch(startUrl);
         JSONObject out = new JSONObject();
-        JSONArray chain = new JSONArray();
         try {
-            String current = startUrl.trim();
-            out.put("requestedUrl", current);
-            for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
-                if (!isWebUrl(current)) throw new IllegalArgumentException("http/https 주소만 검사할 수 있습니다.");
-                chain.put(current);
-                HttpURLConnection c = (HttpURLConnection) new URL(current).openConnection();
-                c.setInstanceFollowRedirects(false);
-                c.setConnectTimeout(10_000);
-                c.setReadTimeout(12_000);
-                c.setRequestProperty("User-Agent", UA);
-                c.setRequestProperty("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5");
-                c.setRequestProperty("Accept-Language", "ko-KR,ko;q=0.9");
-                int code = c.getResponseCode();
-                if (code >= 300 && code < 400) {
-                    String loc = c.getHeaderField("Location");
-                    c.disconnect();
-                    if (loc == null) break;
-                    current = new URL(new URL(current), loc).toString();
-                    continue;
-                }
-                out.put("status", code);
-                out.put("finalUrl", current);
-                out.put("server", nz(c.getHeaderField("Server")));
-                String ctype = nz(c.getContentType());
-                out.put("contentType", ctype);
-                InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
-                byte[] body = in == null ? new byte[0] : readLimited(in);
-                c.disconnect();
-                out.put("html", decode(body, ctype));
-                out.put("ok", true);
-                out.put("redirects", chain);
-                return out;
+            out.put("ok", r.ok);
+            out.put("requestedUrl", r.requestedUrl);
+            out.put("redirects", new JSONArray(r.redirects));
+            if (r.ok) {
+                out.put("status", r.status);
+                out.put("finalUrl", r.finalUrl);
+                out.put("server", r.server);
+                out.put("contentType", r.contentType);
+                out.put("html", r.html);
+            } else {
+                out.put("error", r.error);
             }
-            throw new IllegalStateException("리다이렉트가 너무 많습니다.");
-        } catch (Exception e) {
-            try {
-                out.put("ok", false);
-                out.put("redirects", chain);
-                out.put("error", e.getClass().getSimpleName() + ": " + nz(e.getMessage()));
-            } catch (Exception ignored) { }
-            return out;
-        }
-    }
-
-    private static byte[] readLimited(InputStream in) throws Exception {
-        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-        byte[] buf = new byte[16_384];
-        int n;
-        while ((n = in.read(buf)) != -1) {
-            bos.write(buf, 0, n);
-            if (bos.size() >= MAX_BYTES) break;
-        }
-        in.close();
-        return bos.toByteArray();
-    }
-
-    private static final Pattern CHARSET = Pattern.compile("charset\\s*=\\s*[\"']?([A-Za-z0-9_\\-]+)", Pattern.CASE_INSENSITIVE);
-
-    private static String decode(byte[] body, String contentType) {
-        String cs = null;
-        Matcher m = CHARSET.matcher(contentType);
-        if (m.find()) cs = m.group(1);
-        if (cs == null) {
-            String head = new String(body, 0, Math.min(body.length, 4096), Charset.forName("ISO-8859-1"));
-            Matcher m2 = CHARSET.matcher(head);
-            if (m2.find()) cs = m2.group(1);
-        }
-        try {
-            return new String(body, cs == null ? Charset.forName("UTF-8") : Charset.forName(cs));
-        } catch (Exception e) {
-            return new String(body, Charset.forName("UTF-8"));
-        }
+        } catch (Exception ignored) { }
+        return out;
     }
 
     private static String nz(String s) { return s == null ? "" : s; }
