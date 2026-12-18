@@ -2,8 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>불법도박 신고</title>
+<meta name="claude:search" content="불법 온라인 도박사이트를 찾고 검사해 신고서를 만드는 모바일 앱 화면입니다. 검색어를 골라 검색하고, 광고 문구나 주소를 붙여넣으면 충전·환전, 카지노, 가입코드 같은 정황을 점수로 보여 줍니다. 신고목록과 공식 신고 기관 안내가 탭으로 나뉜 파란 머리띠의 휴대폰 화면 모양입니다.">
 <style>
   :root{
     --bg:#f4f5f7; --card:#fff; --ink:#17202a; --muted:#5f6b7a; --line:#e2e6eb;
@@ -124,7 +125,7 @@
       <summary>사이트가 안 열리거나 로그인이 필요하면: 직접 붙여넣기</summary>
       <label for="manualText">광고 문구나 화면에 보이는 글자를 붙여넣으세요</label>
       <textarea id="manualText" placeholder="예) 스포츠 · 바카라 · 슬롯 / 첫충 10% / 환전 무제한 / 가입코드 문의 텔레그램"></textarea>
-      <button class="btn ghost" id="manualBtn" style="margin-top:8px;width:100%">붙여넣은 글로 검사</button>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="sampleBtn">예시 광고 넣기</button><button class="btn ghost" id="manualBtn">붙여넣은 글로 검사</button></div>
     </details>
   </div>
   <div id="result"></div>
@@ -248,23 +249,23 @@ function normalizeUrl(raw){
 function hostOf(url){ try{ return new URL(url).hostname.replace(/^www\./,'').toLowerCase(); }catch(e){ return ''; } }
 function legalMatch(host){ return LEGAL.find(([d]) => host===d || host.endsWith('.'+d)); }
 
-function openExternal(url){ if(isApp) Native.openExternal(url); else window.open(url,'_blank','noopener'); }
-function dial(n){ if(isApp) Native.dial(n); else location.href='tel:'+n.replace(/\D/g,''); }
+function openExternal(url){ if(isApp) return Native.openExternal(url); const a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+function dial(n){ if(isApp) return Native.dial(n); toast('전화번호: '+n); try{ location.href='tel:'+n.replace(/\D/g,''); }catch(e){} }
 async function copyText(t){
   if(isApp){ Native.copy(t); return; }
   try{ await navigator.clipboard.writeText(t); toast('복사했습니다.'); }
-  catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('복사했습니다.'); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(_){} ta.remove(); toast(ok?'복사했습니다.':'복사가 막혀 있습니다. 신고서 글을 길게 눌러 복사하세요.'); }
 }
 function shareText(subject, text){
   if(isApp){ Native.share(subject, text); return; }
-  if(navigator.share){ navigator.share({title:subject,text}).catch(()=>{}); } else copyText(text);
+  copyText(text);
 }
 
 /* ════════════════ 저장소 ════════════════ */
 const KEY='gw.records.v1';
 let records = [];
 try{ records = JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ records=[]; }
-function save(){ localStorage.setItem(KEY, JSON.stringify(records)); renderBadge(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(records)); }catch(e){} renderBadge(); }
 function upsert(rec){
   const i = records.findIndex(r => r.host===rec.host);
   if(i>=0){ rec.id=records[i].id; rec.status=records[i].status; rec.reportedAt=records[i].reportedAt; rec.memo=records[i].memo||''; records[i]=rec; }
@@ -546,7 +547,8 @@ window.copyReport = id => copyText(reportText(byId(id)));
 window.shareReport = id => shareText('불법 도박사이트 신고', reportText(byId(id)));
 window.markDone = id => { const r=byId(id); r.status='done'; r.reportedAt=Date.now(); save(); openId=null; renderList(); toast('신고 완료로 표시했습니다. 감사합니다!'); };
 window.markTodo = id => { const r=byId(id); r.status='todo'; r.reportedAt=null; save(); renderList(); };
-window.removeRec = id => { if(!confirm('이 기록을 삭제할까요?')) return; records=records.filter(r=>r.id!==id); save(); renderList(); };
+let delArmed=null;
+window.removeRec = id => { if(delArmed!==id){ delArmed=id; toast('한 번 더 누르면 삭제됩니다.'); setTimeout(()=>{ if(delArmed===id) delArmed=null; },3000); return; } delArmed=null; records=records.filter(r=>r.id!==id); save(); renderList(); toast('삭제했습니다.'); };
 window.recheck = id => { const r=byId(id); if(r && !r.host.startsWith('글-')) enqueue([r.url]); };
 window.openExternal = openExternal;
 
@@ -590,6 +592,7 @@ $('#checkBtn').addEventListener('click',()=>{
 });
 $('#urlInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#checkBtn').click(); });
 $('#manualBtn').addEventListener('click',checkManual);
+$('#sampleBtn').addEventListener('click',()=>{ $('#urlInput').value='bet-7788.xyz'; $('#manualText').value='[신규 오픈] 스포츠 · 라이브카지노 · 바카라 · 슬롯 / 첫충 20% 매충 10% 돌발 이벤트 / 환전 무제한 즉시 출금 / 가입코드 7788 필수 / 고객센터 24시 텔레그램 @bet7788'; toast('예시 문구를 넣었습니다. 검사 버튼을 누르세요.'); });
 $('#filter').addEventListener('change',()=>{ openId=null; renderList(); });
 $('#bulkReportBtn').addEventListener('click',()=>{
   const list=records.filter(r=>r.status==='todo' && (r.level==='high'||r.level==='mid') && !r.host.startsWith('글-'));
@@ -639,7 +642,7 @@ window.onSharedText = t => {
 };
 
 /* ════════════════ 시작 ════════════════ */
-if(!isApp) $('#appOnly').hidden=false;
+if(!isApp){ $('#appOnly').hidden=false; $('#manualBox').open=true; }
 renderChips(); renderBadge();
 if(isApp){ const t=Native.takeSharedText(); if(t) window.onSharedText(t); }
 </script>
