@@ -287,6 +287,8 @@ export function normalizeResult(raw: EstimateResult): EstimateResult {
   const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
   const d = raw.drawing ?? ({} as Partial<EstimateResult["drawing"]>);
   const t = (v: unknown) => (typeof v === "string" ? v : "");
+  // 형식이 어긋난 응답(대체 모델·오래된 기록)이어도 화면이 멈추지 않게 글자 목록만 남깁니다.
+  const strs = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
   return {
     ...raw,
     drawing: {
@@ -298,15 +300,24 @@ export function normalizeResult(raw: EstimateResult): EstimateResult {
       summary: t(d.summary),
     },
     accuracy_note: t(raw.accuracy_note),
-    base_quantities: (raw.base_quantities ?? []).map((q) => ({ ...q, value: n(q.value) })),
-    materials: (raw.materials ?? []).map((m) => ({
-      ...m,
-      quantity: Math.max(0, n(m.quantity)),
-      waste_rate: Math.max(0, n(m.waste_rate)),
-    })),
-    assumptions: raw.assumptions ?? [],
-    warnings: raw.warnings ?? [],
-    missing_info: raw.missing_info ?? [],
+    base_quantities: (Array.isArray(raw.base_quantities) ? raw.base_quantities : [])
+      .filter((q) => q && typeof q === "object")
+      .map((q) => ({ item: t(q.item), value: n(q.value), unit: t(q.unit), basis: t(q.basis) })),
+    materials: (Array.isArray(raw.materials) ? raw.materials : [])
+      .filter((m) => m && typeof m === "object")
+      .map((m) => ({
+        trade: t(m.trade),
+        name: t(m.name),
+        spec: t(m.spec),
+        unit: t(m.unit),
+        quantity: Math.max(0, n(m.quantity)),
+        waste_rate: Math.max(0, n(m.waste_rate)),
+        basis: t(m.basis),
+        confidence: (["high", "medium", "low"] as const).includes(m.confidence) ? m.confidence : "low",
+      })),
+    assumptions: strs(raw.assumptions),
+    warnings: strs(raw.warnings),
+    missing_info: strs(raw.missing_info),
   };
 }
 
@@ -368,5 +379,11 @@ export function describeError(err: unknown): string {
   if (err instanceof Anthropic.APIConnectionError)
     return "네트워크에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.";
   if (err instanceof Anthropic.APIError) return `API 오류(${err.status ?? "?"}): ${err.message}`;
+  // 응답이 끝나기 전에 연결이 닫힌 경우(SDK 가 영어 문장으로 알려 줌)
+  if (
+    err instanceof Anthropic.AnthropicError &&
+    /stream ended|request ended|without sending any chunks|Unexpected event order|network|fetch/i.test(err.message)
+  )
+    return "서버와의 연결이 중간에 끊겼습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.";
   return err instanceof Error ? err.message : String(err);
 }

@@ -187,6 +187,8 @@ async function run() {
   const options = readOptions();
   const started = Date.now();
   $("overlay").hidden = false;
+  // 화면 낭독기·키보드 사용자가 진행 창 안(취소 버튼)에서 시작하도록 초점을 옮깁니다.
+  $("btn-cancel").focus();
   $("ov-step").textContent = STEPS[0];
   $("ov-time").textContent = "0초";
   // 분석은 1~3분 걸립니다. 그사이 화면이 꺼지면 연결이 끊길 수 있어 켜 둡니다.
@@ -225,6 +227,9 @@ async function run() {
     window.AndroidBridge?.keepScreenOn?.(false);
     $("overlay").hidden = true;
     abort = null;
+    // 결과 화면이면 제목으로, 실패해 입력 화면에 남았으면 실행 버튼으로 초점을 돌려 둡니다.
+    if (document.activeElement === $("btn-cancel") || document.activeElement === document.body)
+      (showingResult ? $("title") : $("btn-run")).focus();
   }
 }
 

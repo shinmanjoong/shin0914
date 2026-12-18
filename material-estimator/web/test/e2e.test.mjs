@@ -569,3 +569,64 @@ test("[3차] 가로 화면·큰 글꼴에서도 분석 취소 버튼까지 스�
   await page.click("#btn-cancel");
   await context.close();
 });
+
+// ---------- 4차 검수(직접 2차) ----------
+
+test("[4차] 응답이 중간에 끊기면(연결 종료) 영어 오류 대신 한국어로 안내한다", async () => {
+  const full = sseBody(SAMPLE);
+  const cut = full.slice(0, full.indexOf("event: content_block_stop")); // message_stop 없이 끝남
+  const { page, context } = await newPage({ respond: sseRoute(cut) });
+  await analyze(page);
+  await page.waitForSelector("#toast.error:not([hidden])");
+  const msg = await page.locator("#toast").textContent();
+  assert.match(msg, /연결/, msg);
+  assert.doesNotMatch(msg, /[A-Za-z]{4,}/, msg);
+  await context.close();
+});
+
+test("[4차] 분석 도중 네트워크가 끊기면(와이파이→LTE 전환 등) 한국어로 안내한다", async () => {
+  const { page, context } = await newPage();
+  // 응답 본문을 몇 조각 받은 뒤 네트워크 오류로 끊습니다.
+  await page.evaluate(() => {
+    const orig = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const res = await orig(input, init);
+      if (!String(input?.url ?? input).includes("anthropic")) return res;
+      const reader = res.body.getReader();
+      let n = 0;
+      const body = new ReadableStream({
+        async pull(c) {
+          // 가짜 응답은 한 덩어리로 오므로 앞 절반만 넘기고 끊습니다.
+          if (n++ > 0) return c.error(new TypeError("network error"));
+          const { value } = await reader.read();
+          c.enqueue(value.slice(0, Math.floor(value.length / 2)));
+        },
+      });
+      return new Response(body, { status: res.status, headers: res.headers });
+    };
+  });
+  await analyze(page);
+  await page.waitForSelector("#toast.error:not([hidden])");
+  const msg = await page.locator("#toast").textContent();
+  assert.match(msg, /연결/, msg);
+  assert.doesNotMatch(msg, /[A-Za-z]{4,}/, msg);
+  await context.close();
+});
+
+test("[4차] 분석 진행 창이 열리면 초점이 취소 버튼으로 간다(화면 낭독기)", async () => {
+  const { page, context } = await newPage({ respond: () => new Promise(() => {}) });
+  await analyze(page);
+  await page.waitForSelector("#overlay:not([hidden])");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "btn-cancel");
+  await context.close();
+});
+
+test("[4차] 형식이 어긋난 결과(빠진 칸·null 항목)도 화면이 멈추지 않는다", async () => {
+  const bad = { ...SAMPLE, materials: [null, { trade: "골조", name: "레미콘", quantity: 3 }], warnings: ["주의", 3], base_quantities: [null] };
+  const { page, context, errors } = await newPage({ respond: sseRoute(sseBody(bad)) });
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.equal(await page.locator(".mat").count(), 1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
