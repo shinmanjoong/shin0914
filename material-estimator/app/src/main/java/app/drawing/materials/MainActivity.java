@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
@@ -36,6 +37,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewCompat;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -51,6 +53,8 @@ public class MainActivity extends ComponentActivity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + HOST + "/assets/www/index.html";
     private static final int NAVY = Color.rgb(0x1f, 0x3a, 0x5f);
+    /** 화면 코드(Anthropic SDK 포함)가 쓰는 Array.prototype.at 등은 Chromium 92 부터 지원됩니다. */
+    private static final int MIN_WEBVIEW_MAJOR = 92;
 
     private WebView webView;
     private ValueCallback<Uri[]> pendingChooser;
@@ -84,6 +88,11 @@ public class MainActivity extends ComponentActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String webViewProblem = checkWebView();
+        if (webViewProblem != null) {
+            showWebViewProblem(webViewProblem);
+            return;
+        }
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         bars.setAppearanceLightStatusBars(false); // 남색 상단바 위 흰 아이콘
@@ -129,6 +138,50 @@ public class MainActivity extends ComponentActivity {
                 });
             }
         });
+    }
+
+    /** WebView 가 없거나 너무 오래되면 이유를, 괜찮으면 null 을 돌려줍니다. */
+    private String checkWebView() {
+        PackageInfo pkg;
+        try {
+            pkg = WebViewCompat.getCurrentWebViewPackage(this);
+        } catch (RuntimeException e) {
+            pkg = null;
+        }
+        if (pkg == null) return "이 기기에서 웹 화면 구성요소(Android System WebView)를 찾을 수 없습니다.";
+        String version = pkg.versionName == null ? "" : pkg.versionName;
+        int major;
+        try {
+            major = Integer.parseInt(version.split("\\.")[0]);
+        } catch (NumberFormatException e) {
+            return null; // 버전을 읽을 수 없으면 막지 않습니다.
+        }
+        if (major < MIN_WEBVIEW_MAJOR) {
+            return "Android System WebView 가 너무 오래되었습니다(현재 " + version + ", 필요 " + MIN_WEBVIEW_MAJOR + " 이상).";
+        }
+        return null;
+    }
+
+    private void showWebViewProblem(String reason) {
+        new AlertDialog.Builder(this)
+                .setTitle("업데이트가 필요합니다")
+                .setMessage(reason + "\n\nPlay 스토어에서 ‘Android System WebView’(또는 Chrome)를 업데이트한 뒤 다시 열어 주세요.")
+                .setCancelable(false)
+                .setPositiveButton("Play 스토어 열기", (d, w) -> {
+                    Intent market = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.webview"));
+                    try {
+                        startActivity(market);
+                    } catch (ActivityNotFoundException e) {
+                        try {
+                            startActivity(new Intent(Intent.ACTION_VIEW,
+                                    Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview")));
+                        } catch (ActivityNotFoundException ignored) {
+                        }
+                    }
+                    finish();
+                })
+                .setNegativeButton("닫기", (d, w) -> finish())
+                .show();
     }
 
     private void setUpWebView() {

@@ -209,18 +209,30 @@ test("분석 중 취소할 수 있다", async () => {
 // ---------------------------------------------------------------------------
 
 /** 첫 모델이 중간에 거절하고 대체 모델이 이어서 답한 스트림 */
-function sseFallbackBody(json) {
+// 대체 모델(fallback) 응답 흉내. 공식 문서(Refusals and fallback → Streaming):
+//  - "continue": 출력 도중 거절 → 대체 모델이 앞 모델의 글에 "이어서" 씀 (스트리밍의 실제 동작)
+//  - "before":   출력 전 거절 → fallback 블록이 맨 앞, 대체 모델이 처음부터 씀
+//  - "restart":  문서에 없는 경우(대체 모델이 처음부터 다시 씀). 방어용으로만 확인
+function sseFallbackBody(json, mode = "continue") {
   const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+  const full = JSON.stringify(json);
+  const cut = 40;
+  const fb = (i) => [
+    ev("content_block_start", { index: i, content_block: { type: "fallback", from: { model: "claude-opus-5-5" }, to: { model: "claude-opus-5" }, trigger: { type: "refusal", category: null } } }),
+    ev("content_block_stop", { index: i }),
+  ];
+  const text = (i, t) => [
+    ev("content_block_start", { index: i, content_block: { type: "text", text: "" } }),
+    ev("content_block_delta", { index: i, delta: { type: "text_delta", text: t } }),
+    ev("content_block_stop", { index: i }),
+  ];
+  const blocks =
+    mode === "before" ? [...fb(0), ...text(1, full)]
+    : mode === "restart" ? [...text(0, full.slice(0, cut)), ...fb(1), ...text(2, full)]
+    : [...text(0, full.slice(0, cut)), ...fb(1), ...text(2, full.slice(cut))];
   return [
     ev("message_start", { message: { id: "m", type: "message", role: "assistant", model: "claude-opus-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } }),
-    ev("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
-    ev("content_block_delta", { index: 0, delta: { type: "text_delta", text: '{"drawing":{"drawing_type":"구조' } }),
-    ev("content_block_stop", { index: 0 }),
-    ev("content_block_start", { index: 1, content_block: { type: "fallback", from: { model: "claude-opus-5-5" }, to: { model: "claude-opus-5" } } }),
-    ev("content_block_stop", { index: 1 }),
-    ev("content_block_start", { index: 2, content_block: { type: "text", text: "" } }),
-    ev("content_block_delta", { index: 2, delta: { type: "text_delta", text: JSON.stringify(json) } }),
-    ev("content_block_stop", { index: 2 }),
+    ...blocks,
     ev("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 9 } }),
     ev("message_stop", {}),
   ].join("");
@@ -234,13 +246,20 @@ async function analyze(page, file = path.join(FIXTURES, "floorplan.jpg")) {
   await page.click("#btn-run");
 }
 
-test("[버그] 대체 모델로 넘어간 응답도 결과를 읽는다", async () => {
-  const { page, context } = await newPage({ respond: sseRoute(sseFallbackBody(SAMPLE)) });
-  await analyze(page);
-  await page.waitForSelector("#view-result:not([hidden]), #toast.error:not([hidden])");
-  assert.equal(await page.locator("#view-result").isVisible(), true, await page.locator("#toast").textContent());
-  await context.close();
-});
+for (const [mode, label] of [
+  ["continue", "출력 도중 대체 모델이 이어서 쓴 응답(실제 스트리밍 동작)"],
+  ["before", "출력 전에 대체 모델로 넘어간 응답"],
+  ["restart", "대체 모델이 처음부터 다시 쓴 응답(방어용)"],
+]) {
+  test(`[3차] ${label}도 결과를 정확히 읽는다`, async () => {
+    const { page, context } = await newPage({ respond: sseRoute(sseFallbackBody(SAMPLE, mode)) });
+    await analyze(page);
+    await page.waitForSelector("#view-result:not([hidden]), #toast.error:not([hidden])");
+    assert.equal(await page.locator("#view-result").isVisible(), true, await page.locator("#toast").textContent());
+    assert.equal(await page.locator(".mat").count(), SAMPLE.materials.length);
+    await context.close();
+  });
+}
 
 test("[버그] 장·개·본 같은 낱개 단위는 소요 수량을 올림한다", async () => {
   const sample = { ...SAMPLE, materials: [{ trade: "내장", name: "석고보드", spec: "9.5T 900×1800", unit: "장", quantity: 115, waste_rate: 5, basis: "-", confidence: "high" }] };

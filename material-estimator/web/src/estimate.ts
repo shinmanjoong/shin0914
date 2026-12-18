@@ -239,11 +239,8 @@ export async function runEstimate(
     { signal },
   );
 
+  // 대체 모델은 앞 모델이 쓰던 글에 이어서 쓰므로 진행 표시는 끊지 않고 계속 셉니다.
   let text = "";
-  stream.on("streamEvent", (ev) => {
-    // 서버가 다른 모델로 넘겨 처음부터 다시 쓰기 시작하면 진행 표시도 처음부터
-    if (ev.type === "content_block_start" && ev.content_block.type === "fallback") text = "";
-  });
   stream.on("text", (delta) => {
     text += delta;
     onProgress?.({ chars: text.length, materials: (text.match(/"waste_rate"/g) ?? []).length });
@@ -258,18 +255,28 @@ export async function runEstimate(
     throw new EstimateError("결과가 너무 길어 중간에 끊겼습니다. 공종을 나눠서 다시 분석해 주세요.");
   }
 
-  // 대체 모델로 넘어간 경우, 앞 모델이 쓰다 만 글은 버리고 마지막 모델의 답만 씁니다.
-  const lastFallback = message.content.map((b) => b.type).lastIndexOf("fallback");
-  const json = message.content
-    .slice(lastFallback + 1)
-    .map((b) => (b.type === "text" ? b.text : ""))
-    .join("")
-    .trim();
-  try {
-    return normalizeResult(JSON.parse(json));
-  } catch {
-    throw new EstimateError("분석 결과를 읽지 못했습니다. 다시 시도해 주세요.");
+  return normalizeResult(parseResultText(message.content));
+}
+
+/** 응답의 글 블록을 JSON 결과로 읽습니다.
+ *  스트리밍 중 대체 모델로 넘어가면(fallback 블록) 대체 모델은 앞 모델의 글에 이어서 씁니다
+ *  (공식 문서: Refusals and fallback → Streaming). 그래서 모든 글을 이어 붙인 것을 먼저 읽고,
+ *  그게 JSON 이 아닐 때만 마지막 대체 이후의 글로 다시 시도합니다. */
+export function parseResultText(content: { type: string; text?: string }[]): EstimateResult {
+  const join = (blocks: typeof content) =>
+    blocks.map((b) => (b.type === "text" ? b.text ?? "" : "")).join("").trim();
+  const lastFallback = content.map((b) => b.type).lastIndexOf("fallback");
+  const candidates = [join(content)];
+  if (lastFallback >= 0) candidates.push(join(content.slice(lastFallback + 1)));
+  for (const c of candidates) {
+    try {
+      const v = JSON.parse(c);
+      if (v && typeof v === "object") return v as EstimateResult;
+    } catch {
+      // 다음 후보로
+    }
   }
+  throw new EstimateError("분석 결과를 읽지 못했습니다. 다시 시도해 주세요.");
 }
 
 /** 응답을 화면에서 안전하게 쓸 수 있게 정리합니다. */
