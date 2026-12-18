@@ -89,18 +89,43 @@
     <div class="chips" id="kwChips" style="margin-top:8px"></div>
     <label for="kwInput">검색어 (직접 수정 가능)</label>
     <input type="text" id="kwInput" placeholder="예: 바카라 가입코드">
-    <h3>검색 엔진에서 열기</h3>
-    <div class="row">
-      <button class="btn ghost" data-engine="google">구글</button>
-      <button class="btn ghost" data-engine="naver">네이버</button>
-      <button class="btn ghost" data-engine="daum">다음</button>
-      <button class="btn ghost" data-engine="bing">빙</button>
+    <h3>검색할 엔진</h3>
+    <div class="chips" id="engChips"></div>
+    <label for="depth">검색 결과 페이지 수 (엔진마다)</label>
+    <select id="depth">
+      <option value="1">1쪽 (빠름)</option>
+      <option value="2" selected>2쪽</option>
+      <option value="3">3쪽 (많이)</option>
+    </select>
+    <button class="btn" id="autoBtn" style="width:100%;margin-top:12px">검색해서 주소 자동 수집</button>
+    <p class="muted" style="margin-bottom:0">앱이 검색 결과를 읽고 → 결과 사이트와 블로그·게시글을 <b>글자로만</b> 방문해 → 본문과 링크에 나온 주소까지 모은 뒤 → 모은 주소를 하나씩 자동 검사합니다. 위험 정황이 있는 곳은 신고목록에 저장됩니다.</p>
+    <p class="muted" id="browserNote" hidden style="color:var(--high)">웹 브라우저에서는 다른 사이트를 읽을 수 없어 자동 수집이 동작하지 않습니다. 안드로이드 앱에서 사용하세요. 아래 검색 결과 열기와 붙여넣기는 여기서도 됩니다.</p>
+    <details style="margin-top:10px">
+      <summary>검색 결과를 직접 보기 (외부 브라우저)</summary>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm ghost" data-engine="google">구글</button>
+        <button class="btn sm ghost" data-engine="naver">네이버</button>
+        <button class="btn sm ghost" data-engine="daum">다음</button>
+        <button class="btn sm ghost" data-engine="bing">빙</button>
+      </div>
+    </details>
+  </div>
+
+  <div class="card" id="collectCard" hidden>
+    <div class="row" style="align-items:center">
+      <h2 style="margin:0">자동 수집</h2>
+      <button class="btn sm red" id="stopBtn">중지</button>
     </div>
-    <p class="muted" style="margin-bottom:0">외부 브라우저로 검색 결과가 열립니다. 결과 속 링크는 누르지 말고, <b>주소를 길게 눌러 복사</b>한 뒤 아래에 붙여넣으세요. 브라우저의 <b>공유 → 불법도박 신고</b>로 보내도 됩니다.</p>
+    <div class="muted" id="collectStep" style="margin-top:4px"></div>
+    <div class="meter"><i id="collectBar" style="width:0;background:var(--brand)"></i></div>
+    <div id="collectSummary" style="font-size:14px;margin:6px 0"></div>
+    <div id="engineLog" class="muted"></div>
+    <div id="collectList" style="margin-top:8px"></div>
+    <button class="btn ghost" id="toListBtn" style="width:100%;margin-top:8px" hidden>신고목록에서 신고서 보기</button>
   </div>
 
   <div class="card">
-    <h2>2. 찾은 주소 모으기</h2>
+    <h2>직접 붙여넣어 모으기</h2>
     <label for="bulk">검색 결과·문자·SNS 광고 글을 그대로 붙여넣으면 주소만 골라냅니다</label>
     <textarea id="bulk" placeholder="예) 신규 첫충 20% 매충 10% ▶ abc-777.com 가입코드 7777 / 텔레그램 @xxxx"></textarea>
     <div class="row" style="margin-top:8px">
@@ -223,7 +248,6 @@ const LEGAL = [
   ['ngcc.go.kr','사행산업통합감독위원회'],
   ['kcgp.or.kr','한국도박문제예방치유원'],
 ];
-const SEARCH_ENGINE_HOSTS = ['google.','naver.com','daum.net','bing.com','youtube.com','namu.wiki','wikipedia.org','tistory.com','blog.naver.com','kakao.com','instagram.com','facebook.com','x.com','twitter.com','t.me'];
 const RISKY_TLDS = ['xyz','top','vip','bet','casino','club','site','online','win','shop','icu','cc','me','live','fun','pro','gg','io','in','asia'];
 
 /* ════════════════ 유틸 ════════════════ */
@@ -268,7 +292,7 @@ try{ records = JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ records=[
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(records)); }catch(e){} renderBadge(); }
 function upsert(rec){
   const i = records.findIndex(r => r.host===rec.host);
-  if(i>=0){ rec.id=records[i].id; rec.status=records[i].status; rec.reportedAt=records[i].reportedAt; rec.memo=records[i].memo||''; records[i]=rec; }
+  if(i>=0){ rec.foundVia = rec.foundVia || records[i].foundVia; rec.id=records[i].id; rec.status=records[i].status; rec.reportedAt=records[i].reportedAt; rec.memo=records[i].memo||''; records[i]=rec; }
   else records.unshift(rec);
   save();
 }
@@ -336,7 +360,12 @@ const LEVEL_COLOR = { high:'var(--high)', mid:'var(--mid)', low:'var(--low)', le
 /* ════════════════ 페이지 가져오기 ════════════════ */
 const pending = {};
 window.__onFetch = (id, json) => { const cb=pending[id]; delete pending[id]; if(cb) cb(JSON.parse(json)); };
+const pageCache = new Map();
 function fetchPage(url){
+  if(pageCache.has(url)) return Promise.resolve(pageCache.get(url));
+  return fetchPageRaw(url).then(r=>{ if(r.ok){ pageCache.set(url,r); if(pageCache.size>200) pageCache.delete(pageCache.keys().next().value); } return r; });
+}
+function fetchPageRaw(url){
   return new Promise(res=>{
     if(!isApp) return res({ok:false, error:'BROWSER_MODE'});
     const id = 'f'+Date.now()+Math.random().toString(36).slice(2,7);
@@ -369,9 +398,13 @@ function updateQueueInfo(cur){
 }
 
 async function checkUrl(url){
+  $('#result').innerHTML = `<div class="card"><div class="muted">${esc(hostOf(url))} 의 내용을 가져오는 중…</div></div>`;
+  finishRecord(await inspectUrl(url));
+}
+// 화면을 그리지 않고 검사만 합니다. (자동 수집에서 여러 곳을 동시에 검사할 때 사용)
+async function inspectUrl(url){
   const host = hostOf(url);
   const legal = legalMatch(host);
-  $('#result').innerHTML = `<div class="card"><div class="muted">${esc(host)} 의 내용을 가져오는 중…</div></div>`;
   const r = await fetchPage(url);
   let rec;
   if(r.ok){
@@ -389,7 +422,7 @@ async function checkUrl(url){
     rec.fetched = false; rec.fetchError = r.error==='BROWSER_MODE' ? '' : r.error;
     if(r.error!=='BROWSER_MODE') rec.signs.push('사이트 응답 없음 · 이미 차단됐거나 주소를 자주 바꾸는 경우일 수 있음');
   }
-  finishRecord(rec);
+  return rec;
 }
 
 function checkManual(){
@@ -403,7 +436,7 @@ function checkManual(){
   finishRecord(rec);
 }
 
-function finishRecord(rec){
+function finishRecord(rec, render=true){
   rec.id = rec.id || 'r'+Date.now()+Math.random().toString(36).slice(2,6);
   rec.checkedAt = Date.now();
   rec.status = 'todo';
@@ -416,7 +449,8 @@ function finishRecord(rec){
     save();
     rec.keptPrev = prev.level; rec.id = prev.id;
   } else if(!weak || prev) upsert(rec);
-  renderResult(rec);
+  if(render) renderResult(rec);
+  return rec;
 }
 
 let lastResult=null;
@@ -454,14 +488,21 @@ function renderResult(rec){
 window.forceSave = () => { if(!lastResult) return; upsert(lastResult); renderResult(lastResult); toast('신고목록에 추가했습니다.'); };
 
 /* ════════════════ 주소 골라내기 ════════════════ */
+const BAD_TLD = new Set(['js','ts','py','md','sh','rb','go','cs','gz','db','css','html','htm','php','asp','jsp','png','jpg','jpeg','gif','webp','svg','ico','json','xml','txt','pdf','zip','exe','apk','mp4','mp3','woff','woff2','ttf','map','min','do','aspx','cgi']);
+function validHost(h){
+  const parts=h.split('.'); const tld=parts[parts.length-1];
+  if(/^\d+(\.\d+){3}$/.test(h)) return true;
+  if(BAD_TLD.has(tld) || /\d/.test(tld) || tld.length>12) return false;
+  return parts.every(x=>x.length && x.length<64 && !/^-|-$/.test(x));
+}
 function extractUrls(text){
   const re = /\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/[^\s<>"'，、]*)?|(?:https?:\/\/)?\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?(?:\/[^\s<>"']*)?)/gi;
   const out = new Map();
   for(const m of (text||'').matchAll(re)){
     const u = normalizeUrl(m[1]); if(!u) continue;
     const h = hostOf(u);
-    if(!h || SEARCH_ENGINE_HOSTS.some(s=>h.includes(s))) continue;
-    if(/\.(png|jpe?g|gif|webp|svg)$/i.test(h)) continue;
+    if(!h || isInfra(h) || isSource(h)) continue;
+    if(!validHost(h)) continue;
     if(!out.has(h)) out.set(h,u);
   }
   return [...out.values()];
@@ -482,6 +523,7 @@ function reportText(r){
   ];
   if(r.finalUrl && hostOf(r.finalUrl)!==r.host) lines.push(`■ 접속 시 이동한 주소: ${r.finalUrl}`);
   lines.push(`■ 확인 일시: ${fmtTime(r.checkedAt)}`);
+  if(r.foundVia) lines.push(`■ 발견 경로: ${r.foundVia}`);
   if(r.title) lines.push(`■ 페이지 제목: ${r.title}`);
   if(r.httpStatus) lines.push(`■ 접속 상태: HTTP ${r.httpStatus}`);
   lines.push('■ 확인된 불법 정황:');
@@ -584,6 +626,155 @@ $('#extractBtn').addEventListener('click',()=>{
   enqueue(urls);
 });
 
+/* ════════════════ 자동 수집 ════════════════ */
+const enc = encodeURIComponent;
+const SEARCHERS = {
+  naver:  { name:'네이버', url:(q,p)=>`https://search.naver.com/search.naver?where=web&query=${enc(q)}&start=${p*15+1}` },
+  daum:   { name:'다음',   url:(q,p)=>`https://search.daum.net/search?w=web&q=${enc(q)}&p=${p+1}` },
+  bing:   { name:'빙',     url:(q,p)=>`https://www.bing.com/search?q=${enc(q)}&first=${p*10+1}&setlang=ko&cc=KR` },
+  ddg:    { name:'덕덕고', url:(q,p)=>`https://html.duckduckgo.com/html/?q=${enc(q)}&kl=kr-kr${p?`&s=${p*30}`:''}` },
+  google: { name:'구글',   url:(q,p)=>`https://www.google.com/search?q=${enc(q)}&hl=ko&gl=kr&start=${p*10}` },
+};
+const engChosen = new Set(['naver','daum','bing','ddg']);
+function renderEngChips(){
+  $('#engChips').innerHTML = Object.entries(SEARCHERS).map(([k,e])=>`<button class="chip ${engChosen.has(k)?'on':''}" data-e="${k}">${e.name}</button>`).join('');
+}
+$('#engChips').addEventListener('click',e=>{ const k=e.target.dataset.e; if(!k) return; engChosen.has(k)?engChosen.delete(k):engChosen.add(k); renderEngChips(); });
+
+// 검색엔진·포털 자체의 주소 (수집 대상 아님)
+const INFRA = ['google.','gstatic.com','googleusercontent.com','googleapis.com','googletagmanager.com','doubleclick.net','bing.com','microsoft.com','msn.com','live.com','duckduckgo.com',
+  'naver.com','naver.net','pstatic.net','daum.net','daumcdn.net','kakao.com','kakaocdn.net','kakaocorp.com','youtube.com','youtu.be','apple.com','w3.org','schema.org',
+  'cloudflare.com','jsdelivr.net','jquery.com','wikipedia.org','namu.wiki','wikimedia.org','go.kr','or.kr','ac.kr','creativecommons.org','gravatar.com','wp.com','wordpress.org',
+  'facebook.net','fbcdn.net','addthis.com','sharethis.com','disqus.com','gmail.com','yahoo.com','amazonaws.com','github.com','githubusercontent.com'];
+// 방문해서 글 속 주소를 모으지만, 그 자체는 신고 대상이 아닌 곳 (블로그·카페·커뮤니티·SNS)
+const SOURCES = ['blog.naver.com','m.blog.naver.com','post.naver.com','cafe.naver.com','kin.naver.com','tistory.com','blog.daum.net','cafe.daum.net','brunch.co.kr','velog.io',
+  'medium.com','blogspot.com','wordpress.com','x.com','twitter.com','t.me','instagram.com','facebook.com','threads.net','dcinside.com','fmkorea.com','ruliweb.com','clien.net',
+  'theqoo.net','ppomppu.co.kr','inven.co.kr','82cook.com','mlbpark.donga.com','bobaedream.co.kr','instiz.net','pann.nate.com','linkedin.com','pinterest.com','reddit.com','quora.com'];
+const isInfra = h => INFRA.some(d => d.endsWith('.') ? h.startsWith(d)||h.includes('.'+d) : (h===d || h.endsWith('.'+d)));
+// naver.com 은 INFRA 이지만 blog/cafe/post/kin 은 방문 대상
+const isSource = h => SOURCES.some(d => h===d || h.endsWith('.'+d));
+
+function decodeB64Url(v){ try{ return atob(v.replace(/-/g,'+').replace(/_/g,'/')); }catch(e){ return ''; } }
+// 검색엔진의 "돌아가기 링크"를 실제 주소로 풀어 줍니다.
+function unwrapLink(href, base){
+  let u; try{ u=new URL(href, base); }catch(e){ return null; }
+  if(!/^https?:$/.test(u.protocol)) return null;
+  for(const k of ['uddg','url','q','u','target','r','dest']){
+    let v=u.searchParams.get(k); if(!v) continue;
+    if(k==='u' && /^a1/.test(v)) v=decodeB64Url(v.slice(2));   // 빙
+    if(/^https?:\/\//i.test(v)) { try{ return new URL(v).toString(); }catch(e){} }
+  }
+  return u.toString();
+}
+function pageLinks(html, base){
+  const doc=new DOMParser().parseFromString(html||'','text/html');
+  const out=[];
+  doc.querySelectorAll('a[href]').forEach(a=>{ const u=unwrapLink(a.getAttribute('href'),base); if(u) out.push(u); });
+  doc.querySelectorAll('script,style,noscript').forEach(e=>e.remove());
+  return { links: out, text: (doc.body?doc.body.textContent:'').replace(/\s+/g,' ') };
+}
+
+let collecting=false, stopFlag=false;
+const found = new Map(); // host → {url, via, state, level}
+async function pmap(items, n, fn){
+  let i=0; const worker=async()=>{ while(i<items.length && !stopFlag){ const k=i++; await fn(items[k],k); } };
+  await Promise.all(Array.from({length:Math.min(n,items.length)},worker));
+}
+const STATE_TXT = { wait:'대기', run:'검사 중', high:'위험 높음', mid:'주의', low:'정황 적음', legal:'합법', fail:'접속 실패' };
+function addFound(url, via){
+  const h=hostOf(url); if(!h || !validHost(h) || isInfra(h) || isSource(h) || legalMatch(h)) return;
+  if(found.has(h)) return;
+  if(found.size>=150) return;
+  found.set(h,{ url: normalizeUrl(new URL(url).origin) || url, via, state:'wait' });
+}
+function renderCollect(step, done, total){
+  if(step!=null) $('#collectStep').textContent=step;
+  if(total) $('#collectBar').style.width=Math.round(done/total*100)+'%';
+  const v=[...found.values()];
+  const c=k=>v.filter(x=>x.state===k).length;
+  $('#collectSummary').innerHTML = `주소 <b>${v.length}</b>개 수집 · <span style="color:var(--high)">위험 높음 <b>${c('high')}</b></span> · <span style="color:var(--mid)">주의 <b>${c('mid')}</b></span> · 정황 적음 ${c('low')} · 접속 실패 ${c('fail')}`;
+  const order={high:0,mid:1,run:2,wait:3,low:4,fail:5,legal:6};
+  $('#collectList').innerHTML = v.sort((a,b)=>order[a.state]-order[b.state]).slice(0,80).map(x=>{
+    const lv = ['high','mid','low','legal'].includes(x.state) ? x.state : '';
+    return `<div class="item" style="padding:7px 0"><div class="row" style="align-items:center">
+      <div style="flex:1"><span class="url">${esc(hostOf(x.url))}</span><div class="muted" style="font-size:12px">${esc(x.via)}</div></div>
+      <span class="${lv?'lvl '+lv:'tag'}" style="flex:0 0 auto">${STATE_TXT[x.state]}</span></div></div>`;
+  }).join('');
+}
+
+async function autoCollect(){
+  if(collecting) return;
+  const q=$('#kwInput').value.trim();
+  if(!q) return toast('검색어를 고르거나 입력하세요.');
+  if(!engChosen.size) return toast('검색엔진을 하나 이상 고르세요.');
+  if(!isApp){ $('#browserNote').hidden=false; return toast('자동 수집은 안드로이드 앱에서만 됩니다.'); }
+  collecting=true; stopFlag=false; found.clear();
+  $('#collectCard').hidden=false; $('#autoBtn').disabled=true; $('#toListBtn').hidden=true; $('#stopBtn').hidden=false;
+  $('#engineLog').innerHTML=''; $('#collectCard').scrollIntoView({block:'start'});
+  const depth=+$('#depth').value;
+  const log=[];
+  const showLog=()=>{ $('#engineLog').innerHTML=log.map(l=>`<div>${esc(l)}</div>`).join(''); };
+
+  // 1) 검색 결과 읽기
+  const results=new Map(); // url → via
+  const serps=[]; for(const k of engChosen) for(let p=0;p<depth;p++) serps.push([k,p]);
+  let n=0;
+  await pmap(serps, 3, async ([k,p])=>{
+    const e=SEARCHERS[k]; const url=e.url(q,p);
+    const r=await fetchPage(url);
+    n++; renderCollect(`1단계 · 검색 결과 읽는 중 (${n}/${serps.length})`, n, serps.length);
+    if(!r.ok){ log.push(`${e.name} ${p+1}쪽: 읽지 못함 (${r.error||'오류'})`); showLog(); return; }
+    const {links,text}=pageLinks(r.html, r.finalUrl||url);
+    let cnt=0;
+    for(const l of links){
+      const h=hostOf(l); if(!h || isInfra(h) && !isSource(h)) continue;
+      if(!results.has(l)){ results.set(l, `${e.name} 검색 "${q}"`); cnt++; }
+    }
+    extractUrls(text).forEach(u=>addFound(u, `${e.name} 검색 결과 글 속 주소`));
+    log.push(cnt ? `${e.name} ${p+1}쪽: 결과 ${cnt}건` : `${e.name} ${p+1}쪽: 결과 없음 (자동 접속이 막혔을 수 있음)`);
+    showLog(); renderCollect();
+  });
+
+  // 2) 결과 페이지 방문 → 그 사이트 + 본문·링크 속 주소 모으기
+  const visit=[...results.entries()].slice(0,60);
+  n=0;
+  await pmap(visit, 3, async ([url,via])=>{
+    const h=hostOf(url);
+    if(!isSource(h)) addFound(url, via);
+    const r=await fetchPage(url);
+    n++; renderCollect(`2단계 · 결과 페이지 방문해 주소 모으는 중 (${n}/${visit.length})`, n, visit.length);
+    if(!r.ok) return;
+    const {links,text}=pageLinks(r.html, r.finalUrl||url);
+    const fh=hostOf(r.finalUrl||url);
+    if(fh!==h && !isSource(fh)) addFound(r.finalUrl, via+' → 자동 이동');
+    const src = isSource(h) ? `${via} → ${h} 게시글 속 주소` : `${via} → ${h} 페이지 속 주소`;
+    extractUrls(text).slice(0,30).forEach(u=>addFound(u, src));
+    links.filter(l=>{ const lh=hostOf(l); return lh && lh!==h && lh!==fh; }).slice(0,40).forEach(l=>addFound(l, src));
+    renderCollect();
+  });
+
+  // 3) 모은 주소 자동 검사
+  const targets=[...found.entries()];
+  n=0;
+  await pmap(targets, 3, async ([h,x])=>{
+    x.state='run'; renderCollect();
+    const rec=await inspectUrl(x.url);
+    rec.foundVia=x.via;
+    finishRecord(rec,false);
+    x.state = rec.fetched===false && rec.fetchError ? (rec.level==='low'?'fail':rec.level) : rec.level;
+    n++; renderCollect(`3단계 · 모은 주소 검사 중 (${n}/${targets.length})`, n, targets.length);
+  });
+
+  const v=[...found.values()];
+  const hi=v.filter(x=>x.state==='high'||x.state==='mid').length;
+  renderCollect(stopFlag ? `중지했습니다. 위험 정황 ${hi}곳을 신고목록에 저장했습니다.` : `완료 · 위험 정황 ${hi}곳을 신고목록에 저장했습니다.`, 1, 1);
+  if(!v.length) $('#collectList').innerHTML='<div class="empty">모은 주소가 없습니다. 다른 검색어나 검색엔진을 골라 보세요.</div>';
+  collecting=false; $('#autoBtn').disabled=false; $('#stopBtn').hidden=true; $('#toListBtn').hidden=!hi;
+}
+$('#autoBtn').addEventListener('click', autoCollect);
+$('#stopBtn').addEventListener('click', ()=>{ stopFlag=true; $('#collectStep').textContent='중지하는 중… (진행 중인 요청이 끝나면 멈춥니다)'; });
+$('#toListBtn').addEventListener('click', ()=>{ $('#filter').value='todo'; showTab('list'); });
+
 /* ════════════════ 검사·목록 버튼 ════════════════ */
 $('#checkBtn').addEventListener('click',()=>{
   const u=normalizeUrl($('#urlInput').value);
@@ -643,7 +834,8 @@ window.onSharedText = t => {
 
 /* ════════════════ 시작 ════════════════ */
 if(!isApp){ $('#appOnly').hidden=false; $('#manualBox').open=true; }
-renderChips(); renderBadge();
+renderChips(); renderEngChips(); renderBadge();
+if(!isApp) $('#browserNote').hidden=false;
 if(isApp){ const t=Native.takeSharedText(); if(t) window.onSharedText(t); }
 </script>
 </body>
