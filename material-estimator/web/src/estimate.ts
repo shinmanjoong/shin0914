@@ -255,7 +255,10 @@ export async function runEstimate(
     throw new EstimateError("결과가 너무 길어 중간에 끊겼습니다. 공종을 나눠서 다시 분석해 주세요.");
   }
 
-  return normalizeResult(parseResultText(message.content));
+  const result = normalizeResult(parseResultText(message.content));
+  // 할증을 끈 경우 모델이 할증률을 적어 보내도 계산에 넣지 않습니다.
+  if (!opts.includeWaste) for (const m of result.materials) m.waste_rate = 0;
+  return result;
 }
 
 /** 응답의 글 블록을 JSON 결과로 읽습니다.
@@ -327,6 +330,13 @@ export function round2(v: number): number {
   return Math.round(v * 100) / 100;
 }
 
+function isServerBusy(err: unknown): boolean {
+  if (!(err instanceof Anthropic.APIError)) return false;
+  const body = err.error as { type?: string; error?: { type?: string } } | undefined;
+  const type = body?.error?.type ?? body?.type ?? "";
+  return /^(overloaded_error|api_error)$/.test(type) || /overloaded_error|api_error/.test(err.message);
+}
+
 /** API 오류를 사용자가 이해할 수 있는 문장으로 바꿉니다. */
 export function describeError(err: unknown): string {
   if (err instanceof EstimateError) return err.message;
@@ -351,7 +361,8 @@ export function describeError(err: unknown): string {
   )
     return "응답 시간이 초과되었습니다. 도면 수를 줄이거나 공종을 나눠 다시 시도해 주세요.";
   if (
-    err instanceof Anthropic.InternalServerError // 500, 503, 529 포함
+    err instanceof Anthropic.InternalServerError || // 500, 503, 529 포함
+    isServerBusy(err) // 스트리밍 도중 받은 overloaded_error/api_error 는 상태 코드가 없습니다.
   )
     return "서버가 일시적으로 혼잡합니다. 잠시 후 다시 시도해 주세요.";
   if (err instanceof Anthropic.APIConnectionError)

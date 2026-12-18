@@ -484,3 +484,88 @@ test("[2차] 두 번째 분석은 경과 시간이 0초부터 시작한다", asy
   await page.click("#btn-cancel");
   await context.close();
 });
+
+// ---------- 3차 검수(독립 검수자 보고 재현) ----------
+
+test("[3차] 기록에서 연 결과의 '새 분석'은 입력 화면에 준비해 둔 도면을 지우지 않는다", async () => {
+  const { page, context } = await newPage();
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  await page.click("#btn-new");
+  await page.setInputFiles("#in-files", [path.join(FIXTURES, "floorplan.jpg"), path.join(FIXTURES, "structure.png")]);
+  await page.waitForFunction(() => document.querySelectorAll(".file-item:not(.loading)").length === 2);
+  await page.click('.tab[data-tab="history"]');
+  await page.click("#history-list li .h-main");
+  await page.click("#btn-new");
+  assert.equal(await page.locator(".file-item").count(), 2);
+  await context.close();
+});
+
+test("[3차] 할증을 끄면 응답에 할증률이 와도 0으로 계산한다", async () => {
+  const sample = { ...SAMPLE, materials: [{ ...SAMPLE.materials[0], unit: "장", quantity: 100, waste_rate: 5 }] };
+  const { page, context } = await newPage({ respond: sseRoute(sseBody(sample)) });
+  await page.uncheck("#opt-waste");
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.equal(await page.locator(".mat-qty b").first().textContent(), "100");
+  await context.close();
+});
+
+test("[3차] 분석 도중 서버 과부하 오류는 한국어로 안내한다", async () => {
+  const body = sseBody(SAMPLE).split("event: content_block_stop")[0] +
+    'event: error\ndata: {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}\n\n';
+  const { page, context } = await newPage({ respond: sseRoute(body) });
+  await analyze(page);
+  await page.waitForSelector("#toast.error:not([hidden])");
+  const msg = await page.locator("#toast").textContent();
+  assert.match(msg, /혼잡/, msg);
+  await context.close();
+});
+
+test("[3차] API 키에 섞인 줄바꿈·공백은 지우고, 한글 등 잘못된 글자는 저장하지 않는다", async () => {
+  const { page, context } = await newPage({ apiKey: "" });
+  await page.click('.tab[data-tab="settings"]');
+  await page.fill("#set-key", "sk-ant-abc\n def ");
+  await page.click("#btn-save-settings");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("me.settings.v1")).apiKey), "sk-ant-abcdef");
+  await page.fill("#set-key", "sk-ant-키값");
+  await page.click("#btn-save-settings");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("me.settings.v1")).apiKey), "sk-ant-abcdef");
+  await page.fill("#set-base", "https://exa mple.com");
+  await page.click("#btn-save-settings");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("me.settings.v1")).baseURL), "");
+  await context.close();
+});
+
+test("[3차] 화면 낭독기(TalkBack)가 알림·선택 상태를 읽을 수 있다", async () => {
+  const { page, context } = await newPage();
+  assert.equal(await page.getAttribute("#toast", "role"), "status");
+  await page.click('[data-trade="단열"]');
+  assert.equal(await page.getAttribute('[data-trade="단열"]', "aria-pressed"), "true");
+  assert.equal(await page.getAttribute('[data-trade="창호"]', "aria-pressed"), "false");
+  assert.equal(await page.getAttribute("#overlay", "role"), "dialog");
+  // 촬영·파일 선택은 키보드(스위치)로도 누를 수 있어야 함
+  await page.focus("#in-files");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "in-files");
+  await analyze(page);
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.equal(await page.getAttribute('[data-seg="materials"]', "aria-selected"), "true");
+  assert.equal(await page.getAttribute('[data-seg="base"]', "aria-selected"), "false");
+  await context.close();
+});
+
+test("[3차] 가로 화면·큰 글꼴에서도 분석 취소 버튼까지 스크롤할 수 있다", async () => {
+  const { page, context } = await newPage({ respond: () => {} });
+  await page.setViewportSize({ width: 740, height: 330 });
+  await analyze(page);
+  // 시스템 글꼴 200% 를 흉내 냅니다(CSP 때문에 <style> 대신 CSSOM 으로 지정).
+  await page.evaluate(() => {
+    document.querySelectorAll(".overlay-box, .overlay-box *").forEach((e) => (e.style.fontSize = "34px"));
+  });
+  await page.waitForSelector("#overlay:not([hidden])");
+  await page.locator("#btn-cancel").scrollIntoViewIfNeeded();
+  const box = await page.locator("#btn-cancel").boundingBox();
+  assert.ok(box && box.y >= 0 && box.y + box.height <= 330, JSON.stringify(box));
+  await page.click("#btn-cancel");
+  await context.close();
+});

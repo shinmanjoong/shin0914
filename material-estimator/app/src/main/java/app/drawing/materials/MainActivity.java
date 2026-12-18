@@ -27,15 +27,15 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewCompat;
 
@@ -59,11 +59,18 @@ public class MainActivity extends ComponentActivity {
     private WebView webView;
     private ValueCallback<Uri[]> pendingChooser;
     private Uri pendingPhoto;
+    private File pendingPhotoFile;
 
     private final ActivityResultLauncher<Uri> takePicture =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), ok -> {
-                deliver(ok && pendingPhoto != null ? new Uri[]{pendingPhoto} : null);
+                // 일부 카메라 앱은 저장에 실패해도 성공(RESULT_OK)을 돌려줍니다. 빈 파일은 넘기지 않습니다.
+                boolean saved = ok && pendingPhoto != null && pendingPhotoFile != null && pendingPhotoFile.length() > 0;
+                if (ok && !saved) {
+                    Toast.makeText(this, "사진이 저장되지 않았습니다. 다시 촬영하거나 갤러리에서 골라 주세요.", Toast.LENGTH_LONG).show();
+                }
+                deliver(saved ? new Uri[]{pendingPhoto} : null);
                 pendingPhoto = null;
+                pendingPhotoFile = null;
             });
 
     private final ActivityResultLauncher<Intent> pickFiles =
@@ -93,10 +100,11 @@ public class MainActivity extends ComponentActivity {
             showWebViewProblem(webViewProblem);
             return;
         }
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        bars.setAppearanceLightStatusBars(false); // 남색 상단바 위 흰 아이콘
-        bars.setAppearanceLightNavigationBars(true);
+        // 화면 끝까지 그리고 시스템 바는 투명하게: 상단은 남색 영역 위 흰 아이콘, 하단은 흰 영역 위 어두운 아이콘.
+        // (Android 8~14 는 바 색을 직접 지정하지 않으면 회색 상단바·검은 하단바가 남습니다.)
+        EdgeToEdge.enable(this,
+                SystemBarStyle.dark(Color.TRANSPARENT),
+                SystemBarStyle.light(Color.TRANSPARENT, Color.argb(0x80, 0x1b, 0x1b, 0x1b)));
 
         // [상태바 높이 남색 영역] + [WebView] + [하단 시스템바/키보드 높이 흰 영역]
         LinearLayout root = new LinearLayout(this);
@@ -134,7 +142,8 @@ public class MainActivity extends ComponentActivity {
             public void handleOnBackPressed() {
                 if (webView == null) { finish(); return; }
                 webView.evaluateJavascript("(window.__onBack && window.__onBack()) === true", handled -> {
-                    if (!"true".equals(handled)) finish();
+                    // 앱을 닫지 않고 뒤로 보냅니다. 돌아오면 준비해 둔 도면·입력이 그대로 남아 있습니다.
+                    if (!"true".equals(handled)) moveTaskToBack(true);
                 });
             }
         });
@@ -279,6 +288,7 @@ public class MainActivity extends ComponentActivity {
         File dir = new File(getCacheDir(), "camera");
         if (!dir.exists() && !dir.mkdirs()) throw new IOException("cache dir");
         File photo = new File(dir, "drawing_" + System.currentTimeMillis() + ".jpg");
+        pendingPhotoFile = photo;
         pendingPhoto = FileProvider.getUriForFile(this, getPackageName() + ".files", photo);
         takePicture.launch(pendingPhoto);
     }

@@ -139,10 +139,20 @@ async function addFilesNow(list: File[]) {
   }
 }
 
+function isHttpsUrl(v: string): boolean {
+  if (/\s/.test(v)) return false;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" && !!u.hostname;
+  } catch {
+    return false;
+  }
+}
+
 // ---------- 옵션 ----------
 function renderChips() {
   $("trade-chips").innerHTML = TRADES.map(
-    (t) => `<button type="button" class="chip${selectedTrades.has(t) ? " on" : ""}" data-trade="${esc(t)}">${esc(t)}</button>`,
+    (t) => `<button type="button" class="chip${selectedTrades.has(t) ? " on" : ""}" aria-pressed="${selectedTrades.has(t)}" data-trade="${esc(t)}">${esc(t)}</button>`,
   ).join("");
 }
 
@@ -303,7 +313,10 @@ function showResult(item: HistoryItem, from: Tab) {
 }
 
 function selectSeg(name: string) {
-  document.querySelectorAll<HTMLButtonElement>(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.seg === name));
+  document.querySelectorAll<HTMLButtonElement>(".seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.seg === name);
+    b.setAttribute("aria-selected", String(b.dataset.seg === name));
+  });
   for (const s of ["materials", "base", "notes"]) $(`seg-${s}`).hidden = s !== name;
 }
 
@@ -330,8 +343,11 @@ function exportCsv() {
 function newAnalysis() {
   showingResult = false;
   current = null;
-  files = [];
-  renderFiles();
+  // 기록에서 연 결과라면 입력 화면에 준비해 둔 도면은 그대로 둡니다.
+  if (resultFrom === "new") {
+    files = [];
+    renderFiles();
+  }
   go("new");
 }
 
@@ -422,11 +438,17 @@ function bind() {
     ($("set-key") as HTMLInputElement).type = (e.target as HTMLInputElement).checked ? "text" : "password";
   });
   $("btn-save-settings").addEventListener("click", () => {
-    const apiKey = ($("set-key") as HTMLInputElement).value.trim();
+    // 복사·붙여넣기로 섞여 든 줄바꿈·공백은 키의 일부가 아니므로 지웁니다.
+    const apiKey = ($("set-key") as HTMLInputElement).value.replace(/\s+/g, "");
     const baseURL = ($("set-base") as HTMLInputElement).value.trim().replace(/\/+$/, "");
+    // 요청 헤더에는 영문·숫자·기호만 들어갈 수 있습니다(한글이 섞이면 모든 요청이 실패).
+    if (apiKey && !/^[\x21-\x7e]+$/.test(apiKey)) {
+      toast("API 키에 한글 등 쓸 수 없는 글자가 섞여 있습니다. 키를 다시 복사해 주세요.", true);
+      return;
+    }
     // 앱 화면은 https 로 열리므로 http 서버는 브라우저가 막습니다(혼합 콘텐츠). 저장 전에 알려 줍니다.
-    if (baseURL && !/^https:\/\/[^\s/]+/i.test(baseURL)) {
-      toast("중계 서버 주소는 https:// 로 시작해야 합니다.", true);
+    if (baseURL && !isHttpsUrl(baseURL)) {
+      toast("중계 서버 주소는 https:// 로 시작하는 올바른 주소여야 합니다.", true);
       return;
     }
     if (apiKey && !apiKey.startsWith("sk-ant-")) toast("Anthropic API 키는 보통 sk-ant- 로 시작합니다. 다시 확인해 주세요.", true);

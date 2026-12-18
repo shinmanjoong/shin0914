@@ -29,12 +29,12 @@
         <div class="card-title">도면 <span class="muted" id="file-count"></span></div>
         <div class="pick-row">
           <label class="pick-btn">
-            <input type="file" id="in-camera" accept="image/*" capture="environment" hidden>
+            <input type="file" id="in-camera" accept="image/*" capture="environment" class="vh">
             <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
             <span>촬영</span>
           </label>
           <label class="pick-btn">
-            <input type="file" id="in-files" accept="image/*,application/pdf,.pdf" multiple hidden>
+            <input type="file" id="in-files" accept="image/*,application/pdf,.pdf" multiple class="vh">
             <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
             <span>사진·PDF 선택</span>
           </label>
@@ -86,9 +86,9 @@
     <section id="view-result" class="view" hidden>
       <div class="card summary" id="res-summary"></div>
       <div class="seg" role="tablist">
-        <button class="seg-btn active" data-seg="materials">자재 목록</button>
-        <button class="seg-btn" data-seg="base">기본 수량</button>
-        <button class="seg-btn" data-seg="notes">가정·주의</button>
+        <button class="seg-btn active" role="tab" aria-selected="true" data-seg="materials">자재 목록</button>
+        <button class="seg-btn" role="tab" aria-selected="false" data-seg="base">기본 수량</button>
+        <button class="seg-btn" role="tab" aria-selected="false" data-seg="notes">가정·주의</button>
       </div>
       <div id="seg-materials" class="seg-panel"></div>
       <div id="seg-base" class="seg-panel" hidden></div>
@@ -145,10 +145,10 @@
   </nav>
 
   <!-- 진행 중 -->
-  <div class="overlay" id="overlay" hidden>
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title" hidden>
     <div class="overlay-box">
       <div class="spinner"></div>
-      <div class="ov-title">도면을 분석하는 중</div>
+      <div class="ov-title" id="ov-title">도면을 분석하는 중</div>
       <div class="ov-step" id="ov-step">치수와 범례를 읽고 있습니다</div>
       <div class="ov-time" id="ov-time">0초</div>
       <p class="hint">도면 크기에 따라 1~3분 걸립니다.</p>
@@ -156,7 +156,7 @@
     </div>
   </div>
 
-  <div class="toast" id="toast" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="app.js"></script>
 </body>
