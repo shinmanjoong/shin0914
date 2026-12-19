@@ -1,0 +1,57 @@
+# Generate the Xcode project with XcodeGen (https://github.com/yonaskolb/XcodeGen):
+#   brew install xcodegen && cd ios && xcodegen
+name: MaterialEstimator
+options:
+  bundleIdPrefix: app.drawing.materials
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    DEVELOPMENT_TEAM: ""   # set your Apple Developer Team ID here or in Xcode
+targets:
+  MaterialEstimator:
+    type: application
+    platform: iOS
+    sources:
+      - path: MaterialEstimator
+      # The same web app used by Android, desktop and the website (copied as a "www" folder).
+      - path: ../app/src/main/assets/www
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.drawing.materials.en
+        PRODUCT_NAME: MaterialEstimator
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: MaterialEstimator/Info.plist
+    info:
+      path: MaterialEstimator/Info.plist
+      properties:
+        CFBundleDisplayName: "Plan Material Estimator"
+        UILaunchScreen:
+          UIColorName: "LaunchBackground"
+        UISupportedInterfaceOrientations:
+          - "UIInterfaceOrientationPortrait"
+          - "UIInterfaceOrientationLandscapeLeft"
+          - "UIInterfaceOrientationLandscapeRight"
+        UISupportedInterfaceOrientations~ipad:
+          - "UIInterfaceOrientationPortrait"
+          - "UIInterfaceOrientationPortraitUpsideDown"
+          - "UIInterfaceOrientationLandscapeLeft"
+          - "UIInterfaceOrientationLandscapeRight"
+        UIStatusBarStyle: "UIStatusBarStyleLightContent"
+        UIViewControllerBasedStatusBarAppearance: false
+        ITSAppUsesNonExemptEncryption: false
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: "Default"
+                UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).SceneDelegate"
+        NSCameraUsageDescription: "Take a photo of a drawing to estimate materials."
+        NSPhotoLibraryUsageDescription: "Choose drawing photos or scans to estimate materials."

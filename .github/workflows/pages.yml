@@ -1,0 +1,46 @@
+# Publishes the web (PWA) versions of both apps to GitHub Pages:
+#   https://<owner>.github.io/<repo>/            landing page
+#   https://<owner>.github.io/<repo>/fortune/    Fortune · Tarot · Lotto
+#   https://<owner>.github.io/<repo>/estimator/  Plan Material Estimator
+# One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Publish web apps
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "fortune-en/app/src/main/assets/www/**"
+      - "material-estimator-en/app/src/main/assets/www/**"
+      - "web-landing/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r web-landing/. _site/
+          cp -r fortune-en/app/src/main/assets/www _site/fortune
+          cp -r material-estimator-en/app/src/main/assets/www _site/estimator
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
