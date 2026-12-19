@@ -246,3 +246,29 @@ test("rejects future birth dates and reports storage failures instead of crashin
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test("e-book card shows on the website and stays hidden inside the app shells", async () => {
+  const { page, context, errors } = await newPage({ profile: { birth: "1990-05-15" } });
+  await page.click('.tab[data-tab="me"]');
+  const card = page.locator("#book-card");
+  assert.equal(await card.isVisible(), true);
+  const links = await card.locator("a").evaluateAll((as) => as.map((a) => [a.href, a.target, a.rel]));
+  assert.deepEqual(links, [
+    ["https://shinspire535.gumroad.com/l/saju-starter", "_blank", "noopener"],
+    ["https://shinspire535.gumroad.com/l/saju", "_blank", "noopener"],
+  ]);
+  assert.deepEqual(errors, []);
+  await context.close();
+
+  // The Android shell serves the app from appassets.androidplatform.net.
+  const shell = await browser.newContext();
+  await shell.route("https://appassets.androidplatform.net/**", async (route) => {
+    const res = await fetch(base + new URL(route.request().url()).pathname.replace(/^\/assets\/www\//, ""));
+    await route.fulfill({ status: res.status, headers: { "content-type": res.headers.get("content-type") || "" }, body: Buffer.from(await res.arrayBuffer()) });
+  });
+  const p = await shell.newPage();
+  await p.goto("https://appassets.androidplatform.net/assets/www/index.html");
+  assert.equal(await p.locator("#book-card").isHidden(), true);
+  assert.equal(await p.locator("#view-me").count(), 1);
+  await shell.close();
+});

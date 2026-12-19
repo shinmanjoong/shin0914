@@ -74,6 +74,9 @@ select option:checked { background: #4b3a9e; color: #fff; }
 .btn.primary { background: linear-gradient(135deg, #f7d26c, #e7a93a); color: #2a1a00; border: 0; }
 .btn.danger { background: transparent; border-color: #7a3355; color: var(--danger); }
 .btn.block { width: 100%; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text); }
+a.btn.primary { color: #2a1a00; }
+.book { border-color: rgba(245, 196, 81, .45); }
 .link-btn { margin-left: auto; background: none; border: 0; color: var(--accent2); cursor: pointer; font-size: 14px; }
 .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .saved { color: #7de3a6; text-align: center; margin: 8px 0 0; }
