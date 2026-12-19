@@ -25,15 +25,25 @@ function loadProfile() {
     name: typeof p.name === "string" ? p.name.slice(0, 40) : "",
   };
 }
+const STORAGE_ERROR = "Could not save on this device. Storage may be full or turned off.";
+/** Writes to localStorage; false when the browser refuses (quota full, private mode, storage disabled). */
+function writeJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
 function saveProfile(p) {
-  localStorage.setItem(K_PROFILE, JSON.stringify(p));
+  return writeJson(K_PROFILE, p);
 }
 function loadSaved() {
   const list = readJson(K_SAVED, []);
   return Array.isArray(list) ? list.filter((x) => x && typeof x.game === "string" && Array.isArray(x.lines)) : [];
 }
 function storeSaved(list) {
-  localStorage.setItem(K_SAVED, JSON.stringify(list.slice(0, MAX_SAVED)));
+  return writeJson(K_SAVED, list.slice(0, MAX_SAVED));
 }
 
 // ---------- dates ----------
@@ -233,7 +243,7 @@ function renderToday() {
   $("today-content").innerHTML = `
     <div class="card hero">
       <div class="hero-date">${esc(dateLabel)}</div>
-      <div class="hero-greet">${prof.name ? `${esc(prof.name)}, today` : "Today"} is a <b>${esc(r.R.name)}</b></div>
+      <div class="hero-greet">${prof.name ? `${esc(prof.name)}, today` : "Today"} is ${/^[AEIOU]/.test(r.R.name) ? "an" : "a"} <b>${esc(r.R.name)}</b></div>
       <div class="score-ring" data-p="${r.scores.overall}"><b>${r.scores.overall}</b><span>overall</span></div>
       <p class="hero-text">${esc(r.R.overall)}</p>
       <div class="tags">
@@ -450,7 +460,7 @@ function savePick() {
     toast("Already saved.");
     return;
   }
-  storeSaved([lastPick, ...list]);
+  if (!storeSaved([lastPick, ...list])) return toast(STORAGE_ERROR, true);
   renderSaved();
   toast("Saved.");
 }
@@ -497,7 +507,14 @@ function saveFrom(birthId, nameId) {
     toast("Please enter a valid date of birth (1900–2099).", true);
     return false;
   }
-  saveProfile({ birth, name: $(nameId).value.trim().slice(0, 40) });
+  if (birth > isoOf(todayParts())) {
+    toast("Your date of birth can't be in the future.", true);
+    return false;
+  }
+  if (!saveProfile({ birth, name: $(nameId).value.trim().slice(0, 40) })) {
+    toast(STORAGE_ERROR, true);
+    return false;
+  }
   return true;
 }
 
@@ -543,12 +560,12 @@ function bind() {
   $("saved-list").addEventListener("click", (e) => {
     const at = e.target.closest("[data-del]")?.dataset.del;
     if (!at) return;
-    storeSaved(loadSaved().filter((s) => String(s.at) !== at));
+    if (!storeSaved(loadSaved().filter((s) => String(s.at) !== at))) toast(STORAGE_ERROR, true);
     renderSaved();
   });
   $("btn-clear-saved").addEventListener("click", () => {
     if (!confirm("Delete all saved picks?")) return;
-    storeSaved([]);
+    if (!storeSaved([])) toast(STORAGE_ERROR, true);
     renderSaved();
   });
 
@@ -573,6 +590,8 @@ function registerServiceWorker() {
 // Expose pure functions for tests.
 window.__fortune = { parseDate, dayPillar, yearPillar, monthPillar, chart, westernSign, jackpotOdds, generateLine, relation, dailyReading };
 
+// Birth dates can't be later than today.
+for (const id of ["setup-birth", "me-birth"]) $(id).max = isoOf(todayParts());
 renderSpreads();
 renderGameSelect();
 renderGameInfo();

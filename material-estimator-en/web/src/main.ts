@@ -226,8 +226,9 @@ async function run() {
       options,
       result,
     };
-    addHistory(item);
+    const stored = addHistory(item);
     showResult(item, "new");
+    if (!stored) toast("The take-off is shown but could not be saved to History: device storage is full or turned off.", true);
   } catch (e) {
     toast(describeError(e), true);
   } finally {
@@ -439,7 +440,7 @@ function bind() {
     const del = target.closest<HTMLElement>("[data-del]")?.dataset.del;
     if (del) {
       if (confirm("Delete this record?")) {
-        deleteHistory(del);
+        if (!deleteHistory(del)) toast("Could not delete the record: device storage is turned off.", true);
         renderHistory();
       }
       return;
@@ -466,7 +467,10 @@ function bind() {
       return;
     }
     if (apiKey && !apiKey.startsWith("sk-ant-")) toast("Anthropic API keys usually start with sk-ant-. Please double-check it.", true);
-    saveSettings({ apiKey, baseURL });
+    if (!saveSettings({ apiKey, baseURL })) {
+      toast("Could not save settings: device storage is full or turned off.", true);
+      return;
+    }
     $("settings-saved").hidden = false;
     setTimeout(() => ($("settings-saved").hidden = true), 2000);
   });

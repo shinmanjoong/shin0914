@@ -224,3 +224,25 @@ test("no horizontal overflow on a 320px screen", async () => {
   }
   await context.close();
 });
+
+test("rejects future birth dates and reports storage failures instead of crashing", async () => {
+  const { page, context, errors } = await newPage();
+  await page.fill("#setup-birth", "2090-01-01");
+  await page.click("#btn-setup-save");
+  assert.equal(await page.locator("#setup-birth").isVisible(), true);
+  assert.match(await page.locator("#toast").textContent(), /future/);
+
+  await page.fill("#setup-birth", "1990-05-15");
+  await page.click("#btn-setup-save");
+  await page.click('.tab[data-tab="lotto"]');
+  await page.click("#btn-generate");
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("full", "QuotaExceededError");
+    };
+  });
+  await page.click("#btn-save-pick");
+  assert.match(await page.locator("#toast").textContent(), /Could not save/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

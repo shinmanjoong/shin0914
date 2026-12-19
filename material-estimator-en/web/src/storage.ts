@@ -36,8 +36,18 @@ export function loadSettings(): Settings {
   };
 }
 
-export function saveSettings(s: Settings): void {
-  localStorage.setItem(K_SETTINGS, JSON.stringify(s));
+/** Writes to localStorage; false when the browser refuses (quota full, private mode, storage disabled). */
+function write(key: string, value: unknown): boolean {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function saveSettings(s: Settings): boolean {
+  return write(K_SETTINGS, s);
 }
 
 export function loadHistory(): HistoryItem[] {
@@ -54,19 +64,17 @@ export function loadHistory(): HistoryItem[] {
   );
 }
 
-export function addHistory(item: HistoryItem): void {
+/** False if not even this one record fits in storage. */
+export function addHistory(item: HistoryItem): boolean {
   let list = [item, ...loadHistory().filter((h) => h.id !== item.id)].slice(0, MAX_HISTORY);
   // If storage is full, drop the oldest records first.
   while (list.length) {
-    try {
-      localStorage.setItem(K_HISTORY, JSON.stringify(list));
-      return;
-    } catch {
-      list = list.slice(0, -1);
-    }
+    if (write(K_HISTORY, list)) return true;
+    list = list.slice(0, -1);
   }
+  return false;
 }
 
-export function deleteHistory(id: string): void {
-  localStorage.setItem(K_HISTORY, JSON.stringify(loadHistory().filter((h) => h.id !== id)));
+export function deleteHistory(id: string): boolean {
+  return write(K_HISTORY, loadHistory().filter((h) => h.id !== id));
 }
