@@ -587,6 +587,12 @@ function registerServiceWorker() {
   }
 }
 
+// The e-book card links to an outside store, so it appears on the website only, not in the app shells.
+function showBook() {
+  const inShell = location.hostname === "appassets.androidplatform.net" || location.protocol === "app:";
+  $("book-card").hidden = inShell;
+}
+
 // Expose pure functions for tests.
 window.__fortune = { parseDate, dayPillar, yearPillar, monthPillar, chart, westernSign, jackpotOdds, generateLine, relation, dailyReading };
 
@@ -597,4 +603,5 @@ renderGameSelect();
 renderGameInfo();
 bind();
 go("today");
+showBook();
 registerServiceWorker();
