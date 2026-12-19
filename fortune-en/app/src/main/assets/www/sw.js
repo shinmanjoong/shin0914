@@ -1,5 +1,5 @@
 /* Offline cache for the website (PWA) version. Bump VERSION when files change. */
-const VERSION = "fortune-en-v2";
+const VERSION = "fortune-en-v3";
 const FILES = ["./", "index.html", "styles.css", "data.js", "app.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
