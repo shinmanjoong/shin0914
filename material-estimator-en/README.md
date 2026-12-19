@@ -122,5 +122,8 @@ npm run dist:linux   # Linux AppImage
 
 - ✅ 웹 화면 테스트 35개 통과 (영어 문구, 단위 선택, CSV, 기록, 오류 안내 등)
 - ✅ 데스크톱(Electron) 앱을 실제로 띄워 화면 표시, 도면 추가, CSV 저장 연결, Claude API 연결(CORS)을 확인
-- ⚠️ Android와 iOS는 이 작업 환경에 Android SDK와 Xcode가 없어 **빌드해 보지 못했습니다.** Android 셸은 한국어판에서 문구만 바꿨고, iOS 셸은 새로 작성했습니다. 처음 빌드할 때 오류가 나면 알려주세요.
+- ✅ Android: `assembleDebug`, `assembleRelease`(난독화 포함) 빌드 성공, Android Lint 오류 0건(경고는 라이브러리 새 버전 안내 3건과 웹앱이라 필요한 JavaScript 사용 1건). 실제 기기·에뮬레이터 실행은 하지 못했습니다.
+- ✅ 데스크톱: `electron-builder --linux dir`로 패키징한 앱을 실행해 확인했습니다. Windows `.exe`와 macOS `.dmg`는 각 OS에서 만들어야 합니다. 설치 파일의 게시자 이름을 넣으려면 `desktop/package.json`에 `"author"`를 추가하세요.
+- ⚠️ iOS: 이 작업 환경에 Xcode가 없어 **빌드해 보지 못했습니다.** 처음 빌드할 때 오류가 나면 알려주세요. App Store 제출에 필요한 개인정보 매니페스트(`PrivacyInfo.xcprivacy`, 추적·데이터 수집 없음)는 넣어 두었습니다.
+- ℹ️ App Store 개인정보 라벨: 앱 개발자는 데이터를 수집하지 않지만, 사용자가 올린 도면은 사용자 본인의 키로 Anthropic API에 전송됩니다. 심사 때 이 점을 설명하세요.
 - ⚠️ 북미 단위·할증률로 산출한 결과는 실제 도면으로 검증하지 않았습니다. 결과는 개략 견적용입니다.
