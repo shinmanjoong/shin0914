@@ -6,3 +6,6 @@ local.properties
 .idea
 *.jks
 *.keystore
+
+# E-book sources and builds: paid content, keep out of this public repo
+ebook/
