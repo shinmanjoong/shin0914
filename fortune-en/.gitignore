@@ -1,0 +1,13 @@
+.gradle
+local.properties
+/build
+/app/build
+.idea
+*.iml
+*.jks
+*.keystore
+keystore.properties
+/desktop/node_modules
+/desktop/dist
+/ios/*.xcodeproj
+/ios/build

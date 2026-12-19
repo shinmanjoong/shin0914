@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1440">
+  <meta name="description" content="Daily Korean Saju fortune, tarot readings and US lottery number picks for fun.">
+  <title>Fortune · Tarot · Lotto</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back" aria-label="Back" hidden>
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 id="title" tabindex="-1">Today's Fortune</h1>
+  </header>
+
+  <main>
+    <!-- Today -->
+    <section id="view-today" class="view">
+      <div class="card setup" id="today-setup" hidden>
+        <div class="card-title">Start with your birthday</div>
+        <p class="hint">Your daily reading is based on Korean Saju (the Four Pillars of Destiny) and your Western zodiac sign. Everything stays on this device.</p>
+        <div class="field">
+          <label class="label" for="setup-birth">Date of birth</label>
+          <input id="setup-birth" type="date" min="1900-01-01" max="2099-12-31">
+        </div>
+        <div class="field">
+          <label class="label" for="setup-name">Name <span class="muted">(optional)</span></label>
+          <input id="setup-name" type="text" maxlength="40" autocomplete="given-name" placeholder="What should we call you?">
+        </div>
+        <button class="btn primary block" id="btn-setup-save">See my fortune</button>
+      </div>
+      <div id="today-content"></div>
+    </section>
+
+    <!-- Tarot -->
+    <section id="view-tarot" class="view" hidden>
+      <div class="card">
+        <div class="card-title">Choose a spread</div>
+        <div class="spread-list" id="spread-list" role="radiogroup" aria-label="Tarot spread"></div>
+        <div class="field">
+          <label class="label" for="tarot-question">Your question <span class="muted">(optional)</span></label>
+          <input id="tarot-question" type="text" maxlength="120" placeholder="e.g. What should I focus on this week?">
+        </div>
+        <button class="btn primary block" id="btn-draw">Shuffle &amp; draw</button>
+      </div>
+      <div id="tarot-result" aria-live="polite"></div>
+    </section>
+
+    <!-- Lotto -->
+    <section id="view-lotto" class="view" hidden>
+      <div class="card">
+        <div class="card-title">Pick a US lottery game</div>
+        <div class="field">
+          <label class="label" for="lotto-game">Game</label>
+          <select id="lotto-game"></select>
+        </div>
+        <div class="game-info" id="game-info"></div>
+        <div class="field two">
+          <div>
+            <label class="label" for="lotto-lines">Lines</label>
+            <select id="lotto-lines">
+              <option>1</option><option>2</option><option>3</option><option selected>5</option><option>10</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="lotto-mode">Method</label>
+            <select id="lotto-mode">
+              <option value="random">Pure random</option>
+              <option value="lucky">My lucky numbers today</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn primary block" id="btn-generate">Generate numbers</button>
+      </div>
+      <div id="lotto-result" aria-live="polite"></div>
+      <div class="card" id="saved-card" hidden>
+        <div class="card-title">Saved picks <button class="link-btn" id="btn-clear-saved">Clear all</button></div>
+        <ul class="saved-list" id="saved-list"></ul>
+      </div>
+      <p class="disclaimer">Numbers are generated for entertainment only. Every combination has the same chance of winning, and no method can improve your odds. You must be of legal age in your state to play. Game rules can change; always check your official state lottery. Gambling problem? Call or text <b>1-800-GAMBLER</b>.</p>
+    </section>
+
+    <!-- Me -->
+    <section id="view-me" class="view" hidden>
+      <div class="card">
+        <div class="card-title">Profile</div>
+        <div class="field">
+          <label class="label" for="me-birth">Date of birth</label>
+          <input id="me-birth" type="date" min="1900-01-01" max="2099-12-31">
+        </div>
+        <div class="field">
+          <label class="label" for="me-name">Name <span class="muted">(optional)</span></label>
+          <input id="me-name" type="text" maxlength="40" autocomplete="given-name">
+        </div>
+        <button class="btn primary block" id="btn-me-save">Save</button>
+        <p class="saved" id="me-saved" hidden>Saved.</p>
+      </div>
+      <div class="card" id="pillars-card" hidden></div>
+      <div class="card">
+        <div class="card-title">Data</div>
+        <p class="hint">Your profile and saved picks are stored only on this device. Nothing is sent anywhere.</p>
+        <button class="btn danger block" id="btn-reset">Erase all data</button>
+      </div>
+      <div class="card about">
+        <div class="card-title">About</div>
+        <p class="hint">Saju (사주) is the traditional Korean reading of the "four pillars" of the moment you were born: year, month, day and hour, each written as a Heavenly Stem and an Earthly Branch. This app uses your year, month and day pillars. Month pillars near the start of a solar month (around the 4th–8th) are approximate.</p>
+        <p class="hint">All readings are for entertainment and self-reflection, not advice.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-tab="today">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Today</span>
+    </button>
+    <button class="tab" data-tab="tarot">
+      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="11" height="16" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V7"/><path d="M10.5 8l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L7.5 10.3l2-.3z"/></svg><span>Tarot</span>
+    </button>
+    <button class="tab" data-tab="lotto">
+      <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="4.5"/><circle cx="16.5" cy="15" r="4.5"/><path d="M8 7.5v3M15.5 14l1-1v4"/></svg><span>Lotto</span>
+    </button>
+    <button class="tab" data-tab="me">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Me</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
