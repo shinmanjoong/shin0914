@@ -66,20 +66,15 @@ function pillar(index60) {
 function dayPillar(p) {
   return pillar(mod(jdn(p) + 49, 60));
 }
-/** Solar month index (0 = Tiger month starting ~Feb 4 … 10 = Rat ~Dec 7, 11 = Ox ~Jan 6) and the Saju year. */
+/** Day of month m (1–12) of year y on which that month's solar term begins. */
+function termDay(y, m) {
+  return TERM_BASE[m - 1] + +TERM_OFFSETS[(y - 1900) * 12 + (m - 1)];
+}
+/** Solar month index (0 = Tiger month from 입춘 in February … 10 = Rat from 대설, 11 = Ox from 소한) and the Saju year. */
 function solarMonth(p) {
-  const md = p.m * 100 + p.d;
-  let idx;
-  if (md < 106) idx = 10; // Jan 1–5: still the Rat month that began ~Dec 7
-  else if (md < 204) idx = 11; // Ox month
-  else {
-    idx = 0;
-    for (let i = 0; i <= 10; i++) {
-      const [sm, sd] = SOLAR_MONTH_STARTS[i];
-      if (md >= sm * 100 + sd) idx = i;
-    }
-  }
-  const sajuYear = md < 204 ? p.y - 1 : p.y;
+  const started = p.d >= termDay(p.y, p.m); // has this calendar month's solar term begun?
+  const idx = mod(p.m - 2 - (started ? 0 : 1), 12);
+  const sajuYear = p.m === 1 || (p.m === 2 && !started) ? p.y - 1 : p.y;
   return { idx, sajuYear };
 }
 function yearPillar(p) {

@@ -57,8 +57,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { return decisionHandler(.cancel) }
-        if url.scheme == Self.scheme { return decisionHandler(.allow) }
-        if action.navigationType == .linkActivated || action.targetFrame == nil {
+        if url.scheme == Self.scheme && url.host == "localhost" { return decisionHandler(.allow) }
+        let external: Set<String> = ["https", "http", "tel", "mailto"]
+        if external.contains(url.scheme?.lowercased() ?? ""),
+           action.navigationType == .linkActivated || action.targetFrame == nil {
             UIApplication.shared.open(url)
         }
         decisionHandler(.cancel)
@@ -95,6 +97,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 // MARK: - Native bridge (CSV sharing, keep screen on)
 extension WebViewController: WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        // Only the app's own page may use the bridge.
+        guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == "localhost" else { return }
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
         switch type {
         case "keepScreenOn":
@@ -136,6 +140,10 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url else { return }
+        guard url.host == "localhost" else {
+            task.didFailWithError(URLError(.unsupportedURL))
+            return
+        }
         var path = url.path
         if path.isEmpty || path == "/" { path = "/index.html" }
         let file = root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL

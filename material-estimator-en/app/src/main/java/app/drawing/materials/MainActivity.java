@@ -219,7 +219,10 @@ public class MainActivity extends ComponentActivity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
-                if (HOST.equals(url.getHost())) return false;
+                if ("https".equals(url.getScheme()) && HOST.equals(url.getHost())) return false;
+                String scheme = url.getScheme() == null ? "" : url.getScheme().toLowerCase(java.util.Locale.ROOT);
+                // Only ordinary links leave the app; intent:, file:, content: and the like are ignored.
+                if (!scheme.equals("https") && !scheme.equals("http") && !scheme.equals("tel") && !scheme.equals("mailto")) return true;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, url)); // external links open in the browser
                 } catch (ActivityNotFoundException ignored) {

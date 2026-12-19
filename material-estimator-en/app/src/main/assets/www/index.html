@@ -117,17 +117,17 @@
     <!-- settings -->
     <section id="view-settings" class="view" hidden>
       <div class="card">
-        <div class="card-title">Claude API key</div>
+        <div class="card-title" id="lbl-key">Claude API key</div>
         <p class="hint">Drawing analysis uses Anthropic's Claude API. Create a key at <b>console.anthropic.com</b> and paste it here. The key is stored only on this device.</p>
         <div class="field">
-          <input id="set-key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sk-ant-...">
+          <input id="set-key" aria-labelledby="lbl-key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sk-ant-...">
         </div>
         <label class="switch-row small"><span>Show key</span><input type="checkbox" id="set-show"></label>
       </div>
       <div class="card">
-        <div class="card-title">Proxy server URL <span class="muted">(optional)</span></div>
+        <div class="card-title" id="lbl-base">Proxy server URL <span class="muted">(optional)</span></div>
         <p class="hint">Only needed if requests go through your company's server. Leave blank to connect to the Anthropic API directly.</p>
-        <div class="field"><input id="set-base" type="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://"></div>
+        <div class="field"><input id="set-base" aria-labelledby="lbl-base" type="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://"></div>
       </div>
       <button class="btn primary block" id="btn-save-settings">Save</button>
       <p class="saved" id="settings-saved" hidden>Saved.</p>

@@ -20,12 +20,13 @@ protocol.registerSchemesAsPrivileged([
 if (!app.requestSingleInstanceLock()) app.quit();
 
 function serveFile(request) {
-  const url = new URL(request.url);
-  let rel = decodeURIComponent(url.pathname);
-  if (rel === "/" || rel === "") rel = "/index.html";
-  const file = path.normalize(path.join(WWW, rel));
-  if (!file.startsWith(WWW + path.sep)) return new Response("Not found", { status: 404 });
   try {
+    const url = new URL(request.url);
+    if (url.host !== "localhost") return new Response("Not found", { status: 404 });
+    let rel = decodeURIComponent(url.pathname); // throws on malformed %-escapes: answered with 404 below
+    if (rel === "/" || rel === "") rel = "/index.html";
+    const file = path.normalize(path.join(WWW, rel));
+    if (!file.startsWith(WWW + path.sep)) return new Response("Not found", { status: 404 });
     const body = fs.readFileSync(file);
     return new Response(body, { headers: { "content-type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream" } });
   } catch {
@@ -61,7 +62,7 @@ function createWindow() {
     return { action: "deny" };
   });
   mainWindow.webContents.on("will-navigate", (event, url) => {
-    if (!url.startsWith(`${SCHEME}://`)) {
+    if (!url.startsWith(`${SCHEME}://localhost/`)) {
       event.preventDefault();
       openOutside(url);
     }

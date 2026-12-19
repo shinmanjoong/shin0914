@@ -55,6 +55,13 @@ test("Saju pillars match known reference dates", async () => {
       m20240103: name(F.monthPillar(P("2024-01-03"))), // 갑자 (Rat month of 2023 year)
       m20241215: name(F.monthPillar(P("2024-12-15"))), // 병자
       y1984: name(F.yearPillar(P("1984-06-01"))), // 갑자
+      // 입춘 fell on Feb 3 in 2021 and 2025: the new year and the Tiger month begin that day
+      y20210203: name(F.yearPillar(P("2021-02-03"))), // 신축
+      m20210203: name(F.monthPillar(P("2021-02-03"))), // 경인
+      y20250203: name(F.yearPillar(P("2025-02-03"))), // 을사
+      m20250203: name(F.monthPillar(P("2025-02-03"))), // 무인
+      m20200105: name(F.monthPillar(P("2020-01-05"))), // 병자 (소한 began Jan 6, 2020)
+      m20200106: name(F.monthPillar(P("2020-01-06"))), // 정축
       sign1: F.westernSign(P("1990-12-25")).name, // Capricorn
       sign2: F.westernSign(P("1990-08-30")).name, // Virgo
       sign3: F.westernSign(P("1990-01-19")).name, // Capricorn
@@ -63,7 +70,9 @@ test("Saju pillars match known reference dates", async () => {
   });
   assert.deepEqual(r, {
     d20000101: "무오", d20240101: "갑자", y20240210: "갑진", y20240203: "계묘", m20240210: "병인",
-    m20240103: "갑자", m20241215: "병자", y1984: "갑자", sign1: "Capricorn", sign2: "Virgo", sign3: "Capricorn", bad: null,
+    m20240103: "갑자", m20241215: "병자", y1984: "갑자",
+    y20210203: "신축", m20210203: "경인", y20250203: "을사", m20250203: "무인", m20200105: "병자", m20200106: "정축",
+    sign1: "Capricorn", sign2: "Virgo", sign3: "Capricorn", bad: null,
   });
   await context.close();
 });

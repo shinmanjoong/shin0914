@@ -20,12 +20,13 @@ protocol.registerSchemesAsPrivileged([
 if (!app.requestSingleInstanceLock()) app.quit();
 
 function serveFile(request) {
-  const url = new URL(request.url);
-  let rel = decodeURIComponent(url.pathname);
-  if (rel === "/" || rel === "") rel = "/index.html";
-  const file = path.normalize(path.join(WWW, rel));
-  if (!file.startsWith(WWW + path.sep)) return new Response("Not found", { status: 404 });
   try {
+    const url = new URL(request.url);
+    if (url.host !== "localhost") return new Response("Not found", { status: 404 });
+    let rel = decodeURIComponent(url.pathname); // throws on malformed %-escapes: answered with 404 below
+    if (rel === "/" || rel === "") rel = "/index.html";
+    const file = path.normalize(path.join(WWW, rel));
+    if (!file.startsWith(WWW + path.sep)) return new Response("Not found", { status: 404 });
     const body = fs.readFileSync(file);
     return new Response(body, { headers: { "content-type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream" } });
   } catch {
@@ -62,7 +63,7 @@ function createWindow() {
     return { action: "deny" };
   });
   mainWindow.webContents.on("will-navigate", (event, url) => {
-    if (!url.startsWith(`${SCHEME}://`)) {
+    if (!url.startsWith(`${SCHEME}://localhost/`)) {
       event.preventDefault();
       openOutside(url);
     }
@@ -73,7 +74,12 @@ function createWindow() {
 }
 
 // ---- native features used by the web page through window.AndroidBridge (see preload.js) ----
-ipcMain.handle("share-file", async (event, { name, mime, content }) => {
+// Only the app's own page may call them.
+const fromApp = (event) => (event.senderFrame?.url || "").startsWith(`${SCHEME}://localhost/`);
+
+ipcMain.handle("share-file", async (event, payload) => {
+  if (!fromApp(event) || !payload) return false;
+  const { name, content } = payload;
   const win = BrowserWindow.fromWebContents(event.sender);
   const safeName = path.basename(String(name || "export.csv"));
   const ext = path.extname(safeName).slice(1) || "csv";
@@ -88,7 +94,8 @@ ipcMain.handle("share-file", async (event, { name, mime, content }) => {
 });
 
 let blockerId = null;
-ipcMain.on("keep-screen-on", (_event, on) => {
+ipcMain.on("keep-screen-on", (event, on) => {
+  if (!fromApp(event)) return;
   if (on && blockerId === null) blockerId = powerSaveBlocker.start("prevent-display-sleep");
   if (!on && blockerId !== null) {
     powerSaveBlocker.stop(blockerId);
