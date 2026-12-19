@@ -180,11 +180,10 @@ select option:checked { background: #4b3a9e; color: #fff; }
 /* tab bar */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  /* four tabs, at most 160px each, centred: on wide screens they line up with the 640px content column */
+  display: grid; grid-template-columns: repeat(4, minmax(0, 160px)); justify-content: center;
   height: calc(var(--tab-h) + var(--safe-b)); padding-bottom: var(--safe-b);
-  background: rgba(18, 13, 46, .95); border-top: 1px solid var(--line);
-  /* keep the four tabs within the 640px content column on wide screens */
-  padding-inline: max(0px, calc((100% - 640px) / 2));
+  background: var(--bg); border-top: 1px solid var(--line);
 }
 .tab { background: none; border: 0; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; cursor: pointer; }
 .tab.active { color: var(--accent); }
