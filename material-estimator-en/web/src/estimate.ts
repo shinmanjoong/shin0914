@@ -335,10 +335,15 @@ const COUNT_UNITS = new Set([
   "bundle", "bundles", "set", "sets", "unit", "units", "stick", "sticks", "pail", "pails", "tube", "tubes",
   "carton", "cartons", "pallet", "pallets", "square", "squares", "sq", "board", "boards", "block", "blocks",
   "brick", "bricks", "panel", "panels", "door", "doors", "window", "windows",
+  "stud", "studs", "joist", "joists", "rafter", "rafters", "truss", "trusses", "post", "posts", "bar", "bars",
+  "length", "lengths", "bucket", "buckets", "can", "cans", "keg", "kegs", "cartridge", "cartridges",
+  "pkg", "pkgs", "package", "packages", "pack", "packs",
 ]);
 
+/** "Sheets (4×8 ft)", "pcs." and "EA" all count as whole pieces; "sq ft" and "lin ft" do not. */
 export function isCountUnit(unit: string): boolean {
-  return COUNT_UNITS.has(unit.trim().toLowerCase());
+  const u = unit.trim().toLowerCase().replace(/\s*\(.*\)\s*$/, "").replace(/\.$/, "").trim();
+  return COUNT_UNITS.has(u);
 }
 
 /** Order quantity including waste */

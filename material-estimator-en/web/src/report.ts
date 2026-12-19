@@ -37,7 +37,7 @@ export function toCsv(r: EstimateResult, title: string): string {
         m.spec,
         m.unit,
         round2(m.quantity),
-        m.waste_rate,
+        round2(m.waste_rate),
         orderQuantity(m),
         CONFIDENCE_LABEL[m.confidence] ?? m.confidence,
         m.basis,
