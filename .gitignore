@@ -6,3 +6,5 @@ local.properties
 .idea
 *.jks
 *.keystore
+automation/node_modules
+watch-data

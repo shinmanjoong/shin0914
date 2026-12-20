@@ -1,0 +1,22 @@
+{
+  "queries": [
+    "바카라 가입코드",
+    "카지노 첫충",
+    "토토사이트 신규",
+    "안전놀이터 추천",
+    "메이저놀이터 가입코드",
+    "먹튀검증 신규사이트",
+    "꽁머니 지급 사이트",
+    "슬롯사이트 매충",
+    "파워볼 사이트 환전",
+    "홀덤 사이트 충전"
+  ],
+  "naverPerQuery": 30,
+  "kakaoPerQuery": 50,
+  "useDuckDuckGo": true,
+  "maxResultPages": 150,
+  "maxTargets": 400,
+  "blocklistLevels": ["high"],
+  "blocklistKeepDays": 60,
+  "concurrency": 6
+}

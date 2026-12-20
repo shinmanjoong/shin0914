@@ -1,0 +1,87 @@
+# 매일 아침 불법 도박사이트를 자동 수집·검사해서
+#  - 묶음 신고서를 GitHub 이슈로 올리고 (사람이 복사해 신고 기관에 붙여넣기)
+#  - 차단 목록과 기록을 gamble-watch-data 브랜치에 저장합니다.
+name: 불법도박 사이트 매일 수집
+
+on:
+  schedule:
+    - cron: '13 22 * * *'   # 매일 한국시간 07:13 (UTC 22:13)
+  workflow_dispatch:         # Actions 탭에서 "Run workflow" 로 바로 실행
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: gamble-watch
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Asia/Seoul
+      DATA_DIR: ${{ github.workspace }}/watch-data
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 이전 기록 가져오기 (첫 실행이면 건너뜀)
+        run: |
+          if git ls-remote --exit-code --heads origin gamble-watch-data; then
+            git fetch --depth=1 origin gamble-watch-data
+            git worktree add watch-data FETCH_HEAD
+          else
+            echo "기록 브랜치가 아직 없습니다. 오늘 새로 만듭니다."
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: automation/package-lock.json
+
+      - name: 준비
+        working-directory: automation
+        run: npm ci --no-audit --no-fund
+
+      - name: 수집·검사·신고서 작성
+        working-directory: automation
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+        run: node collect.mjs
+
+      - name: 기록·차단 목록 저장 (gamble-watch-data 브랜치)
+        working-directory: watch-data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -e .git ]; then
+            git init -q -b gamble-watch-data
+            git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
+          git config user.name "gamble-watch-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "$(date +%F) 자동 수집 결과" || { echo "바뀐 내용 없음"; exit 0; }
+          git push origin HEAD:gamble-watch-data
+
+      - name: 오늘의 신고서를 이슈로 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$(node -p "require('$DATA_DIR/summary.json').newReports")
+          DATE=$(node -p "require('$DATA_DIR/summary.json').date")
+          if [ "$N" = "0" ]; then echo "새 신고 대상 없음 - 이슈를 만들지 않습니다"; exit 0; fi
+          BODY="$DATA_DIR/reports/latest.md"
+          # 이슈 본문 길이 제한(65,536자)을 넘으면 앞부분만 올리고 파일 링크를 붙입니다.
+          if [ $(wc -c < "$BODY") -gt 60000 ]; then
+            head -c 58000 "$BODY" > /tmp/body.md
+            printf '\n\n…(길어서 잘림) 전체: https://github.com/%s/blob/gamble-watch-data/reports/%s.md\n' "$GITHUB_REPOSITORY" "$DATE" >> /tmp/body.md
+            BODY=/tmp/body.md
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "[신고서] $DATE 불법 도박사이트 ${N}곳" \
+            --body-file "$BODY"

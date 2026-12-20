@@ -1,0 +1,14 @@
+{
+  "name": "gamble-watch-automation",
+  "private": true,
+  "type": "module",
+  "description": "매일 불법 도박사이트 주소를 자동 수집·검사하고 묶음 신고서와 차단 목록을 만듭니다.",
+  "scripts": {
+    "collect": "node collect.mjs",
+    "test": "node test/run-test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "linkedom": "0.18.12"
+  }
+}
