@@ -67,6 +67,27 @@ function domainFlags(host){
   return f;
 }
 
+// 한국어로 된 사이트만 신고 대상으로 삼습니다. (false 로 바꾸면 모든 언어)
+const KOREAN_ONLY = true;
+
+// <html lang="..."> 값을 꺼냅니다.
+function htmlLang(html){ const m=String(html||'').slice(0,5000).match(/<html[^>]*\blang\s*=\s*["']?([A-Za-z-]+)/i); return m?m[1].toLowerCase():''; }
+
+// 글자 중 한글 비율로 한국어 사이트인지 판단합니다.
+// 영어 단어는 한 단어에 글자가 여럿이라 영문자는 1/3 로 셉니다.
+function koreanCheck(text, lang=''){
+  const t=String(text||'');
+  const hangul=(t.match(/[\uAC00-\uD7A3]/g)||[]).length;
+  const latin=(t.match(/[A-Za-z]/g)||[]).length;
+  const other=(t.match(/[\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\u0400-\u04FF\u0600-\u06FF\u1E00-\u1EFF]/g)||[]).length;
+  const ratio = hangul / Math.max(1, hangul + latin/3 + other);
+  const langKo = /^ko\b/.test(lang);
+  // 글자가 적은 로그인 화면도 한글이 대부분이면 한국어로 봅니다.
+  // 다른 언어 글자가 더 많을 때만 '한국어 아님'으로 판단합니다.
+  const korean = langKo ? (hangul>=5 && ratio>=0.3) : (hangul>=5 && ratio>=0.5);
+  return { korean, hangul, ratio:Math.round(ratio*100), lang };
+}
+
 function analyze({url, host, text, title, extra={}}){
   const lower = (text||'').toLowerCase();
   const hits=[]; let score=0;
@@ -94,10 +115,17 @@ function analyze({url, host, text, title, extra={}}){
   else if(score>=14 || (combo && score>=10)) level='high';
   else if(score>=6) level='mid';
   else level='low';
-  return { url, host, title:title||'', score, level, hits, domainFlags:dflags.map(d=>d[0]), signs, legal: legal?legal[1]:'' };
+
+  // 한국어 판정은 실제 페이지 글자(또는 붙여넣은 글)가 있을 때만 합니다.
+  const ko = extra.skipLang ? null : koreanCheck(text, extra.lang||'');
+  if(KOREAN_ONLY && ko && !ko.korean && (level==='high' || level==='mid')){
+    signs.push(`한국어 사이트가 아님 (한글 ${ko.ratio}%${ko.lang?`, lang=${ko.lang}`:''}) → 신고 대상에서 제외`);
+    level='foreign';
+  }
+  return { url, host, title:title||'', score, level, hits, domainFlags:dflags.map(d=>d[0]), signs, legal: legal?legal[1]:'', korean: ko };
 }
 
-const LEVEL_TXT = { high:'위험 높음', mid:'주의', low:'정황 적음', legal:'합법 사업자' };
+const LEVEL_TXT = { high:'위험 높음', mid:'주의', low:'정황 적음', legal:'합법 사업자', foreign:'해외(제외)' };
 
 const BAD_TLD = new Set(['js','ts','py','md','sh','rb','go','cs','gz','db','css','html','htm','php','asp','jsp','png','jpg','jpeg','gif','webp','svg','ico','json','xml','txt','pdf','zip','exe','apk','mp4','mp3','woff','woff2','ttf','map','min','do','aspx','cgi']);
 function validHost(h){
@@ -180,7 +208,7 @@ function unwrapLink(href, base){
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { AGENCIES, KEYWORD_PRESETS, RULES, LEGAL, RISKY_TLDS, fmtTime, normalizeUrl, hostOf, legalMatch,
+  module.exports = { KOREAN_ONLY, htmlLang, koreanCheck, AGENCIES, KEYWORD_PRESETS, RULES, LEGAL, RISKY_TLDS, fmtTime, normalizeUrl, hostOf, legalMatch,
     domainFlags, analyze, LEVEL_TXT, BAD_TLD, validHost, extractUrls, evidenceLines, reportText, bulkReportText,
     INFRA, SOURCES, isInfra, isSource, decodeB64Url, unwrapLink };
 }

@@ -171,11 +171,11 @@ async function inspect(url) {
     const finalHost = E.hostOf(r.finalUrl || url);
     const p = parse(r.html, r.finalUrl || url);
     rec = E.analyze({ url, host, text: `${p.text} ${finalHost}`, title: p.title,
-      extra: { hasPassword: p.hasPassword, tg: p.tg, redirected: finalHost && finalHost !== host } });
+      extra: { hasPassword: p.hasPassword, tg: p.tg, redirected: finalHost && finalHost !== host, lang: E.htmlLang(r.html) } });
     Object.assign(rec, { finalUrl: r.finalUrl, httpStatus: r.status, fetched: true });
     if (finalHost && finalHost !== host && !E.legalMatch(host)) rec.domainFlags.push(...E.domainFlags(finalHost).map(d => `${d[0]} (이동한 주소)`));
   } else {
-    rec = E.analyze({ url, host, text: host, title: '' });
+    rec = E.analyze({ url, host, text: host, title: '', extra: { skipLang: true } });
     Object.assign(rec, { fetched: false, fetchError: r.error });
   }
   rec.checkedAt = NOW;
@@ -188,7 +188,7 @@ async function main() {
   await mkdir(path.join(DATA_DIR, 'blocklist'), { recursive: true });
   const stateFile = path.join(DATA_DIR, 'sites.json');
   const state = existsSync(stateFile) ? JSON.parse(await readFile(stateFile, 'utf8')) : { sites: {} };
-  const stats = { errors: [], searchHits: 0, visited: 0, collected: 0, checked: 0 };
+  const stats = { errors: [], searchHits: 0, visited: 0, collected: 0, checked: 0, foreign: 0 };
 
   // 1) 검색
   log('1단계: 검색');
@@ -251,6 +251,7 @@ async function main() {
   await pmap([...found.entries()], CONFIG.concurrency, async ([h, f]) => {
     const rec = await inspect(f.url);
     stats.checked++;
+    if (rec.level === 'foreign') stats.foreign++;
     const prev = state.sites[h];
     const alive = rec.fetched && rec.httpStatus < 400;
     const strong = rec.level === 'high' || rec.level === 'mid';
@@ -283,7 +284,7 @@ async function main() {
   });
   reportMd += `## 신고처\n\n${E.AGENCIES.map(a => `- **${a.name}** — ${a.what} · ${a.url} · ☎ ${a.tel}`).join('\n')}\n\n`;
   reportMd += `## 사이트별 상세\n\n${reportList.map(s => `<details><summary>${s.host} (${E.LEVEL_TXT[s.level]})</summary>\n\n\`\`\`\n${E.reportText(s)}\n\`\`\`\n</details>`).join('\n\n')}\n`;
-  reportMd += `\n---\n검색 결과 ${stats.searchHits}건 · 방문 ${stats.visited}곳 · 검사 ${stats.checked}곳 · 누적 위험 사이트 ${Object.values(state.sites).filter(s => s.level === 'high' || s.level === 'mid').length}곳\n`;
+  reportMd += `\n---\n검색 결과 ${stats.searchHits}건 · 방문 ${stats.visited}곳 · 검사 ${stats.checked}곳 · 한국어 아님(제외) ${stats.foreign}곳 · 누적 위험 사이트 ${Object.values(state.sites).filter(s => s.level === 'high' || s.level === 'mid').length}곳\n`;
   if (stats.naver || stats.kakao) reportMd += `\n⚠ ${[stats.naver && `네이버 API ${stats.naver}`, stats.kakao && `카카오 API ${stats.kakao}`].filter(Boolean).join(' · ')}\n`;
   if (stats.errors.length) reportMd += `\n<details><summary>오류 ${stats.errors.length}건</summary>\n\n${stats.errors.slice(0, 50).map(e => `- ${e}`).join('\n')}\n</details>\n`;
 
