@@ -12,7 +12,7 @@
 
 #Requires -Version 5.1
 $ErrorActionPreference = 'Continue'
-$Script:Version = '1.0.0'
+$Script:Version = '1.1.0'
 
 # ------------------------------------------------------------ 관리자 권한
 
@@ -69,13 +69,190 @@ function Get-RegValue([string]$Path, [string]$Name) {
 $Script:SuspiciousPathPattern = '\\AppData\\Local\\Temp\\|\\Windows\\Temp\\|\\Users\\Public\\|\\ProgramData\\[^\\]+\.(exe|dll|scr)$|\\\$Recycle\.Bin\\'
 $Script:SuspiciousCmdPattern  = '(?i)(-enc(odedcommand)?\s|frombase64string|downloadstring|invoke-expression|\biex\b|bitsadmin\s+/transfer|mshta\s+http|regsvr32\s+/s\s+/n\s+/u\s+/i:http|certutil\s+-urlcache|\.(vbs|js|jse|hta)\b)'
 
-# 원격 제어 프로그램 (본인이 설치하지 않았다면 해킹 도구로 악용됐을 수 있음)
-$Script:RemoteTools = @(
-    'TeamViewer', 'AnyDesk', 'RustDesk', 'UltraViewer', 'ScreenConnect', 'ConnectWiseControl',
-    'Splashtop', 'LogMeIn', 'AmmyyAdmin', 'AA_v3', 'RemoteUtilities', 'rutserv', 'rfusclient',
-    'remoting_host', 'Supremo', 'GotoAssist', 'RemotePC', 'NetSupport', 'client32', 'Radmin',
-    'tvnserver', 'winvnc', 'vncserver', 'DWRCS', 'atera', 'MeshAgent', 'SimpleHelp', 'zohoassist'
-)
+# 원격 제어 프로그램: 검색어 = '표시 이름|해킹 악용 빈도(1=자주)|제거 방법'
+$Script:RemoteToolInfo = [ordered]@{
+    'remoting_host'      = 'Chrome 원격 데스크톱|0|remotedesktop.google.com/access 에서 이 PC를 삭제하고, 설정 → 앱에서 "Chrome Remote Desktop Host"를 제거하세요.'
+    'TeamViewer'         = 'TeamViewer|0|'
+    'AnyDesk'            = 'AnyDesk|0|'
+    'RustDesk'           = 'RustDesk|0|'
+    'UltraViewer'        = 'UltraViewer|0|'
+    'Splashtop'          = 'Splashtop|0|'
+    'LogMeIn'            = 'LogMeIn|0|'
+    'Supremo'            = 'Supremo|0|'
+    'GotoAssist'         = 'GoTo Assist|0|'
+    'RemotePC'           = 'RemotePC|0|'
+    'Radmin'             = 'Radmin|0|'
+    'zohoassist'         = 'Zoho Assist|0|'
+    'tvnserver'          = 'TightVNC|0|'
+    'winvnc'             = 'VNC|0|'
+    'vncserver'          = 'VNC|0|'
+    'DWRCS'              = 'DameWare|0|'
+    'atera'              = 'Atera|0|'
+    'ScreenConnect'      = 'ScreenConnect|1|'
+    'ConnectWiseControl' = 'ConnectWise Control|1|'
+    'AmmyyAdmin'         = 'Ammyy Admin|1|'
+    'AA_v3'              = 'Ammyy Admin|1|'
+    'rutserv'            = 'Remote Utilities (RMS)|1|'
+    'rfusclient'         = 'Remote Utilities (RMS)|1|'
+    'NetSupport'         = 'NetSupport Manager|1|'
+    'client32'           = 'NetSupport Manager|1|'
+    'MeshAgent'          = 'MeshCentral Agent|1|'
+    'SimpleHelp'         = 'SimpleHelp|1|'
+}
+$Script:RemoteTools = @($Script:RemoteToolInfo.Keys)
+
+# 열린 포트를 쓰는 프로그램 이름 풀이 (한국 금융 보안 프로그램 등)
+$Script:KnownPrograms = [ordered]@{
+    '^(svchost|System|lsass|services|wininit|spoolsv)$' = 'Windows'
+    'nosstarter'                     = '은행 보안: nProtect Online Security'
+    '^I3GProc|IPinside'              = '은행 보안: IPinside'
+    'veraport'                       = '은행 보안: Veraport'
+    'delfino'                        = '은행 보안: Delfino'
+    'AnySign'                        = '은행 보안: AnySign'
+    'MagicLine'                      = '은행 보안: MagicLine'
+    'CrossEX'                        = '은행 보안: CrossEX'
+    'TouchEn|nxKey|astx|ASDSvc'      = '은행 보안: 키보드·PC 보안'
+    'INISAFE|INIS'                   = '은행 보안: INISAFE'
+    'KSCertRelay|wizvera'            = '은행 보안: 인증서'
+    'AsusUpdateCheck|^Armoury'       = 'ASUS 유틸리티'
+    'Spotify|Steam|Discord|KakaoTalk|Zoom|Teams' = '일반 프로그램'
+}
+
+# 국내·공용 DNS 서버
+$Script:KnownDns = @{
+    '168.126.63.1' = 'KT'; '168.126.63.2' = 'KT'
+    '210.220.163.82' = 'SK브로드밴드'; '219.250.36.130' = 'SK브로드밴드'
+    '164.124.101.2' = 'LG유플러스'; '203.248.252.2' = 'LG유플러스'; '164.124.107.9' = 'LG유플러스'
+    '8.8.8.8' = 'Google'; '8.8.4.4' = 'Google'; '1.1.1.1' = 'Cloudflare'; '1.0.0.1' = 'Cloudflare'
+    '9.9.9.9' = 'Quad9'; '149.112.112.112' = 'Quad9'
+}
+
+# 금융·포털·백신·마이크로소프트 주소 (hosts 변조 판정용)
+$Script:FinanceDomains = 'kbstar\.com|shinhan\.com|wooribank\.com|kebhana\.com|hanabank\.com|nonghyup\.com|nhbank\.com|ibk\.co\.kr|kakaobank\.com|toss\.im|tossbank\.com|kdb\.co\.kr|busanbank\.co\.kr|knbank\.co\.kr|dgb\.co\.kr|kjbank\.com|jbbank\.co\.kr|epostbank\.go\.kr|kfcc\.co\.kr|cu\.co\.kr|suhyup-bank\.com|standardchartered\.co\.kr|citibank\.co\.kr|kbanknow\.com|naver\.com|daum\.net|kakao\.com|google\.com|gmail\.com|paypal\.com|nate\.com'
+$Script:SecurityDomains = 'ahnlab\.com|estsecurity\.com|alyac\.com|avast\.com|avg\.com|kaspersky\.com|eset\.com|mcafee\.com|norton\.com|symantec\.com|bitdefender\.com|malwarebytes\.com|virustotal\.com'
+$Script:MicrosoftDomains = 'microsoft\.com|windowsupdate\.com|windows\.com|msftncsi\.com|live\.com|office\.com|office365\.com|microsoftonline\.com|msocsp\.com|mp\.microsoft\.com'
+
+# Defender 위협 상태 코드
+$Script:ThreatStatusNames = @{
+    0 = '알 수 없음'; 1 = '탐지됨(처리 안 됨)'; 2 = '치료됨'; 3 = '격리됨'; 4 = '삭제됨'; 5 = '사용자가 허용함'
+    6 = '차단됨'; 102 = '격리 실패'; 103 = '삭제 실패'; 104 = '허용 실패'; 105 = '처리 중단'; 107 = '차단 실패'
+}
+
+function Get-ProgramLabel([string]$Name) {
+    foreach ($k in $Script:KnownPrograms.Keys) {
+        if ($Name -match $k) { return $Script:KnownPrograms[$k] }
+    }
+    return ''
+}
+
+function Test-PrivateIp([string]$Ip) {
+    return ($Ip -match '^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|fe80:|fd)')
+}
+
+function Get-ThreatInfo($Detection) {
+    $t = Get-MpThreat -ThreatID $Detection.ThreatID -ErrorAction SilentlyContinue
+    $name = "ID $($Detection.ThreatID)"
+    if ($t) { $name = $t.ThreatName }
+    $code = [int]$Detection.ThreatStatusID
+    $statusText = $Script:ThreatStatusNames[$code]
+    if (-not $statusText) { $statusText = "상태 코드 $code" }
+
+    $kind = '악성코드'
+    switch -Regex ($name) {
+        '^HackTool'                        { $kind = '해킹·크랙 도구'; break }
+        '^Ransom'                          { $kind = '랜섬웨어'; break }
+        '^(PWS|TrojanSpy)'                 { $kind = '정보·비밀번호 탈취'; break }
+        '^Backdoor'                        { $kind = '백도어(원격 조종)'; break }
+        '^TrojanDownloader|^TrojanDropper' { $kind = '추가 악성코드 다운로더'; break }
+        '^Trojan'                          { $kind = '트로이목마'; break }
+        '^(PUA|PUADlManager|SoftwareBundler|BrowserModifier|Adware)' { $kind = '불필요한 프로그램(PUA)'; break }
+        '^(Worm|Virus)'                    { $kind = '웜·바이러스'; break }
+        '^Exploit'                         { $kind = '취약점 공격'; break }
+    }
+
+    $paths = @($Detection.Resources | ForEach-Object { $_ -replace '^[a-zA-Z]+:_', '' } | Select-Object -First 2)
+    $executed = ($t -and $t.DidThreatExecute)
+
+    $status = '위험'
+    if ($code -in 2, 3, 4, 6) { $status = '주의' }
+
+    $detail = "{0} · {1} · {2:yyyy-MM-dd HH:mm}" -f $kind, $statusText, $Detection.InitialDetectionTime
+    if ($paths) { $detail += ' · 위치: ' + ($paths -join ', ') }
+    if ($executed) { $detail += ' · 실행된 적 있음' }
+
+    $fix = @()
+    if ($name -match '(?i)AutoKMS|KMSPico|KMSAuto|KMS_?VL|Win32/Keygen|Crack') {
+        $fix += '불법 Windows·Office 정품 인증 도구(KMS 크랙)입니다. 이런 도구에는 트로이목마가 함께 숨어 있는 경우가 많습니다. 해당 프로그램과 폴더를 삭제하고, 정품 인증(설정 → 시스템 → 정품 인증)으로 바꾸는 것을 권장합니다.'
+    }
+    if ($code -eq 5) {
+        $fix += '사용자가 "허용"해 둔 위협입니다. 백신이 막지 않으므로, 본인이 알고 허용한 것이 아니라면 Windows 보안 → 보호 기록에서 허용을 취소하세요.'
+    } elseif ($code -in 2, 3, 4, 6) {
+        $fix += '백신이 이미 처리했습니다. 전체 검사로 다시 탐지되지 않는지 확인하세요.'
+    } else {
+        $fix += '아직 처리되지 않았습니다. 백신 메뉴 5번에서 제거(격리)하세요.'
+    }
+    if ($executed -and $kind -ne '불필요한 프로그램(PUA)') {
+        $fix += '실행된 적이 있으므로 다른 기기(휴대폰)에서 주요 계정 비밀번호를 바꾸세요.'
+    }
+    return [pscustomobject]@{ Name = $name; Kind = $kind; StatusText = $statusText; Status = $status; Detail = $detail; Fix = ($fix -join ' ') }
+}
+
+function Get-HostsFindings {
+    $path = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
+    $text = ''
+    try { $text = [IO.File]::ReadAllText($path) } catch { return @() }   # BOM 자동 인식 (UTF-8 기본)
+    $text = $text.TrimStart([char]0xFEFF)
+    $out = New-Object System.Collections.Generic.List[object]
+    foreach ($raw in ($text -split "`r?`n")) {
+        $line = ($raw -replace '#.*$', '').Trim()
+        if (-not $line) { continue }
+        $parts = @($line -split '\s+')
+        $ip = $parts[0]
+        $hosts = @($parts | Select-Object -Skip 1)
+        $blocked = ($ip -match '^(127\.|0\.0\.0\.0$|::1?$)')
+        $level = '정보'; $why = '외부 IP로 연결'
+
+        if ($hosts.Count -eq 0) {
+            $level = '주의'; $why = '형식이 잘못된 줄'
+        } elseif (@($hosts | Where-Object { $_ -notmatch '^(localhost|localhost\.localdomain|ip6-localhost|ip6-loopback)$' }).Count -eq 0) {
+            continue   # 기본 localhost 항목
+        } elseif (@($hosts | Where-Object { $_ -notmatch '(?i)(^|\.)docker\.internal$' }).Count -eq 0) {
+            $level = '정보'; $why = '정상 (Docker Desktop이 추가한 항목)'
+        } elseif ($hosts -match "(?i)(^|\.)($Script:FinanceDomains)$") {
+            if ($blocked) { $level = '주의'; $why = '금융·포털 사이트 접속이 차단됨' }
+            else { $level = '위험'; $why = '파밍 의심: 금융·포털 주소를 다른 IP로 연결' }
+        } elseif ($hosts -match "(?i)(^|\.)($Script:SecurityDomains)$") {
+            $level = '위험'; $why = '백신 사이트·업데이트 차단 (악성코드 흔적)'
+        } elseif ($hosts -match "(?i)(^|\.)($Script:MicrosoftDomains)$|(?i)kms|activation|licensing") {
+            if ($blocked) { $level = '주의'; $why = 'Windows 업데이트·정품 인증 차단 (크랙 도구 흔적)' }
+            else { $level = '위험'; $why = '마이크로소프트 주소를 다른 IP로 연결' }
+        } elseif ($blocked) {
+            $level = '정보'; $why = '사이트 차단 (광고 차단 등)'
+        } elseif (Test-PrivateIp $ip) {
+            $level = '정보'; $why = '내부 네트워크 주소'
+        } else {
+            $level = '주의'; $why = '외부 IP로 연결 — 직접 추가한 것이 아니면 확인 필요'
+        }
+        $out.Add([pscustomobject]@{ Raw = $raw.Trim(); Ip = $ip; Hosts = ($hosts -join ' '); Level = $level; Why = $why })
+    }
+    return $out
+}
+
+function Get-RiskyExclusions {
+    $list = @()
+    try { $pref = Get-MpPreference -ErrorAction Stop } catch { return @() }
+    foreach ($e in @($pref.ExclusionPath)) { if ($e -and $e -notmatch '^N/A') { $list += [pscustomobject]@{ Type = 'Path'; Value = $e } } }
+    foreach ($e in @($pref.ExclusionProcess)) { if ($e -and $e -notmatch '^N/A') { $list += [pscustomobject]@{ Type = 'Process'; Value = $e } } }
+    foreach ($e in @($pref.ExclusionExtension)) { if ($e -and $e -notmatch '^N/A') { $list += [pscustomobject]@{ Type = 'Extension'; Value = $e } } }
+    foreach ($x in $list) {
+        $risky = $false
+        if ($x.Type -eq 'Path' -and $x.Value -match '(?i)^[a-z]:\\?$|\\Temp\b|\\AppData\\|\\Users\\Public|\\Downloads|\\ProgramData\\?$|\\Windows\\?$|\\System32|kms|crack|keygen|activ') { $risky = $true }
+        if ($x.Type -eq 'Extension' -and $x.Value -match '(?i)^\.?(exe|dll|scr|ps1|bat|cmd|vbs|js|com|msi)$') { $risky = $true }
+        if ($x.Type -eq 'Process' -and $x.Value -match '(?i)powershell|cmd\.exe|wscript|cscript|mshta|rundll32|regsvr32|kms|crack') { $risky = $true }
+        $x | Add-Member -NotePropertyName Risky -NotePropertyValue $risky
+    }
+    return $list
+}
 
 # ------------------------------------------------------------ 1. 보안 점검
 
@@ -158,21 +335,36 @@ function Invoke-SecurityCheck {
 
         try {
             $since = (Get-Date).AddDays(-30)
-            $threats = @(Get-MpThreatDetection -ErrorAction Stop | Where-Object { $_.InitialDetectionTime -ge $since })
-            if ($threats.Count -eq 0) {
+            $dets = @(Get-MpThreatDetection -ErrorAction Stop | Where-Object { $_.InitialDetectionTime -ge $since } | Sort-Object InitialDetectionTime -Descending)
+            if ($dets.Count -eq 0) {
                 Add-Result '백신' '최근 30일 위협 탐지' '안전' '탐지 기록 없음'
             } else {
-                $active = @($threats | Where-Object { $_.ThreatStatusID -notin 2, 3, 4, 5, 6 })
-                $names = @()
-                foreach ($t in ($threats | Select-Object -First 5)) {
-                    $th = Get-MpThreat -ThreatID $t.ThreatID -ErrorAction SilentlyContinue
-                    if ($th) { $names += $th.ThreatName }
+                $seen = @{}
+                foreach ($d in $dets) {
+                    if ($seen.ContainsKey([string]$d.ThreatID)) { continue }
+                    $seen[[string]$d.ThreatID] = $true
+                    $info = Get-ThreatInfo $d
+                    Add-Result '백신' ("탐지: " + $info.Name) $info.Status $info.Detail $info.Fix
                 }
-                $st = '주의'
-                if ($active.Count -gt 0) { $st = '위험' }
-                Add-Result '백신' '최근 30일 위협 탐지' $st ("{0}건 탐지 ({1})" -f $threats.Count, (($names | Select-Object -Unique) -join ', ')) '백신 메뉴 5번에서 위협 기록을 확인·제거하고 전체 검사를 하세요.'
             }
         } catch { }
+
+        $Script:Exclusions = @(Get-RiskyExclusions)
+        if ($Script:Exclusions.Count -eq 0) {
+            Add-Result '백신' '검사 예외 목록' '안전' '예외 없음 (모든 파일 검사)'
+        } else {
+            $risky = @($Script:Exclusions | Where-Object { $_.Risky })
+            $desc = ($Script:Exclusions | ForEach-Object {
+                $tag = ''
+                if ($_.Risky) { $tag = ' ⚠' }
+                "{0}: {1}{2}" -f @{ Path = '폴더'; Process = '프로그램'; Extension = '확장자' }[$_.Type], $_.Value, $tag
+            }) -join ' / '
+            if ($risky.Count -gt 0) {
+                Add-Result '백신' '검사 예외 목록' '위험' $desc '백신이 검사하지 않는 위치입니다. 크랙 도구·악성코드가 자신을 숨기려고 등록하는 경우가 많습니다(⚠ 표시). 본인이 추가한 것이 아니면 보안 강화 메뉴에서 삭제하세요.'
+            } else {
+                Add-Result '백신' '검사 예외 목록' '주의' $desc '본인이 추가한 예외인지 확인하세요. 모르면 보안 강화 메뉴에서 삭제하세요.'
+            }
+        }
     }
 
     # --- 방화벽
@@ -204,19 +396,46 @@ function Invoke-SecurityCheck {
         Add-Result '원격 접속' '원격 지원' '안전' '꺼져 있음'
     }
 
-    $foundTools = New-Object System.Collections.Generic.List[string]
     $procs = Get-Process -ErrorAction SilentlyContinue
     $svcs  = Get-Service -ErrorAction SilentlyContinue
+    $reported = @{}
     foreach ($tool in $Script:RemoteTools) {
+        $meta = $Script:RemoteToolInfo[$tool] -split '\|', 3
+        $label = $meta[0]; $abused = ($meta[1] -eq '1'); $howto = $meta[2]
+        if ($reported.ContainsKey($label)) { continue }
         $p = $procs | Where-Object { $_.ProcessName -like "*$tool*" } | Select-Object -First 1
         $s = $svcs  | Where-Object { $_.Name -like "*$tool*" -or $_.DisplayName -like "*$tool*" } | Select-Object -First 1
-        if ($p) { $foundTools.Add("$($p.ProcessName) (실행 중)") }
-        elseif ($s) { $foundTools.Add("$($s.DisplayName) (서비스 $($s.Status))") }
+        if (-not $p -and -not $s) { continue }
+        $reported[$label] = $true
+
+        $parts = @()
+        $status = '주의'
+        if ($p) {
+            $parts += "실행 중 ($($p.ProcessName))"
+            if ($p.Path) {
+                $sig = Get-AuthenticodeSignature -FilePath $p.Path -ErrorAction SilentlyContinue
+                if ($sig -and $sig.Status -eq 'Valid') {
+                    $signer = ($sig.SignerCertificate.Subject -replace '^CN="?([^",]+).*$', '$1')
+                    $parts += "정식 서명: $signer"
+                } else {
+                    $parts += '서명 없음·위조 의심'
+                    $status = '위험'
+                }
+                $parts += "경로: $($p.Path)"
+            }
+        }
+        if ($s) {
+            $start = @{ 'Automatic' = '부팅 시 자동 실행'; 'Manual' = '수동 실행'; 'Disabled' = '사용 안 함' }[[string]$s.StartType]
+            if (-not $start) { $start = [string]$s.StartType }
+            $parts += "서비스: $($s.DisplayName) ($start)"
+        }
+        if ($abused) { $parts += '해킹·사기에 자주 악용되는 프로그램'; $status = '위험' }
+        if (-not $howto) { $howto = '설정 → 앱 → 설치된 앱에서 제거하세요.' }
+        $fix = "본인이 설치해 쓰는 것이면 괜찮습니다. 모르는 프로그램이면 즉시 인터넷을 끊고 삭제하세요 — " + $howto + ' "고객센터"·"수사기관"이 설치를 요구했다면 사기입니다.'
+        Add-Result '원격 접속' ("원격 제어: " + $label) $status ($parts -join ' · ') $fix
     }
-    if ($foundTools.Count -eq 0) {
+    if ($reported.Count -eq 0) {
         Add-Result '원격 접속' '원격 제어 프로그램' '안전' '발견되지 않음'
-    } else {
-        Add-Result '원격 접속' '원격 제어 프로그램' '주의' (($foundTools | Select-Object -Unique) -join ', ') '본인이 설치한 것이 아니면 즉시 인터넷을 끊고 삭제하세요. "고객센터"가 설치를 요구했다면 사기입니다.'
     }
 
     try {
@@ -234,7 +453,8 @@ function Invoke-SecurityCheck {
             Where-Object { $_.LocalAddress -notin '127.0.0.1', '::1' -and $_.LocalPort -lt 49152 }
         $portInfo = $listen | Sort-Object LocalPort -Unique | ForEach-Object {
             $pn = (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName
-            "{0}({1})" -f $_.LocalPort, $pn
+            $lb = Get-ProgramLabel $pn
+            if ($lb) { "{0}({1} · {2})" -f $_.LocalPort, $pn, $lb } else { "{0}({1})" -f $_.LocalPort, $pn }
         }
         $risky = @($listen | Where-Object { $_.LocalPort -in 21, 23, 3389, 5900, 5938, 7070 })
         if ($risky.Count -gt 0) {
@@ -262,8 +482,15 @@ function Invoke-SecurityCheck {
         } else {
             Add-Result '계정' 'Guest 계정' '안전' '비활성화'
         }
-        $admins = @(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction Stop | ForEach-Object { $_.Name })
-        Add-Result '계정' '관리자 계정 목록' '정보' ($admins -join ', ') '모르는 계정이 있으면 해킹 흔적일 수 있습니다. 평소에는 일반 사용자 계정 사용을 권장합니다.'
+        $me = "$env:USERDOMAIN\$env:USERNAME"
+        $admins = @(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction Stop | ForEach-Object {
+            if ($_.Name -eq $me) { "$($_.Name) (현재 사용자)" } else { $_.Name }
+        })
+        Add-Result '계정' ("관리자 계정 {0}개" -f $admins.Count) '정보' ($admins -join ', ') '모르는 계정이 있으면 해킹 흔적일 수 있습니다. 가족·직원 계정은 일반 사용자로 바꾸는 것을 권장합니다 (설정 → 계정 → 기타 사용자).'
+        $builtin = Get-LocalUser -ErrorAction Stop | Where-Object { $_.SID -like '*-500' }
+        if ($builtin -and $builtin.Enabled -and $builtin.Name -ne $env:USERNAME) {
+            Add-Result '계정' ("기본 관리자 계정 ($($builtin.Name))") '주의' '활성화됨 — 이름이 알려져 있어 비밀번호 대입 공격의 첫 번째 대상' '사용하지 않는다면 보안 강화 메뉴에서 끄세요.'
+        }
     } catch { }
 
     # --- 업데이트·암호화
@@ -294,15 +521,23 @@ function Invoke-SecurityCheck {
 
     # --- 인터넷 설정 (파밍·피싱)
     Write-Section '인터넷 설정 (파밍 방지)'
-    $hostsPath = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
-    $hostsLines = @(Get-Content $hostsPath -ErrorAction SilentlyContinue | Where-Object { $_ -match '\S' -and $_ -notmatch '^\s*#' -and $_ -notmatch '^\s*(127\.0\.0\.1|::1)\s+localhost\s*$' })
-    if ($hostsLines.Count -eq 0) {
-        Add-Result '인터넷' 'hosts 파일' '안전' '변조 흔적 없음'
+    $Script:HostsFindings = @(Get-HostsFindings)
+    if ($Script:HostsFindings.Count -eq 0) {
+        Add-Result '인터넷' 'hosts 파일' '안전' '추가 항목 없음 (변조 흔적 없음)'
     } else {
-        $bankHit = @($hostsLines | Where-Object { $_ -match '(?i)bank|kbstar|shinhan|wooribank|hanabank|nonghyup|ibk|kakaobank|toss|naver|daum|google|kakao' })
-        $st = '주의'
-        if ($bankHit.Count -gt 0) { $st = '위험' }
-        Add-Result '인터넷' 'hosts 파일' $st ("추가 항목 {0}개: {1}" -f $hostsLines.Count, (($hostsLines | Select-Object -First 3) -join ' / ')) '은행·포털 주소가 들어 있으면 파밍(가짜 사이트 유도) 악성코드입니다. 백신 전체 검사 후 해당 줄을 삭제하세요.'
+        $bad = @($Script:HostsFindings | Where-Object { $_.Level -ne '정보' })
+        $ok  = @($Script:HostsFindings | Where-Object { $_.Level -eq '정보' })
+        foreach ($b in $bad) {
+            $fix = '본인이 추가한 줄이 아니라면 보안 강화 메뉴에서 삭제하세요(자동 백업). 백신 전체 검사도 권장합니다.'
+            if ($b.Level -eq '위험') { $fix = '가짜 사이트로 유도하는 파밍 악성코드의 전형적인 흔적입니다. 인터넷뱅킹을 멈추고, 전체 검사 후 보안 강화 메뉴에서 이 줄을 삭제하세요.' }
+            Add-Result '인터넷' ("hosts 변조: " + $b.Hosts) $b.Level ("{0} → {1}" -f $b.Ip, $b.Why) $fix
+        }
+        if ($ok.Count -gt 0) {
+            $st = '안전'
+            if ($bad.Count -gt 0) { $st = '정보' }
+            $summary = ($ok | Select-Object -First 6 | ForEach-Object { "{0} {1} ({2})" -f $_.Ip, $_.Hosts, $_.Why }) -join ' / '
+            Add-Result '인터넷' ("hosts 파일 (정상 항목 {0}개)" -f $ok.Count) $st $summary
+        }
     }
     $proxyOn = Get-RegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' 'ProxyEnable'
     $proxySv = Get-RegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' 'ProxyServer'
@@ -313,9 +548,21 @@ function Invoke-SecurityCheck {
         Add-Result '인터넷' '프록시 설정' '안전' '사용 안 함'
     }
     try {
-        $dns = Get-DnsClientServerAddress -AddressFamily IPv4 -ErrorAction Stop | Where-Object { $_.ServerAddresses } |
-            ForEach-Object { $_.ServerAddresses } | Select-Object -Unique
-        Add-Result '인터넷' 'DNS 서버' '정보' ($dns -join ', ') '모르는 해외 IP라면 공유기 관리자 페이지에서 DNS를 자동(통신사)으로 되돌리세요.'
+        $dns = @(Get-DnsClientServerAddress -AddressFamily IPv4 -ErrorAction Stop | Where-Object { $_.ServerAddresses } |
+            ForEach-Object { $_.ServerAddresses } | Select-Object -Unique)
+        $unknown = @()
+        $labels = foreach ($d in $dns) {
+            if ($Script:KnownDns.ContainsKey($d)) { "$d ($($Script:KnownDns[$d]))" }
+            elseif (Test-PrivateIp $d) { "$d (공유기)" }
+            else { $unknown += $d; "$d (알 수 없음)" }
+        }
+        if ($dns.Count -eq 0) {
+            Add-Result '인터넷' 'DNS 서버' '정보' '확인 불가'
+        } elseif ($unknown.Count -eq 0) {
+            Add-Result '인터넷' 'DNS 서버' '안전' ($labels -join ', ')
+        } else {
+            Add-Result '인터넷' 'DNS 서버' '주의' ($labels -join ', ') '직접 설정한 DNS가 아니라면 DNS 변조(파밍)일 수 있습니다. 설정 → 네트워크 → 어댑터 속성에서 DNS를 "자동"으로 되돌리고, 공유기 관리자 페이지의 DNS도 확인하세요.'
+        }
     } catch { }
     $hideExt = Get-RegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'HideFileExt'
     if ($hideExt -eq 0) {
@@ -530,22 +777,27 @@ function Invoke-Scan([string]$Type, [string]$Path = '') {
 }
 
 function Show-Threats {
-    $threats = @(Get-MpThreat -ErrorAction SilentlyContinue)
-    $det = @(Get-MpThreatDetection -ErrorAction SilentlyContinue)
-    if ($threats.Count -eq 0) {
+    $dets = @(Get-MpThreatDetection -ErrorAction SilentlyContinue | Sort-Object InitialDetectionTime -Descending)
+    if ($dets.Count -eq 0) {
         Write-Host '  위협 기록이 없습니다.' -ForegroundColor Green
         return
     }
-    $sev = @{ 0 = '알 수 없음'; 1 = '낮음'; 2 = '보통'; 4 = '높음'; 5 = '심각' }
     Write-Host ''
-    foreach ($t in $threats) {
-        $d = $det | Where-Object { $_.ThreatID -eq $t.ThreatID } | Sort-Object InitialDetectionTime -Descending | Select-Object -First 1
-        $where = ''
-        if ($d) { $where = ($d.Resources | Select-Object -First 2) -join ', ' }
-        $done = $t.DidThreatExecute
-        Write-Host ("  - {0}  [위험도 {1}]" -f $t.ThreatName, $sev[[int]$t.SeverityID]) -ForegroundColor Red
-        if ($d) { Write-Host ("    탐지: {0:yyyy-MM-dd HH:mm}  위치: {1}" -f $d.InitialDetectionTime, $where) -ForegroundColor Gray }
-        if ($done) { Write-Host '    ※ 이 위협은 실행된 적이 있습니다. 중요한 계정 비밀번호를 다른 기기에서 바꾸세요.' -ForegroundColor Yellow }
+    $seen = @{}
+    $activeCount = 0
+    foreach ($d in $dets) {
+        if ($seen.ContainsKey([string]$d.ThreatID)) { continue }
+        $seen[[string]$d.ThreatID] = $true
+        $info = Get-ThreatInfo $d
+        $color = 'Yellow'
+        if ($info.Status -eq '위험') { $color = 'Red'; $activeCount++ }
+        Write-Host ("  - {0}  [{1}]" -f $info.Name, $info.StatusText) -ForegroundColor $color
+        Write-Host ("    {0}" -f $info.Detail) -ForegroundColor Gray
+        Write-Host ("    → {0}" -f $info.Fix) -ForegroundColor White
+    }
+    if ($activeCount -eq 0) {
+        Write-Host '  모든 위협이 이미 처리(격리·삭제)된 상태입니다.' -ForegroundColor Green
+        return
     }
     $r = Read-Host '  남아 있는 위협을 모두 제거(격리)할까요? (Y/N)'
     if ($r -match '^[Yy예]') {
@@ -647,6 +899,71 @@ function Invoke-Hardening {
             $applied.Add('Guest 계정 끄기')
         }
     } catch { }
+
+    try {
+        $builtin = Get-LocalUser -ErrorAction Stop | Where-Object { $_.SID -like '*-500' }
+        if ($builtin -and $builtin.Enabled -and $builtin.Name -ne $env:USERNAME -and (Confirm-Step ("기본 관리자 계정({0}) 끄기" -f $builtin.Name) '이름이 널리 알려져 공격 대상이 되는 계정입니다. 지금 로그인한 계정에는 영향이 없습니다.')) {
+            Disable-LocalUser -SID $builtin.SID -ErrorAction Stop
+            $applied.Add('기본 관리자 계정 끄기')
+        }
+    } catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+
+    if ($mpOk) {
+        $ex = @(Get-RiskyExclusions)
+        if ($ex.Count -gt 0) {
+            Write-Host ''
+            Write-Host '  ▶ 백신 검사 예외 목록 (백신이 검사하지 않는 곳)' -ForegroundColor White
+            $i = 0
+            foreach ($x in $ex) {
+                $i++
+                $tag = ''
+                if ($x.Risky) { $tag = '  ⚠ 위험' }
+                Write-Host ("    {0}. [{1}] {2}{3}" -f $i, @{ Path = '폴더'; Process = '프로그램'; Extension = '확장자' }[$x.Type], $x.Value, $tag)
+            }
+            Write-Host '    A = 전체 삭제, R = ⚠ 위험 항목만 삭제, 번호(예: 1,3) = 골라서 삭제, Enter = 건너뛰기' -ForegroundColor Gray
+            $ans = (Read-Host '    선택').Trim()
+            $targets = @()
+            if ($ans -match '^[Aa]$') { $targets = $ex }
+            elseif ($ans -match '^[Rr]$') { $targets = @($ex | Where-Object { $_.Risky }) }
+            elseif ($ans -match '^\d') { foreach ($n in ($ans -split '[,\s]+')) { if ($n -match '^\d+$' -and [int]$n -ge 1 -and [int]$n -le $ex.Count) { $targets += $ex[[int]$n - 1] } } }
+            $removed = 0
+            foreach ($t in $targets) {
+                try {
+                    switch ($t.Type) {
+                        'Path'      { Remove-MpPreference -ExclusionPath $t.Value -ErrorAction Stop }
+                        'Process'   { Remove-MpPreference -ExclusionProcess $t.Value -ErrorAction Stop }
+                        'Extension' { Remove-MpPreference -ExclusionExtension $t.Value -ErrorAction Stop }
+                    }
+                    $removed++
+                } catch { Write-Host "    삭제 실패: $($t.Value) — $($_.Exception.Message)" -ForegroundColor Red }
+            }
+            if ($removed -gt 0) { $applied.Add("검사 예외 $removed 개 삭제") }
+        }
+    }
+
+    $hostsBad = @(Get-HostsFindings | Where-Object { $_.Level -ne '정보' })
+    if ($hostsBad.Count -gt 0) {
+        Write-Host ''
+        Write-Host '  ▶ hosts 파일의 의심 항목' -ForegroundColor White
+        foreach ($h in $hostsBad) { Write-Host ("    - {0}   → {1}" -f $h.Raw, $h.Why) -ForegroundColor Yellow }
+        if (Confirm-Step '위 항목을 hosts 파일에서 삭제' '원본은 같은 폴더에 hosts.backup_날짜 로 백업합니다. Docker 등 정상 항목은 그대로 둡니다.') {
+            $hp = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
+            try {
+                $backup = "$hp.backup_{0:yyyyMMdd_HHmmss}" -f (Get-Date)
+                Copy-Item -LiteralPath $hp -Destination $backup -ErrorAction Stop
+                $badRaw = @{}
+                foreach ($h in $hostsBad) { $badRaw[$h.Raw] = $true }
+                $text = [IO.File]::ReadAllText($hp).TrimStart([char]0xFEFF)
+                $keep = @($text -split "`r?`n" | Where-Object { -not $badRaw.ContainsKey($_.Trim()) })
+                [IO.File]::WriteAllText($hp, (($keep -join "`r`n").TrimEnd() + "`r`n"), (New-Object Text.UTF8Encoding $false))
+                ipconfig /flushdns | Out-Null
+                $applied.Add("hosts 의심 항목 $($hostsBad.Count)개 삭제 (백업: $backup)")
+            } catch {
+                Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red
+                Write-Host '    (백신 실시간 보호가 hosts 수정을 막았을 수 있습니다. 메모장을 관리자 권한으로 열어 직접 지워도 됩니다.)' -ForegroundColor Gray
+            }
+        }
+    }
 
     $hideExt = Get-RegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'HideFileExt'
     if ($hideExt -ne 0 -and (Confirm-Step '파일 확장자 항상 표시' '사진.jpg.exe 같은 위장 실행 파일을 알아볼 수 있게 합니다.')) {
