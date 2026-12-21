@@ -1,0 +1,747 @@
+﻿<#
+  데스크탑 가드 (Desktop Guard) — Windows 10/11 보안 점검·백신·보안 강화 도구
+
+  - 보안 점검: 백신, 방화벽, 원격 접속, 업데이트, 시작 프로그램, 의심 프로세스 등 20여 항목
+  - 백신: Microsoft Defender 엔진으로 정의 업데이트, 빠른/전체/폴더 검사, 위협 기록 확인·제거
+  - 보안 강화: 권장 설정을 항목별로 확인받은 뒤 적용
+  - 결과는 바탕화면에 HTML 보고서로 저장
+
+  실행: 같은 폴더의 "데스크탑가드_실행.bat" 을 더블클릭 (관리자 권한으로 자동 전환)
+  이 도구는 시스템을 읽기만 하며, 설정 변경은 "보안 강화" 메뉴에서 사용자가 승인한 항목만 수행합니다.
+#>
+
+#Requires -Version 5.1
+$ErrorActionPreference = 'Continue'
+$Script:Version = '1.0.0'
+
+# ------------------------------------------------------------ 관리자 권한
+
+function Test-Admin {
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    return (New-Object Security.Principal.WindowsPrincipal $id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+if (-not (Test-Admin)) {
+    Write-Host '관리자 권한으로 다시 실행합니다... (권한 확인 창에서 "예"를 눌러 주세요)' -ForegroundColor Yellow
+    $argList = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`""
+    try {
+        Start-Process powershell.exe -Verb RunAs -ArgumentList $argList
+    } catch {
+        Write-Host '관리자 권한을 얻지 못했습니다. 프로그램을 종료합니다.' -ForegroundColor Red
+        Start-Sleep -Seconds 3
+    }
+    exit
+}
+
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
+$Host.UI.RawUI.WindowTitle = "데스크탑 가드 v$Script:Version"
+
+# ------------------------------------------------------------ 결과 수집
+
+$Script:Results = New-Object System.Collections.Generic.List[object]
+
+function Add-Result {
+    param(
+        [string]$Category,
+        [string]$Item,
+        [ValidateSet('안전', '주의', '위험', '정보')][string]$Status,
+        [string]$Detail,
+        [string]$Fix = ''
+    )
+    $Script:Results.Add([pscustomobject]@{
+        분류 = $Category; 항목 = $Item; 상태 = $Status; 내용 = $Detail; 조치 = $Fix
+    })
+    $color = @{ '안전' = 'Green'; '주의' = 'Yellow'; '위험' = 'Red'; '정보' = 'Gray' }[$Status]
+    $mark  = @{ '안전' = '[안전]'; '주의' = '[주의]'; '위험' = '[위험]'; '정보' = '[정보]' }[$Status]
+    Write-Host ("  {0} {1} - {2}" -f $mark, $Item, $Detail) -ForegroundColor $color
+}
+
+function Write-Section([string]$Title) {
+    Write-Host ''
+    Write-Host "■ $Title" -ForegroundColor Cyan
+}
+
+function Get-RegValue([string]$Path, [string]$Name) {
+    try { return (Get-ItemProperty -Path $Path -Name $Name -ErrorAction Stop).$Name } catch { return $null }
+}
+
+# 의심스러운 실행 위치 / 명령 패턴
+$Script:SuspiciousPathPattern = '\\AppData\\Local\\Temp\\|\\Windows\\Temp\\|\\Users\\Public\\|\\ProgramData\\[^\\]+\.(exe|dll|scr)$|\\\$Recycle\.Bin\\'
+$Script:SuspiciousCmdPattern  = '(?i)(-enc(odedcommand)?\s|frombase64string|downloadstring|invoke-expression|\biex\b|bitsadmin\s+/transfer|mshta\s+http|regsvr32\s+/s\s+/n\s+/u\s+/i:http|certutil\s+-urlcache|\.(vbs|js|jse|hta)\b)'
+
+# 원격 제어 프로그램 (본인이 설치하지 않았다면 해킹 도구로 악용됐을 수 있음)
+$Script:RemoteTools = @(
+    'TeamViewer', 'AnyDesk', 'RustDesk', 'UltraViewer', 'ScreenConnect', 'ConnectWiseControl',
+    'Splashtop', 'LogMeIn', 'AmmyyAdmin', 'AA_v3', 'RemoteUtilities', 'rutserv', 'rfusclient',
+    'remoting_host', 'Supremo', 'GotoAssist', 'RemotePC', 'NetSupport', 'client32', 'Radmin',
+    'tvnserver', 'winvnc', 'vncserver', 'DWRCS', 'atera', 'MeshAgent', 'SimpleHelp', 'zohoassist'
+)
+
+# ------------------------------------------------------------ 1. 보안 점검
+
+function Invoke-SecurityCheck {
+    $Script:Results.Clear()
+    Write-Host ''
+    Write-Host '보안 점검을 시작합니다. 1~2분 정도 걸립니다.' -ForegroundColor White
+
+    # --- 백신 (Microsoft Defender)
+    Write-Section '백신 (Microsoft Defender)'
+    $mp = $null
+    try { $mp = Get-MpComputerStatus -ErrorAction Stop } catch { }
+    $otherAv = @()
+    try {
+        $otherAv = Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -ErrorAction Stop |
+            Where-Object { $_.displayName -notmatch 'Windows Defender|Microsoft Defender' } |
+            ForEach-Object { $_.displayName }
+    } catch { }
+
+    if (-not $mp) {
+        if ($otherAv) {
+            Add-Result '백신' '사용 중인 백신' '정보' ("다른 백신 사용 중: " + ($otherAv -join ', ')) '해당 백신이 최신 상태인지 확인하세요. 이 도구의 백신 메뉴는 Defender 전용입니다.'
+        } else {
+            Add-Result '백신' '백신 상태' '위험' 'Microsoft Defender 상태를 읽을 수 없고 다른 백신도 없습니다.' 'Windows 보안 앱에서 바이러스 및 위협 방지를 켜세요.'
+        }
+    } else {
+        if ($otherAv) {
+            Add-Result '백신' '다른 백신' '정보' ("설치됨: " + ($otherAv -join ', ')) '백신은 하나만 실시간으로 켜 두는 것이 좋습니다.'
+        }
+        if ($mp.AntivirusEnabled) {
+            Add-Result '백신' 'Defender 백신' '안전' '켜져 있음'
+        } elseif ($otherAv) {
+            Add-Result '백신' 'Defender 백신' '정보' '꺼져 있음 (다른 백신이 대신 보호 중)'
+        } else {
+            Add-Result '백신' 'Defender 백신' '위험' '꺼져 있음' '보안 강화 메뉴에서 켜세요.'
+        }
+        if (-not $otherAv) {
+            if ($mp.RealTimeProtectionEnabled) {
+                Add-Result '백신' '실시간 보호' '안전' '켜져 있음'
+            } else {
+                Add-Result '백신' '실시간 보호' '위험' '꺼져 있음 — 악성 파일이 실행돼도 막지 못합니다.' '보안 강화 메뉴에서 켜세요.'
+            }
+            $age = $mp.AntivirusSignatureAge
+            if ($age -le 3) {
+                Add-Result '백신' '백신 정의(DB)' '안전' ("{0}일 전 업데이트 (버전 {1})" -f $age, $mp.AntivirusSignatureVersion)
+            } else {
+                Add-Result '백신' '백신 정의(DB)' '주의' ("{0}일 동안 업데이트 안 됨" -f $age) '백신 메뉴 1번(정의 업데이트)을 실행하세요.'
+            }
+            $qs = $mp.QuickScanAge
+            if ($qs -le 7) {
+                Add-Result '백신' '최근 검사' '안전' ("{0}일 전 빠른 검사" -f $qs)
+            } else {
+                Add-Result '백신' '최근 검사' '주의' ("마지막 빠른 검사 {0}일 전" -f $qs) '백신 메뉴에서 빠른 검사를 실행하세요.'
+            }
+            if ($mp.IsTamperProtected) {
+                Add-Result '백신' '변조 방지' '안전' '켜져 있음 (악성코드가 백신을 끄지 못함)'
+            } else {
+                Add-Result '백신' '변조 방지' '주의' '꺼져 있음' 'Windows 보안 → 바이러스 및 위협 방지 설정 → 변조 방지를 켜세요. (보안상 프로그램으로는 켤 수 없음)'
+            }
+        }
+
+        try {
+            $pref = Get-MpPreference -ErrorAction Stop
+            if ($pref.PUAProtection -eq 1) {
+                Add-Result '백신' '불필요한 프로그램(PUA) 차단' '안전' '켜져 있음'
+            } else {
+                Add-Result '백신' '불필요한 프로그램(PUA) 차단' '주의' '꺼져 있음 — 애드웨어·번들 프로그램을 막지 못함' '보안 강화 메뉴에서 켜세요.'
+            }
+            if ($pref.EnableNetworkProtection -eq 1) {
+                Add-Result '백신' '네트워크 보호' '안전' '켜져 있음 (악성 사이트 접속 차단)'
+            } else {
+                Add-Result '백신' '네트워크 보호' '주의' '꺼져 있음' '보안 강화 메뉴에서 켜세요.'
+            }
+            if ($pref.EnableControlledFolderAccess -eq 1) {
+                Add-Result '백신' '랜섬웨어 방지(폴더 보호)' '안전' '켜져 있음'
+            } else {
+                Add-Result '백신' '랜섬웨어 방지(폴더 보호)' '주의' '꺼져 있음 — 랜섬웨어가 문서·사진을 암호화할 수 있음' '보안 강화 메뉴에서 켤 수 있습니다.'
+            }
+        } catch { }
+
+        try {
+            $since = (Get-Date).AddDays(-30)
+            $threats = @(Get-MpThreatDetection -ErrorAction Stop | Where-Object { $_.InitialDetectionTime -ge $since })
+            if ($threats.Count -eq 0) {
+                Add-Result '백신' '최근 30일 위협 탐지' '안전' '탐지 기록 없음'
+            } else {
+                $active = @($threats | Where-Object { $_.ThreatStatusID -notin 2, 3, 4, 5, 6 })
+                $names = @()
+                foreach ($t in ($threats | Select-Object -First 5)) {
+                    $th = Get-MpThreat -ThreatID $t.ThreatID -ErrorAction SilentlyContinue
+                    if ($th) { $names += $th.ThreatName }
+                }
+                $st = '주의'
+                if ($active.Count -gt 0) { $st = '위험' }
+                Add-Result '백신' '최근 30일 위협 탐지' $st ("{0}건 탐지 ({1})" -f $threats.Count, (($names | Select-Object -Unique) -join ', ')) '백신 메뉴 5번에서 위협 기록을 확인·제거하고 전체 검사를 하세요.'
+            }
+        } catch { }
+    }
+
+    # --- 방화벽
+    Write-Section '방화벽'
+    try {
+        $profiles = Get-NetFirewallProfile -ErrorAction Stop
+        $off = @($profiles | Where-Object { -not $_.Enabled } | ForEach-Object { $_.Name })
+        if ($off.Count -eq 0) {
+            Add-Result '방화벽' 'Windows 방화벽' '안전' '모든 프로필(도메인/개인/공용) 켜짐'
+        } else {
+            Add-Result '방화벽' 'Windows 방화벽' '위험' ("꺼진 프로필: " + ($off -join ', ')) '보안 강화 메뉴에서 켜세요.'
+        }
+    } catch {
+        Add-Result '방화벽' 'Windows 방화벽' '정보' '상태를 확인할 수 없음'
+    }
+
+    # --- 원격 접속
+    Write-Section '원격 접속'
+    $rdp = Get-RegValue 'HKLM:\System\CurrentControlSet\Control\Terminal Server' 'fDenyTSConnections'
+    if ($rdp -eq 0) {
+        Add-Result '원격 접속' '원격 데스크톱(RDP)' '위험' '켜져 있음 — 외부 무차별 대입 공격의 주요 대상' '쓰지 않는다면 보안 강화 메뉴에서 끄세요.'
+    } else {
+        Add-Result '원격 접속' '원격 데스크톱(RDP)' '안전' '꺼져 있음'
+    }
+    $ra = Get-RegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\Remote Assistance' 'fAllowToGetHelp'
+    if ($ra -eq 1) {
+        Add-Result '원격 접속' '원격 지원' '주의' '켜져 있음' '쓰지 않는다면 보안 강화 메뉴에서 끄세요.'
+    } else {
+        Add-Result '원격 접속' '원격 지원' '안전' '꺼져 있음'
+    }
+
+    $foundTools = New-Object System.Collections.Generic.List[string]
+    $procs = Get-Process -ErrorAction SilentlyContinue
+    $svcs  = Get-Service -ErrorAction SilentlyContinue
+    foreach ($tool in $Script:RemoteTools) {
+        $p = $procs | Where-Object { $_.ProcessName -like "*$tool*" } | Select-Object -First 1
+        $s = $svcs  | Where-Object { $_.Name -like "*$tool*" -or $_.DisplayName -like "*$tool*" } | Select-Object -First 1
+        if ($p) { $foundTools.Add("$($p.ProcessName) (실행 중)") }
+        elseif ($s) { $foundTools.Add("$($s.DisplayName) (서비스 $($s.Status))") }
+    }
+    if ($foundTools.Count -eq 0) {
+        Add-Result '원격 접속' '원격 제어 프로그램' '안전' '발견되지 않음'
+    } else {
+        Add-Result '원격 접속' '원격 제어 프로그램' '주의' (($foundTools | Select-Object -Unique) -join ', ') '본인이 설치한 것이 아니면 즉시 인터넷을 끊고 삭제하세요. "고객센터"가 설치를 요구했다면 사기입니다.'
+    }
+
+    try {
+        $smb1 = (Get-SmbServerConfiguration -ErrorAction Stop).EnableSMB1Protocol
+        if ($smb1) {
+            Add-Result '원격 접속' 'SMBv1 (구형 파일 공유)' '위험' '켜져 있음 — 워너크라이 랜섬웨어가 이용한 취약 프로토콜' '보안 강화 메뉴에서 끄세요.'
+        } else {
+            Add-Result '원격 접속' 'SMBv1 (구형 파일 공유)' '안전' '꺼져 있음'
+        }
+    } catch { }
+
+    # 외부에 열린 포트
+    try {
+        $listen = Get-NetTCPConnection -State Listen -ErrorAction Stop |
+            Where-Object { $_.LocalAddress -notin '127.0.0.1', '::1' -and $_.LocalPort -lt 49152 }
+        $portInfo = $listen | Sort-Object LocalPort -Unique | ForEach-Object {
+            $pn = (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName
+            "{0}({1})" -f $_.LocalPort, $pn
+        }
+        $risky = @($listen | Where-Object { $_.LocalPort -in 21, 23, 3389, 5900, 5938, 7070 })
+        if ($risky.Count -gt 0) {
+            Add-Result '원격 접속' '외부 접속 대기 포트' '주의' (($portInfo | Select-Object -First 15) -join ', ') '원격 접속용 포트(3389, 5900 등)가 열려 있습니다. 쓰지 않는 프로그램은 종료·삭제하세요.'
+        } else {
+            Add-Result '원격 접속' '외부 접속 대기 포트' '정보' (($portInfo | Select-Object -First 15) -join ', ')
+        }
+    } catch { }
+
+    # --- 계정
+    Write-Section '계정·권한'
+    $lua = Get-RegValue 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'EnableLUA'
+    $cpa = Get-RegValue 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'ConsentPromptBehaviorAdmin'
+    if ($lua -eq 0) {
+        Add-Result '계정' '사용자 계정 컨트롤(UAC)' '위험' '꺼져 있음 — 프로그램이 묻지 않고 관리자 권한을 얻음' '보안 강화 메뉴에서 켜세요 (재부팅 필요).'
+    } elseif ($cpa -eq 0) {
+        Add-Result '계정' '사용자 계정 컨트롤(UAC)' '주의' '켜져 있으나 "알리지 않음" 수준' '보안 강화 메뉴에서 기본 수준으로 올리세요.'
+    } else {
+        Add-Result '계정' '사용자 계정 컨트롤(UAC)' '안전' '켜져 있음'
+    }
+    try {
+        $guest = Get-LocalUser -ErrorAction Stop | Where-Object { $_.SID -like '*-501' }
+        if ($guest -and $guest.Enabled) {
+            Add-Result '계정' 'Guest 계정' '위험' '활성화됨' '보안 강화 메뉴에서 끄세요.'
+        } else {
+            Add-Result '계정' 'Guest 계정' '안전' '비활성화'
+        }
+        $admins = @(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction Stop | ForEach-Object { $_.Name })
+        Add-Result '계정' '관리자 계정 목록' '정보' ($admins -join ', ') '모르는 계정이 있으면 해킹 흔적일 수 있습니다. 평소에는 일반 사용자 계정 사용을 권장합니다.'
+    } catch { }
+
+    # --- 업데이트·암호화
+    Write-Section '업데이트·암호화'
+    try {
+        $last = Get-HotFix -ErrorAction Stop | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending | Select-Object -First 1
+        if ($last) {
+            $days = [int]((Get-Date) - $last.InstalledOn).TotalDays
+            if ($days -le 40) {
+                Add-Result '업데이트' 'Windows 업데이트' '안전' ("{0}일 전 마지막 설치 ({1})" -f $days, $last.HotFixID)
+            } else {
+                Add-Result '업데이트' 'Windows 업데이트' '위험' ("{0}일 동안 업데이트 없음" -f $days) '설정 → Windows 업데이트 → 업데이트 확인'
+            }
+        }
+    } catch { }
+    $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+    if ($os) { Add-Result '업데이트' '운영체제' '정보' ("{0} (빌드 {1})" -f $os.Caption, $os.BuildNumber) }
+    try {
+        $bl = Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction Stop
+        if ($bl.ProtectionStatus -eq 'On') {
+            Add-Result '암호화' '드라이브 암호화(BitLocker)' '안전' '켜져 있음'
+        } else {
+            Add-Result '암호화' '드라이브 암호화(BitLocker)' '정보' '꺼져 있음 — 노트북이라면 분실 대비 켜는 것을 권장' '제어판 → BitLocker 드라이브 암호화 (복구 키를 꼭 따로 보관하세요)'
+        }
+    } catch {
+        Add-Result '암호화' '드라이브 암호화' '정보' 'BitLocker를 지원하지 않는 버전이거나 확인 불가 (Home 버전은 "장치 암호화" 확인)'
+    }
+
+    # --- 인터넷 설정 (파밍·피싱)
+    Write-Section '인터넷 설정 (파밍 방지)'
+    $hostsPath = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
+    $hostsLines = @(Get-Content $hostsPath -ErrorAction SilentlyContinue | Where-Object { $_ -match '\S' -and $_ -notmatch '^\s*#' -and $_ -notmatch '^\s*(127\.0\.0\.1|::1)\s+localhost\s*$' })
+    if ($hostsLines.Count -eq 0) {
+        Add-Result '인터넷' 'hosts 파일' '안전' '변조 흔적 없음'
+    } else {
+        $bankHit = @($hostsLines | Where-Object { $_ -match '(?i)bank|kbstar|shinhan|wooribank|hanabank|nonghyup|ibk|kakaobank|toss|naver|daum|google|kakao' })
+        $st = '주의'
+        if ($bankHit.Count -gt 0) { $st = '위험' }
+        Add-Result '인터넷' 'hosts 파일' $st ("추가 항목 {0}개: {1}" -f $hostsLines.Count, (($hostsLines | Select-Object -First 3) -join ' / ')) '은행·포털 주소가 들어 있으면 파밍(가짜 사이트 유도) 악성코드입니다. 백신 전체 검사 후 해당 줄을 삭제하세요.'
+    }
+    $proxyOn = Get-RegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' 'ProxyEnable'
+    $proxySv = Get-RegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' 'ProxyServer'
+    $pac     = Get-RegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' 'AutoConfigURL'
+    if ($proxyOn -eq 1 -or $pac) {
+        Add-Result '인터넷' '프록시 설정' '주의' ("프록시: {0} {1}" -f $proxySv, $pac) '회사에서 설정한 것이 아니라면 인터넷 트래픽을 가로채는 악성코드일 수 있습니다. 설정 → 네트워크 → 프록시에서 끄세요.'
+    } else {
+        Add-Result '인터넷' '프록시 설정' '안전' '사용 안 함'
+    }
+    try {
+        $dns = Get-DnsClientServerAddress -AddressFamily IPv4 -ErrorAction Stop | Where-Object { $_.ServerAddresses } |
+            ForEach-Object { $_.ServerAddresses } | Select-Object -Unique
+        Add-Result '인터넷' 'DNS 서버' '정보' ($dns -join ', ') '모르는 해외 IP라면 공유기 관리자 페이지에서 DNS를 자동(통신사)으로 되돌리세요.'
+    } catch { }
+    $hideExt = Get-RegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'HideFileExt'
+    if ($hideExt -eq 0) {
+        Add-Result '인터넷' '파일 확장자 표시' '안전' '표시됨 (사진.jpg.exe 같은 위장 파일 구별 가능)'
+    } else {
+        Add-Result '인터넷' '파일 확장자 표시' '주의' '숨겨져 있음 — 위장 실행 파일을 구별하기 어려움' '보안 강화 메뉴에서 켜세요.'
+    }
+
+    # --- 시작 프로그램·예약 작업
+    Write-Section '자동 실행 항목 (악성코드 상주 위치)'
+    $startup = @()
+    try { $startup = @(Get-CimInstance Win32_StartupCommand -ErrorAction Stop) } catch { }
+    $badStart = @($startup | Where-Object { $_.Command -match $Script:SuspiciousPathPattern -or $_.Command -match $Script:SuspiciousCmdPattern })
+    if ($badStart.Count -eq 0) {
+        Add-Result '자동 실행' '시작 프로그램' '안전' ("{0}개 확인, 의심 항목 없음" -f $startup.Count)
+    } else {
+        foreach ($b in $badStart) {
+            Add-Result '자동 실행' ("시작 프로그램: " + $b.Name) '위험' $b.Command '임시 폴더나 스크립트에서 실행되는 항목입니다. 모르는 항목이면 작업 관리자 → 시작프로그램에서 사용 안 함 후 전체 검사하세요.'
+        }
+    }
+    try {
+        $tasks = Get-ScheduledTask -ErrorAction Stop | Where-Object { $_.State -ne 'Disabled' -and $_.TaskPath -notlike '\Microsoft\*' }
+        $badTasks = foreach ($t in $tasks) {
+            foreach ($a in $t.Actions) {
+                $cmd = "$($a.Execute) $($a.Arguments)"
+                if ($cmd -match $Script:SuspiciousPathPattern -or $cmd -match $Script:SuspiciousCmdPattern) {
+                    [pscustomobject]@{ Name = $t.TaskName; Cmd = $cmd }
+                }
+            }
+        }
+        $badTasks = @($badTasks)
+        if ($badTasks.Count -eq 0) {
+            Add-Result '자동 실행' '예약 작업' '안전' ("{0}개 확인, 의심 항목 없음" -f @($tasks).Count)
+        } else {
+            foreach ($b in $badTasks) {
+                $cmdShort = $b.Cmd
+                if ($cmdShort.Length -gt 160) { $cmdShort = $cmdShort.Substring(0, 160) + '…' }
+                Add-Result '자동 실행' ("예약 작업: " + $b.Name) '위험' $cmdShort '모르는 작업이면 작업 스케줄러에서 사용 안 함 후 전체 검사하세요.'
+            }
+        }
+    } catch { }
+
+    # --- 실행 중인 프로세스
+    Write-Section '실행 중인 프로그램'
+    $suspProcs = New-Object System.Collections.Generic.List[string]
+    foreach ($p in ($procs | Where-Object { $_.Path } | Sort-Object Path -Unique)) {
+        if ($p.Path -match $Script:SuspiciousPathPattern -or $p.Path -match '\\AppData\\Roaming\\[^\\]+\.exe$') {
+            $sig = Get-AuthenticodeSignature -FilePath $p.Path -ErrorAction SilentlyContinue
+            if (-not $sig -or $sig.Status -ne 'Valid') {
+                $suspProcs.Add("$($p.ProcessName) → $($p.Path)")
+            }
+        }
+    }
+    if ($suspProcs.Count -eq 0) {
+        Add-Result '프로세스' '의심 위치에서 실행 중인 프로그램' '안전' '서명 없는 임시폴더 실행 파일 없음'
+    } else {
+        foreach ($s in $suspProcs) {
+            Add-Result '프로세스' '서명 없는 의심 프로그램' '위험' $s '모르는 프로그램이면 백신 메뉴 4번(폴더 검사)으로 해당 폴더를 검사하세요.'
+        }
+    }
+
+    Show-Summary
+}
+
+function Show-Summary {
+    $danger = @($Script:Results | Where-Object { $_.상태 -eq '위험' }).Count
+    $warn   = @($Script:Results | Where-Object { $_.상태 -eq '주의' }).Count
+    $safe   = @($Script:Results | Where-Object { $_.상태 -eq '안전' }).Count
+    $total  = $danger + $warn + $safe
+    $score  = 100
+    if ($total -gt 0) { $score = [math]::Max(0, [int](100 - ($danger * 15) - ($warn * 5))) }
+    $Script:Score = $score
+
+    Write-Host ''
+    Write-Host '==================== 점검 결과 ====================' -ForegroundColor White
+    $c = 'Green'
+    if ($score -lt 80) { $c = 'Yellow' }
+    if ($score -lt 60) { $c = 'Red' }
+    Write-Host ("  보안 점수: {0}점   (위험 {1} / 주의 {2} / 안전 {3})" -f $score, $danger, $warn, $safe) -ForegroundColor $c
+    Write-Host '==================================================='
+    $path = Save-Report
+    if ($path) {
+        Write-Host "  보고서 저장: $path" -ForegroundColor Cyan
+        $open = Read-Host '  보고서를 지금 열까요? (Y/N)'
+        if ($open -match '^[Yy예]') { Start-Process $path }
+    }
+}
+
+# ------------------------------------------------------------ HTML 보고서
+
+function ConvertTo-Html-Safe([string]$s) {
+    if ($null -eq $s) { return '' }
+    return [System.Net.WebUtility]::HtmlEncode($s)
+}
+
+function Save-Report {
+    if ($Script:Results.Count -eq 0) { return $null }
+    $desktop = [Environment]::GetFolderPath('Desktop')
+    $file = Join-Path $desktop ("보안점검_{0:yyyyMMdd_HHmm}.html" -f (Get-Date))
+    $order = @{ '위험' = 0; '주의' = 1; '정보' = 2; '안전' = 3 }
+    $rows = ($Script:Results | Sort-Object { $order[$_.상태] }, 분류 | ForEach-Object {
+        $cls = @{ '위험' = 'd'; '주의' = 'w'; '안전' = 's'; '정보' = 'i' }[$_.상태]
+        "<tr><td><span class='b $cls'>$($_.상태)</span></td><td>$(ConvertTo-Html-Safe $_.분류)</td><td><b>$(ConvertTo-Html-Safe $_.항목)</b><div class='m'>$(ConvertTo-Html-Safe $_.내용)</div></td><td>$(ConvertTo-Html-Safe $_.조치)</td></tr>"
+    }) -join "`n"
+    $html = @"
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>보안 점검 보고서</title>
+<style>
+body{font-family:'Malgun Gothic',sans-serif;max-width:1100px;margin:32px auto;padding:0 16px;color:#1f2328;background:#f6f8fa}
+h1{margin:0 0 4px}.sub{color:#59636e;margin-bottom:20px}
+.score{display:inline-block;font-size:40px;font-weight:700;padding:12px 24px;border-radius:12px;background:#fff;border:1px solid #d1d9e0;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d1d9e0;border-radius:8px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid #eaeef2;text-align:left;vertical-align:top;font-size:14px}
+th{background:#f0f3f6}.m{color:#59636e;margin-top:4px;word-break:break-all}
+.b{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+.d{background:#ffebe9;color:#cf222e}.w{background:#fff8c5;color:#9a6700}.s{background:#dafbe1;color:#1a7f37}.i{background:#eaeef2;color:#59636e}
+</style></head><body>
+<h1>보안 점검 보고서</h1>
+<div class="sub">$(Get-Date -Format 'yyyy-MM-dd HH:mm') · $(ConvertTo-Html-Safe $env:COMPUTERNAME) · 데스크탑 가드 v$Script:Version</div>
+<div class="score">$Script:Score 점</div>
+<table><tr><th style="width:70px">상태</th><th style="width:90px">분류</th><th>항목 / 내용</th><th style="width:35%">권장 조치</th></tr>
+$rows
+</table></body></html>
+"@
+    try {
+        [IO.File]::WriteAllText($file, $html, (New-Object Text.UTF8Encoding $true))
+        return $file
+    } catch {
+        Write-Host "  보고서 저장 실패: $($_.Exception.Message)" -ForegroundColor Red
+        return $null
+    }
+}
+
+# ------------------------------------------------------------ 2. 백신
+
+function Test-DefenderReady {
+    try {
+        $s = Get-MpComputerStatus -ErrorAction Stop
+        if (-not $s.AntivirusEnabled) {
+            Write-Host '  Defender 백신이 꺼져 있습니다(다른 백신 사용 중일 수 있음). 해당 백신으로 검사하세요.' -ForegroundColor Yellow
+            return $false
+        }
+        return $true
+    } catch {
+        Write-Host '  Microsoft Defender를 사용할 수 없습니다.' -ForegroundColor Red
+        return $false
+    }
+}
+
+function Invoke-AntivirusMenu {
+    while ($true) {
+        Write-Host ''
+        Write-Host '──────── 백신 (Microsoft Defender) ────────' -ForegroundColor Cyan
+        Write-Host '  1. 백신 정의(DB) 업데이트'
+        Write-Host '  2. 빠른 검사 (5~15분)'
+        Write-Host '  3. 전체 검사 (1시간 이상)'
+        Write-Host '  4. 폴더·파일 지정 검사 (다운로드 폴더 등)'
+        Write-Host '  5. 위협 기록 보기 / 제거'
+        Write-Host '  6. 오프라인 검사 (재부팅 후 정밀 검사 — 숨은 악성코드용)'
+        Write-Host '  0. 이전 메뉴'
+        $c = Read-Host '선택'
+        if ($c -eq '0') { return }
+        if (-not (Test-DefenderReady)) { return }
+        switch ($c) {
+            '1' {
+                Write-Host '  업데이트 중...' -ForegroundColor White
+                try { Update-MpSignature -ErrorAction Stop; Write-Host '  완료: 최신 백신 정의가 적용됐습니다.' -ForegroundColor Green }
+                catch { Write-Host "  실패: $($_.Exception.Message) (인터넷 연결 확인)" -ForegroundColor Red }
+            }
+            '2' { Invoke-Scan 'QuickScan' }
+            '3' { Invoke-Scan 'FullScan' }
+            '4' {
+                $default = Join-Path $env:USERPROFILE 'Downloads'
+                $p = Read-Host "  검사할 경로 (그냥 Enter = $default)"
+                if (-not $p) { $p = $default }
+                $p = $p.Trim('"')
+                if (Test-Path -LiteralPath $p) { Invoke-Scan 'CustomScan' $p }
+                else { Write-Host '  경로를 찾을 수 없습니다.' -ForegroundColor Red }
+            }
+            '5' { Show-Threats }
+            '6' {
+                Write-Host '  ※ 오프라인 검사는 PC가 곧바로 재시작되고 약 15분 동안 검사합니다.' -ForegroundColor Yellow
+                Write-Host '    열려 있는 문서를 모두 저장한 뒤 진행하세요.' -ForegroundColor Yellow
+                $ok = Read-Host '  지금 재시작하고 검사할까요? (Y/N)'
+                if ($ok -match '^[Yy예]') { Start-MpWDOScan }
+            }
+            default { Write-Host '  잘못된 선택입니다.' -ForegroundColor Red }
+        }
+    }
+}
+
+function Invoke-Scan([string]$Type, [string]$Path = '') {
+    Write-Host '  검사 전 백신 정의를 업데이트합니다...' -ForegroundColor White
+    try { Update-MpSignature -ErrorAction Stop } catch { Write-Host '  (업데이트 실패 — 기존 정의로 검사합니다)' -ForegroundColor Yellow }
+    $before = @(Get-MpThreatDetection -ErrorAction SilentlyContinue).Count
+    $start = Get-Date
+    Write-Host ("  검사 중입니다... 창을 닫지 마세요. (시작 {0:HH:mm})" -f $start) -ForegroundColor White
+    try {
+        if ($Type -eq 'CustomScan') { Start-MpScan -ScanType CustomScan -ScanPath $Path -ErrorAction Stop }
+        else { Start-MpScan -ScanType $Type -ErrorAction Stop }
+    } catch {
+        Write-Host "  검사 실패: $($_.Exception.Message)" -ForegroundColor Red
+        return
+    }
+    $mins = [math]::Round(((Get-Date) - $start).TotalMinutes, 1)
+    $new = @(Get-MpThreatDetection -ErrorAction SilentlyContinue | Where-Object { $_.InitialDetectionTime -ge $start })
+    if ($new.Count -eq 0) {
+        Write-Host "  ✔ 검사 완료 ($mins 분): 위협이 발견되지 않았습니다." -ForegroundColor Green
+    } else {
+        Write-Host "  ✖ 검사 완료 ($mins 분): 위협 $($new.Count)건 발견!" -ForegroundColor Red
+        Show-Threats
+    }
+}
+
+function Show-Threats {
+    $threats = @(Get-MpThreat -ErrorAction SilentlyContinue)
+    $det = @(Get-MpThreatDetection -ErrorAction SilentlyContinue)
+    if ($threats.Count -eq 0) {
+        Write-Host '  위협 기록이 없습니다.' -ForegroundColor Green
+        return
+    }
+    $sev = @{ 0 = '알 수 없음'; 1 = '낮음'; 2 = '보통'; 4 = '높음'; 5 = '심각' }
+    Write-Host ''
+    foreach ($t in $threats) {
+        $d = $det | Where-Object { $_.ThreatID -eq $t.ThreatID } | Sort-Object InitialDetectionTime -Descending | Select-Object -First 1
+        $where = ''
+        if ($d) { $where = ($d.Resources | Select-Object -First 2) -join ', ' }
+        $done = $t.DidThreatExecute
+        Write-Host ("  - {0}  [위험도 {1}]" -f $t.ThreatName, $sev[[int]$t.SeverityID]) -ForegroundColor Red
+        if ($d) { Write-Host ("    탐지: {0:yyyy-MM-dd HH:mm}  위치: {1}" -f $d.InitialDetectionTime, $where) -ForegroundColor Gray }
+        if ($done) { Write-Host '    ※ 이 위협은 실행된 적이 있습니다. 중요한 계정 비밀번호를 다른 기기에서 바꾸세요.' -ForegroundColor Yellow }
+    }
+    $r = Read-Host '  남아 있는 위협을 모두 제거(격리)할까요? (Y/N)'
+    if ($r -match '^[Yy예]') {
+        try { Remove-MpThreat -ErrorAction Stop; Write-Host '  제거 완료. 전체 검사를 한 번 더 권장합니다.' -ForegroundColor Green }
+        catch { Write-Host "  제거할 활성 위협이 없거나 실패했습니다: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+}
+
+# ------------------------------------------------------------ 3. 보안 강화
+
+function Confirm-Step([string]$Question, [string]$Note = '') {
+    Write-Host ''
+    Write-Host "  ▶ $Question" -ForegroundColor White
+    if ($Note) { Write-Host "    $Note" -ForegroundColor Gray }
+    $a = Read-Host '    적용할까요? (Y/N)'
+    return ($a -match '^[Yy예]')
+}
+
+function Invoke-Hardening {
+    Write-Host ''
+    Write-Host '──────── 보안 강화 ────────' -ForegroundColor Cyan
+    Write-Host '  항목마다 적용 여부를 물어봅니다. 잘 모르겠으면 [Y]를 권장합니다.' -ForegroundColor Gray
+    $applied = New-Object System.Collections.Generic.List[string]
+
+    $mpOk = $false
+    try { $mpOk = (Get-MpComputerStatus -ErrorAction Stop).AntivirusEnabled } catch { }
+
+    if (Confirm-Step '방화벽 켜기 (모든 프로필)') {
+        try { Set-NetFirewallProfile -All -Enabled True -ErrorAction Stop; $applied.Add('방화벽 켜기') } catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+    }
+
+    if ($mpOk) {
+        if (Confirm-Step 'Defender 실시간 보호·클라우드 보호 켜기') {
+            try {
+                Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples -ErrorAction Stop
+                $applied.Add('실시간·클라우드 보호')
+            } catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+        }
+        if (Confirm-Step '불필요한 프로그램(PUA) 차단 켜기' '애드웨어, 몰래 깔리는 번들 프로그램을 막습니다.') {
+            try { Set-MpPreference -PUAProtection Enabled -ErrorAction Stop; $applied.Add('PUA 차단') } catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+        }
+        if (Confirm-Step '네트워크 보호 켜기' '알려진 악성·피싱 사이트 접속을 차단합니다.') {
+            try { Set-MpPreference -EnableNetworkProtection Enabled -ErrorAction Stop; $applied.Add('네트워크 보호') } catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+        }
+        if (Confirm-Step '랜섬웨어 방지(제어된 폴더 액세스) 켜기' '문서·사진·바탕화면 폴더를 허락받지 않은 프로그램이 수정하지 못하게 합니다. 한글·게임 등이 저장을 못 하면 Windows 보안 → 랜섬웨어 방지 → "앱 허용"에 추가하세요.') {
+            try { Set-MpPreference -EnableControlledFolderAccess Enabled -ErrorAction Stop; $applied.Add('랜섬웨어 방지') } catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+        }
+        if (Confirm-Step '고급 공격 차단 규칙(ASR) 켜기' '오피스 매크로·메일 첨부·스크립트를 통한 악성코드 실행, 비밀번호 탈취(LSASS)를 차단합니다. (Pro/Enterprise에서 완전 동작)') {
+            $asr = @(
+                'D4F940AB-401B-4EFC-AADC-AD5F3C50688A', # 오피스 앱의 하위 프로세스 생성 차단
+                'BE9BA2D9-53EA-4CDC-84E5-9B1EEEE46550', # 메일·웹메일의 실행 파일 차단
+                'D3E037E1-3EB8-44C8-A917-57927947596D', # JS/VBS가 다운로드한 실행 파일 실행 차단
+                '9E6C4E1F-7D60-472F-BA1A-A39EF669E4B2', # LSASS 자격 증명 탈취 차단
+                'C1DB55AB-C21A-4637-BB3F-A12568109D35'  # 고급 랜섬웨어 보호
+            )
+            try {
+                $actions = @($asr | ForEach-Object { 'Enabled' })
+                Add-MpPreference -AttackSurfaceReductionRules_Ids $asr -AttackSurfaceReductionRules_Actions $actions -ErrorAction Stop
+                $applied.Add('ASR 차단 규칙 5종')
+            } catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+        }
+    } else {
+        Write-Host '  (Defender가 꺼져 있어 백신 관련 강화 항목은 건너뜁니다.)' -ForegroundColor Yellow
+    }
+
+    $rdp = Get-RegValue 'HKLM:\System\CurrentControlSet\Control\Terminal Server' 'fDenyTSConnections'
+    if ($rdp -eq 0 -and (Confirm-Step '원격 데스크톱(RDP) 끄기' '다른 PC에서 이 PC로 원격 접속하는 기능을 쓰지 않는다면 끄세요.')) {
+        try {
+            Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 1 -ErrorAction Stop
+            Disable-NetFirewallRule -Group '@FirewallAPI.dll,-28752' -ErrorAction SilentlyContinue
+            $applied.Add('원격 데스크톱 끄기')
+        } catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+    }
+    $ra = Get-RegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\Remote Assistance' 'fAllowToGetHelp'
+    if ($ra -eq 1 -and (Confirm-Step '원격 지원 끄기')) {
+        try { Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Remote Assistance' -Name fAllowToGetHelp -Value 0 -ErrorAction Stop; $applied.Add('원격 지원 끄기') }
+        catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+    }
+    try {
+        if ((Get-SmbServerConfiguration -ErrorAction Stop).EnableSMB1Protocol -and (Confirm-Step 'SMBv1(구형 파일 공유) 끄기' '랜섬웨어가 퍼지는 통로입니다. 아주 오래된 NAS·프린터 공유가 안 될 수 있습니다.')) {
+            Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force -ErrorAction Stop
+            $applied.Add('SMBv1 끄기')
+        }
+    } catch { }
+
+    $lua = Get-RegValue 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'EnableLUA'
+    $cpa = Get-RegValue 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'ConsentPromptBehaviorAdmin'
+    if (($lua -eq 0 -or $cpa -eq 0) -and (Confirm-Step '사용자 계정 컨트롤(UAC) 기본 수준으로 켜기' '재부팅 후 적용됩니다.')) {
+        try {
+            Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name EnableLUA -Value 1 -ErrorAction Stop
+            Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name ConsentPromptBehaviorAdmin -Value 5 -ErrorAction Stop
+            $applied.Add('UAC 켜기 (재부팅 필요)')
+        } catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+    }
+    try {
+        $guest = Get-LocalUser -ErrorAction Stop | Where-Object { $_.SID -like '*-501' }
+        if ($guest -and $guest.Enabled -and (Confirm-Step 'Guest 계정 끄기')) {
+            Disable-LocalUser -SID $guest.SID -ErrorAction Stop
+            $applied.Add('Guest 계정 끄기')
+        }
+    } catch { }
+
+    $hideExt = Get-RegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'HideFileExt'
+    if ($hideExt -ne 0 -and (Confirm-Step '파일 확장자 항상 표시' '사진.jpg.exe 같은 위장 실행 파일을 알아볼 수 있게 합니다.')) {
+        try { Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name HideFileExt -Value 0 -ErrorAction Stop; $applied.Add('확장자 표시') }
+        catch { Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red }
+    }
+
+    Write-Host ''
+    if ($applied.Count -eq 0) {
+        Write-Host '  적용된 항목이 없습니다.' -ForegroundColor Gray
+    } else {
+        Write-Host ('  적용 완료: ' + ($applied -join ', ')) -ForegroundColor Green
+        Write-Host '  변경 내용은 Windows 보안 앱에서 언제든 되돌릴 수 있습니다.' -ForegroundColor Gray
+    }
+    Write-Host '  ※ "변조 방지"는 보안상 프로그램으로 켤 수 없습니다. Windows 보안 → 바이러스 및 위협 방지 설정에서 직접 켜세요.' -ForegroundColor Yellow
+}
+
+# ------------------------------------------------------------ 4. 긴급 대응
+
+function Invoke-Emergency {
+    Write-Host ''
+    Write-Host '──────── 해킹 의심 시 긴급 대응 ────────' -ForegroundColor Red
+    Write-Host '  1) 인터넷 연결을 끊습니다 (해커의 원격 조종·정보 유출 차단).'
+    Write-Host '  2) 원격 제어 프로그램을 종료합니다.'
+    Write-Host '  3) 백신 정의를 업데이트할 수 없으므로, 현재 정의로 전체 검사를 진행합니다.'
+    $ok = Read-Host '  진행할까요? (Y/N)'
+    if ($ok -notmatch '^[Yy예]') { return }
+
+    $adapters = @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' })
+    foreach ($a in $adapters) {
+        try { Disable-NetAdapter -Name $a.Name -Confirm:$false -ErrorAction Stop; Write-Host "  네트워크 차단: $($a.Name)" -ForegroundColor Yellow }
+        catch { Write-Host "  차단 실패: $($a.Name)" -ForegroundColor Red }
+    }
+    $Script:DisabledAdapters = $adapters | ForEach-Object { $_.Name }
+
+    foreach ($tool in $Script:RemoteTools) {
+        Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like "*$tool*" } | ForEach-Object {
+            try { Stop-Process -Id $_.Id -Force -ErrorAction Stop; Write-Host "  원격 프로그램 종료: $($_.ProcessName)" -ForegroundColor Yellow } catch { }
+        }
+    }
+
+    if (Test-DefenderReady) {
+        Write-Host '  전체 검사를 시작합니다 (1시간 이상 걸릴 수 있음)...' -ForegroundColor White
+        $start = Get-Date
+        try { Start-MpScan -ScanType FullScan -ErrorAction Stop } catch { Write-Host "  검사 실패: $($_.Exception.Message)" -ForegroundColor Red }
+        $new = @(Get-MpThreatDetection -ErrorAction SilentlyContinue | Where-Object { $_.InitialDetectionTime -ge $start })
+        if ($new.Count -gt 0) { Show-Threats } else { Write-Host '  전체 검사에서 위협이 발견되지 않았습니다.' -ForegroundColor Green }
+    }
+
+    Write-Host ''
+    Write-Host '  다음 단계:' -ForegroundColor Cyan
+    Write-Host '   - 휴대폰 등 "다른 기기"로 이메일 → 금융 → 기타 계정 순서로 비밀번호를 바꾸세요.'
+    Write-Host '   - 금전 피해: 경찰청 사이버범죄 신고 ecrm.police.go.kr / 상담: KISA 118'
+    Write-Host '   - 증상이 계속되면 백신 메뉴 6번(오프라인 검사) 또는 Windows 재설치를 권장합니다.'
+    $back = Read-Host '  인터넷 연결을 다시 켤까요? (Y/N)'
+    if ($back -match '^[Yy예]') { Restore-Network }
+}
+
+function Restore-Network {
+    $names = $Script:DisabledAdapters
+    if (-not $names) { $names = Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Disabled' } | ForEach-Object { $_.Name } }
+    foreach ($n in $names) {
+        try { Enable-NetAdapter -Name $n -Confirm:$false -ErrorAction Stop; Write-Host "  네트워크 연결: $n" -ForegroundColor Green } catch { }
+    }
+}
+
+# ------------------------------------------------------------ 메인 메뉴
+
+function Show-Menu {
+    Clear-Host
+    Write-Host ''
+    Write-Host '  ┌──────────────────────────────────────────┐' -ForegroundColor Cyan
+    Write-Host "  │       데스크탑 가드  v$Script:Version  (보안 점검)      │" -ForegroundColor Cyan
+    Write-Host '  └──────────────────────────────────────────┘' -ForegroundColor Cyan
+    Write-Host '   1. 전체 보안 점검 (보고서 저장)'
+    Write-Host '   2. 백신 (업데이트 · 검사 · 위협 제거)'
+    Write-Host '   3. 보안 강화 (권장 설정 적용)'
+    Write-Host '   4. 해킹 의심 시 긴급 대응'
+    Write-Host '   5. 인터넷 연결 다시 켜기'
+    Write-Host '   0. 종료'
+    Write-Host ''
+}
+
+while ($true) {
+    Show-Menu
+    $choice = Read-Host '메뉴 번호를 입력하세요'
+    switch ($choice) {
+        '1' { Invoke-SecurityCheck }
+        '2' { Invoke-AntivirusMenu }
+        '3' { Invoke-Hardening }
+        '4' { Invoke-Emergency }
+        '5' { Restore-Network }
+        '0' { exit }
+        default { Write-Host '잘못된 선택입니다.' -ForegroundColor Red }
+    }
+    Write-Host ''
+    Read-Host '계속하려면 Enter를 누르세요' | Out-Null
+}

@@ -1,0 +1,4 @@
+
+# Windows scripts: keep CRLF (and the UTF-8 BOM) so Windows PowerShell 5.1 reads Korean text correctly
+desktop-guard/*.ps1 -text
+desktop-guard/*.bat -text
