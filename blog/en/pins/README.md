@@ -1,7 +1,7 @@
 # Pinterest 핀 업로드 가이드
 
 ## 1. 계정 준비 (처음 한 번)
-1. https://business.pinterest.com 에서 **비즈니스 계정**을 만든다 (무료). 이름: `Korea Plus`
+1. **moonandcalmbooks**(전자책 Moon & Calm 계정)로 로그인한 상태에서 오른쪽 위 ∨ → **계정 추가 → 비즈니스 계정 만들기**로 `Korea Plus` 계정을 따로 만든다. 사용자 이름은 `thekoreaplus`(사용 중이면 `koreaplusblog`). 블로그 핀은 전자책 계정이 아니라 **Korea Plus 계정**에 올린다. (2026-12-21 결정)
 2. (선택) 설정 → **계정 연결(Claimed accounts)** → 웹사이트 → **HTML 태그**를 골라, 구글·Bing 때처럼 블로거 테마 `<head>` 아래에 붙여 넣는다. 연결하면 핀 통계를 볼 수 있다.
 3. 프로필 소개: `Korean food, K-dramas, K-pop and everyday life in Korea, explained simply.`
 4. 보드 3개 만들기:
