@@ -13,3 +13,4 @@ ebook/
 # AI bridge: API keys and generated results
 ai-bridge/.env
 ai-bridge/results/
+desktop-guard/DesktopGuard.settings.json

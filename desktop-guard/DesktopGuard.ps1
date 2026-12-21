@@ -13,7 +13,7 @@
 #Requires -Version 5.1
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'   # Defender 진행 막대가 한글을 깨뜨려 그리는 문제 방지 (대신 경과 시간을 직접 표시)
-$Script:Version = '1.4.0'
+$Script:Version = '1.5.0'
 
 # 업데이트 받을 곳 (위에서부터 차례로 시도)
 $Script:UpdateSources = @(
@@ -41,6 +41,23 @@ if (-not (Test-Admin)) {
 }
 
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
+
+# ------------------------------------------------------------ 설정 (업데이트해도 유지되는 별도 파일)
+$Script:SettingsPath = Join-Path $PSScriptRoot 'DesktopGuard.settings.json'
+$Script:Settings = [pscustomobject]@{ IgnoreKms = $true }   # 기본값: KMS 크랙 흔적은 점검·정리에서 제외
+if (Test-Path -LiteralPath $Script:SettingsPath) {
+    try {
+        $loaded = Get-Content -LiteralPath $Script:SettingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($null -ne $loaded.IgnoreKms) { $Script:Settings.IgnoreKms = [bool]$loaded.IgnoreKms }
+    } catch { }
+}
+function Save-Settings {
+    try { $Script:Settings | ConvertTo-Json | Set-Content -LiteralPath $Script:SettingsPath -Encoding UTF8 -ErrorAction Stop }
+    catch { Write-Host "  설정 저장 실패: $($_.Exception.Message)" -ForegroundColor Red }
+}
+function Test-KmsIgnored([string]$Text) {
+    return ($Script:Settings.IgnoreKms -and $Text -match $Script:KmsPattern)
+}
 $Host.UI.RawUI.WindowTitle = "데스크탑 가드 v$Script:Version"
 
 # ------------------------------------------------------------ 결과 수집
@@ -139,7 +156,7 @@ $Script:BankDomains = 'kbstar\.com|shinhan\.com|wooribank\.com|kebhana\.com|hana
 $Script:PortalDomains = 'naver\.com|daum\.net|kakao\.com|google\.com|gmail\.com|nate\.com|youtube\.com'
 
 # KMS 크랙(불법 정품 인증) 도구가 남기는 흔적
-$Script:KmsPattern = '(?i)kms|autopico|kmspico|aact|SppExtComObj|SECOH-QAD|KMSELDI|Service_KMS|activator'
+$Script:KmsPattern = '(?i)kms|autopico|kmspico|aact|SppExtComObj|SECOH-QAD|KMSELDI|Service_KMS|activator|KAT_v'
 $Script:KmsPaths = @(
     "$env:SystemRoot\System32\SppExtComObjHook.dll", "$env:SystemRoot\System32\SppExtComObjPatcher.exe",
     "$env:SystemRoot\SysWOW64\SppExtComObjHook.dll", "$env:SystemRoot\SECOH-QAD.exe", "$env:SystemRoot\SECOH-QAD.dll",
@@ -256,6 +273,8 @@ function Get-HostsFindings {
             else { $level = '위험'; $why = '파밍 의심: 포털 주소를 다른 IP로 연결' }
         } elseif ($hosts -match "(?i)(^|\.)($Script:SecurityDomains)$") {
             $level = '위험'; $why = '백신 사이트·업데이트 차단 (악성코드 흔적)'
+        } elseif ($Script:Settings.IgnoreKms -and $blocked -and ($hosts -match '(?i)kms|activation|licensing|sls\.microsoft')) {
+            $level = '정보'; $why = '정품 인증 서버 차단 (KMS 점검 제외 설정)'
         } elseif ($hosts -match "(?i)(^|\.)($Script:MicrosoftDomains)$|(?i)kms|activation|licensing") {
             if ($blocked) { $level = '주의'; $why = 'Windows 업데이트·정품 인증 차단 (크랙 도구 흔적)' }
             else { $level = '위험'; $why = '마이크로소프트 주소를 다른 IP로 연결' }
@@ -284,7 +303,7 @@ function Get-RiskyExclusions {
         if ($x.Type -eq 'Process' -and $x.Value -match '(?i)powershell|cmd\.exe|wscript|cscript|mshta|rundll32|regsvr32|kms|crack') { $risky = $true }
         $x | Add-Member -NotePropertyName Risky -NotePropertyValue $risky
     }
-    return $list
+    return @($list | Where-Object { -not (Test-KmsIgnored $_.Value) })
 }
 
 function Get-IfeoHijacks {
@@ -313,7 +332,7 @@ function Get-IfeoHijacks {
             Bits = (@($g.Group | ForEach-Object { $_.Bits }) -join '·')
         }
     }
-    return @($grouped)
+    return @($grouped | Where-Object { -not (Test-KmsIgnored "$($_.Target) $($_.Value)") })
 }
 
 function Invoke-DefenderTimed([string]$Label, [scriptblock]$Action) {
@@ -428,6 +447,7 @@ function Invoke-SecurityCheck {
                     if ($seen.ContainsKey([string]$d.ThreatID)) { continue }
                     $seen[[string]$d.ThreatID] = $true
                     $info = Get-ThreatInfo $d
+                    if ($info.Name -match '^HackTool' -and (Test-KmsIgnored ($info.Name + ' ' + $info.Detail))) { continue }
                     Add-Result '백신' ("탐지: " + $info.Name) $info.Status $info.Detail $info.Fix
                 }
             }
@@ -659,6 +679,9 @@ function Invoke-SecurityCheck {
 
     # --- 시스템 변조 (KMS 크랙 등)
     Write-Section '시스템 변조 흔적 (불법 정품 인증 도구 등)'
+    if ($Script:Settings.IgnoreKms) {
+        Add-Result '시스템 변조' 'KMS 크랙 흔적 점검' '정보' '제외 중 — KMS 관련 예외·실행 가로채기·파일·예약 작업·탐지 기록을 점검과 정리에서 뺍니다.' '다시 점검하려면 메뉴 7(설정)에서 바꾸세요.'
+    }
     $Script:IfeoFindings = @(Get-IfeoHijacks)
     if ($Script:IfeoFindings.Count -eq 0) {
         Add-Result '시스템 변조' '프로그램 실행 가로채기(IFEO)' '안전' '없음'
@@ -668,7 +691,9 @@ function Invoke-SecurityCheck {
         }
     }
     $kmsFiles = @($Script:KmsPaths | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
+    if ($Script:Settings.IgnoreKms) { $kmsFiles = @() }
     $kmsSvcs  = @(Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $Script:KmsPattern -or $_.DisplayName -match $Script:KmsPattern })
+    if ($Script:Settings.IgnoreKms) { $kmsSvcs = @() }
     if ($kmsFiles.Count -eq 0 -and $kmsSvcs.Count -eq 0) {
         Add-Result '시스템 변조' 'KMS 크랙 설치 흔적' '안전' '알려진 위치에서 발견되지 않음'
     } else {
@@ -693,6 +718,7 @@ function Invoke-SecurityCheck {
         $badTasks = foreach ($t in $tasks) {
             foreach ($a in $t.Actions) {
                 $cmd = "$($a.Execute) $($a.Arguments)"
+                if ((Test-KmsIgnored "$($t.TaskName) $cmd")) { continue }
                 if ($cmd -match $Script:SuspiciousPathPattern -or $cmd -match $Script:SuspiciousCmdPattern -or $cmd -match $Script:KmsPattern -or $t.TaskName -match $Script:KmsPattern) {
                     [pscustomobject]@{ Name = $t.TaskName; Path = $t.TaskPath; Cmd = $cmd }
                 }
@@ -715,6 +741,7 @@ function Invoke-SecurityCheck {
     Write-Section '실행 중인 프로그램'
     $suspProcs = New-Object System.Collections.Generic.List[string]
     foreach ($p in ($procs | Where-Object { $_.Path } | Sort-Object Path -Unique)) {
+        if (Test-KmsIgnored $p.Path) { continue }
         if ($p.Path -match $Script:SuspiciousPathPattern -or $p.Path -match '\\AppData\\Roaming\\[^\\]+\.exe$') {
             $sig = Get-AuthenticodeSignature -FilePath $p.Path -ErrorAction SilentlyContinue
             if (-not $sig -or $sig.Status -ne 'Valid') {
@@ -956,6 +983,7 @@ function Show-Threats {
         if ($seen.ContainsKey([string]$d.ThreatID)) { continue }
         $seen[[string]$d.ThreatID] = $true
         $info = Get-ThreatInfo $d
+        if ($info.Name -match '^HackTool' -and (Test-KmsIgnored ($info.Name + ' ' + $info.Detail))) { continue }
         $color = 'Yellow'
         if ($info.Status -eq '위험') { $color = 'Red'; $activeCount++ }
         Write-Host ("  - {0}  [{1}]" -f $info.Name, $info.StatusText) -ForegroundColor $color
@@ -1116,6 +1144,7 @@ function Invoke-Hardening {
             $t = $_
             foreach ($a in $t.Actions) {
                 $cmd = "$($a.Execute) $($a.Arguments)"
+                if ((Test-KmsIgnored "$($t.TaskName) $cmd")) { continue }
                 if ($cmd -match $Script:SuspiciousPathPattern -or $cmd -match $Script:SuspiciousCmdPattern -or $cmd -match $Script:KmsPattern -or $t.TaskName -match $Script:KmsPattern) {
                     [pscustomobject]@{ Name = $t.TaskName; Path = $t.TaskPath; Cmd = $cmd }
                 }
@@ -1123,6 +1152,7 @@ function Invoke-Hardening {
         })
     }
     $kmsFiles = @($Script:KmsPaths | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
+    if ($Script:Settings.IgnoreKms) { $kmsFiles = @() }
     if ($ifeo.Count -gt 0 -or $tasks.Count -gt 0 -or $kmsFiles.Count -gt 0) {
         Write-Host ''
         Write-Host '  ▶ 불법 정품 인증(KMS 크랙)·악성코드 흔적' -ForegroundColor White
@@ -1337,6 +1367,23 @@ function Invoke-SelfUpdate {
     exit
 }
 
+function Invoke-Settings {
+    Write-Host ''
+    Write-Host '──────── 설정 ────────' -ForegroundColor Cyan
+    $state = '점검함'
+    if ($Script:Settings.IgnoreKms) { $state = '제외 (점검·정리 안 함)' }
+    Write-Host "  KMS 크랙 흔적: $state"
+    Write-Host '  (설정은 DesktopGuard.settings.json 에 저장되어 업데이트 후에도 유지됩니다)' -ForegroundColor Gray
+    $a = Read-Host '  바꿀까요? (Y/N)'
+    if ($a -match '^[Yy예]') {
+        $Script:Settings.IgnoreKms = -not $Script:Settings.IgnoreKms
+        Save-Settings
+        $state = '점검함'
+        if ($Script:Settings.IgnoreKms) { $state = '제외' }
+        Write-Host "  저장했습니다: KMS 크랙 흔적 → $state" -ForegroundColor Green
+    }
+}
+
 # ------------------------------------------------------------ 메인 메뉴
 
 function Show-Menu {
@@ -1355,6 +1402,9 @@ function Show-Menu {
     } else {
         Write-Host '   6. 프로그램 업데이트'
     }
+    $kmsState = '점검함'
+    if ($Script:Settings.IgnoreKms) { $kmsState = '제외' }
+    Write-Host ("   7. 설정 (KMS 크랙 흔적: {0})" -f $kmsState)
     Write-Host '   0. 종료'
     Write-Host ''
 }
@@ -1372,6 +1422,7 @@ while ($true) {
         '4' { Invoke-Emergency }
         '5' { Restore-Network }
         '6' { Invoke-SelfUpdate }
+        '7' { Invoke-Settings }
         '0' { exit }
         default { Write-Host '잘못된 선택입니다.' -ForegroundColor Red }
     }
