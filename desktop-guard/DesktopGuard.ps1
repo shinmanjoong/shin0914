@@ -12,7 +12,13 @@
 
 #Requires -Version 5.1
 $ErrorActionPreference = 'Continue'
-$Script:Version = '1.1.0'
+$Script:Version = '1.2.0'
+
+# 업데이트 받을 곳 (위에서부터 차례로 시도)
+$Script:UpdateSources = @(
+    'https://raw.githubusercontent.com/shinmanjoong/shin0914/claude/epic-meitner-k00bvx/desktop-guard/DesktopGuard.ps1',
+    'https://raw.githubusercontent.com/shinmanjoong/shin0914/main/desktop-guard/DesktopGuard.ps1'
+)
 
 # ------------------------------------------------------------ 관리자 권한
 
@@ -1030,6 +1036,85 @@ function Restore-Network {
     }
 }
 
+# ------------------------------------------------------------ 6. 프로그램 업데이트
+
+function Get-RemoteScript([int]$TimeoutMs = 15000) {
+    try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+    foreach ($url in $Script:UpdateSources) {
+        try {
+            $req = [Net.HttpWebRequest]::Create("$url`?t=$([DateTime]::UtcNow.Ticks)")   # 캐시 방지
+            $req.Timeout = $TimeoutMs
+            $req.ReadWriteTimeout = $TimeoutMs
+            $req.UserAgent = 'DesktopGuard-Updater'
+            $resp = $req.GetResponse()
+            $ms = New-Object IO.MemoryStream
+            $resp.GetResponseStream().CopyTo($ms)
+            $resp.Close()
+            $bytes = $ms.ToArray()
+            $text = [Text.Encoding]::UTF8.GetString($bytes).TrimStart([char]0xFEFF)
+            if ($text -match "\`$Script:Version = '(\d+\.\d+\.\d+)'") {
+                return [pscustomobject]@{ Version = [version]$Matches[1]; Bytes = $bytes; Text = $text; Url = $url }
+            }
+        } catch { }
+    }
+    return $null
+}
+
+function Test-UpdateAvailable {
+    # 시작할 때 조용히 확인 (3초 안에 응답 없으면 건너뜀)
+    $r = Get-RemoteScript -TimeoutMs 3000
+    if ($r -and $r.Version -gt [version]$Script:Version) { $Script:PendingUpdate = $r }
+}
+
+function Invoke-SelfUpdate {
+    Write-Host ''
+    Write-Host '──────── 프로그램 업데이트 ────────' -ForegroundColor Cyan
+    Write-Host "  현재 버전: v$Script:Version"
+    Write-Host '  최신 버전을 확인하는 중...' -ForegroundColor White
+    $r = Get-RemoteScript
+    if (-not $r) {
+        Write-Host '  업데이트 서버(GitHub)에 연결하지 못했습니다. 인터넷 연결을 확인하세요.' -ForegroundColor Red
+        return
+    }
+    Write-Host "  최신 버전: v$($r.Version)"
+    if ($r.Version -le [version]$Script:Version) {
+        Write-Host '  이미 최신 버전입니다.' -ForegroundColor Green
+        $Script:PendingUpdate = $null
+        return
+    }
+
+    # 받은 파일 검증: 문법 오류가 없고 이 프로그램이 맞는지 확인
+    $errs = $null
+    [Management.Automation.Language.Parser]::ParseInput($r.Text, [ref]$null, [ref]$errs) | Out-Null
+    if (@($errs).Count -gt 0 -or $r.Text -notmatch '데스크탑 가드' -or $r.Text -notmatch 'function Invoke-SecurityCheck') {
+        Write-Host '  받은 파일이 올바르지 않아 업데이트를 중단했습니다. 기존 프로그램은 그대로입니다.' -ForegroundColor Red
+        return
+    }
+
+    $ok = Read-Host "  v$Script:Version → v$($r.Version) 로 업데이트할까요? (Y/N)"
+    if ($ok -notmatch '^[Yy예]') { return }
+
+    $target = $PSCommandPath
+    $backup = "$target.v$Script:Version.bak"
+    try {
+        Copy-Item -LiteralPath $target -Destination $backup -Force -ErrorAction Stop
+        $bytes = $r.Bytes
+        if (-not ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)) {
+            $bytes = [byte[]](0xEF, 0xBB, 0xBF) + $bytes   # Windows PowerShell이 한글을 읽도록 BOM 보장
+        }
+        [IO.File]::WriteAllBytes($target, $bytes)
+    } catch {
+        Write-Host "  업데이트 실패: $($_.Exception.Message)" -ForegroundColor Red
+        if (Test-Path -LiteralPath $backup) { Copy-Item -LiteralPath $backup -Destination $target -Force -ErrorAction SilentlyContinue }
+        return
+    }
+    Write-Host "  ✔ v$($r.Version) 설치 완료 (이전 버전 백업: $(Split-Path $backup -Leaf))" -ForegroundColor Green
+    Write-Host '  새 버전으로 다시 시작합니다...' -ForegroundColor White
+    Start-Sleep -Seconds 2
+    Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$target`""
+    exit
+}
+
 # ------------------------------------------------------------ 메인 메뉴
 
 function Show-Menu {
@@ -1043,9 +1128,17 @@ function Show-Menu {
     Write-Host '   3. 보안 강화 (권장 설정 적용)'
     Write-Host '   4. 해킹 의심 시 긴급 대응'
     Write-Host '   5. 인터넷 연결 다시 켜기'
+    if ($Script:PendingUpdate) {
+        Write-Host ("   6. 프로그램 업데이트  ★ 새 버전 v{0} 있음" -f $Script:PendingUpdate.Version) -ForegroundColor Yellow
+    } else {
+        Write-Host '   6. 프로그램 업데이트'
+    }
     Write-Host '   0. 종료'
     Write-Host ''
 }
+
+Write-Host '업데이트 확인 중...' -ForegroundColor DarkGray
+Test-UpdateAvailable
 
 while ($true) {
     Show-Menu
@@ -1056,6 +1149,7 @@ while ($true) {
         '3' { Invoke-Hardening }
         '4' { Invoke-Emergency }
         '5' { Restore-Network }
+        '6' { Invoke-SelfUpdate }
         '0' { exit }
         default { Write-Host '잘못된 선택입니다.' -ForegroundColor Red }
     }
