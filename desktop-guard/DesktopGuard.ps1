@@ -13,7 +13,7 @@
 #Requires -Version 5.1
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'   # Defender 진행 막대가 한글을 깨뜨려 그리는 문제 방지 (대신 경과 시간을 직접 표시)
-$Script:Version = '1.3.0'
+$Script:Version = '1.4.0'
 
 # 업데이트 받을 곳 (위에서부터 차례로 시도)
 $Script:UpdateSources = @(
@@ -296,11 +296,24 @@ function Get-IfeoHijacks {
             $props = Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue
             foreach ($name in 'Debugger', 'VerifierDlls') {
                 $v = $props.$name
-                if ($v) { $found += [pscustomobject]@{ Target = $k.PSChildName; Name = $name; Value = [string]$v; Key = $k.PSPath; RegPath = $k.Name } }
+                if ($v) {
+                    $bits = '64비트'
+                    if ($root -match 'WOW6432Node') { $bits = '32비트' }
+                    $found += [pscustomobject]@{ Target = $k.PSChildName; Name = $name; Value = [string]$v; Key = $k.PSPath; RegPath = $k.Name; Bits = $bits }
+                }
             }
         }
     }
-    return $found
+    # 64비트·32비트 위치에 같은 설정이 있으면 하나로 묶음
+    $grouped = foreach ($g in ($found | Group-Object { "$($_.Target)|$($_.Name)|$($_.Value)" })) {
+        $first = $g.Group[0]
+        [pscustomobject]@{
+            Target = $first.Target; Name = $first.Name; Value = $first.Value
+            Keys = @($g.Group | ForEach-Object { $_.Key }); RegPaths = @($g.Group | ForEach-Object { $_.RegPath })
+            Bits = (@($g.Group | ForEach-Object { $_.Bits }) -join '·')
+        }
+    }
+    return @($grouped)
 }
 
 function Invoke-DefenderTimed([string]$Label, [scriptblock]$Action) {
@@ -651,7 +664,7 @@ function Invoke-SecurityCheck {
         Add-Result '시스템 변조' '프로그램 실행 가로채기(IFEO)' '안전' '없음'
     } else {
         foreach ($f in $Script:IfeoFindings) {
-            Add-Result '시스템 변조' ("실행 가로채기: " + $f.Target) '위험' ("{0} = {1}" -f $f.Name, $f.Value) 'Windows 프로그램이 실행될 때 다른 파일이 끼어들도록 바꿔 놓은 설정입니다. KMS 크랙과 악성코드가 자주 씁니다. 보안 강화 메뉴의 "크랙 흔적 정리"로 제거하세요(레지스트리 자동 백업).'
+            Add-Result '시스템 변조' ("실행 가로채기: " + $f.Target) '위험' ("{0} = {1} ({2} 위치)" -f $f.Name, $f.Value, $f.Bits) 'Windows 프로그램이 실행될 때 다른 파일이 끼어들도록 바꿔 놓은 설정입니다. KMS 크랙과 악성코드가 자주 씁니다. 보안 강화 메뉴의 "크랙 흔적 정리"로 제거하세요(레지스트리 자동 백업).'
         }
     }
     $kmsFiles = @($Script:KmsPaths | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
@@ -724,9 +737,11 @@ function Show-Summary {
     $danger = @($Script:Results | Where-Object { $_.상태 -eq '위험' }).Count
     $warn   = @($Script:Results | Where-Object { $_.상태 -eq '주의' }).Count
     $safe   = @($Script:Results | Where-Object { $_.상태 -eq '안전' }).Count
-    $total  = $danger + $warn + $safe
-    $score  = 100
-    if ($total -gt 0) { $score = [math]::Max(0, [int](100 - ($danger * 15) - ($warn * 5))) }
+    # 같은 원인에서 나온 항목은 한 번만 감점 (예: 시스템 변조 여러 줄 = 1건)
+    $Script:Issues = @(Get-IssueGroups)
+    $penalty = 0
+    foreach ($g in $Script:Issues) { if ($g.Status -eq '위험') { $penalty += 20 } else { $penalty += 5 } }
+    $score = [math]::Max(0, 100 - $penalty)
     $Script:Score = $score
 
     Write-Host ''
@@ -736,12 +751,54 @@ function Show-Summary {
     if ($score -lt 60) { $c = 'Red' }
     Write-Host ("  보안 점수: {0}점   (위험 {1} / 주의 {2} / 안전 {3})" -f $score, $danger, $warn, $safe) -ForegroundColor $c
     Write-Host '==================================================='
+    if ($Script:Issues.Count -gt 0) {
+        Write-Host '  지금 할 일 (중요한 순서):' -ForegroundColor White
+        $n = 0
+        foreach ($g in $Script:Issues) {
+            $n++
+            $cl = 'Yellow'
+            if ($g.Status -eq '위험') { $cl = 'Red' }
+            Write-Host ("   {0}. {1} — {2}" -f $n, $g.Title, $g.Action) -ForegroundColor $cl
+        }
+    }
     $path = Save-Report
     if ($path) {
         Write-Host "  보고서 저장: $path" -ForegroundColor Cyan
         $open = Read-Host '  보고서를 지금 열까요? (Y/N)'
         if ($open -match '^[Yy예]') { Start-Process $path }
     }
+}
+
+function Get-IssueGroups {
+    $order = @{ '위험' = 0; '주의' = 1 }
+    $bad = @($Script:Results | Where-Object { $_.상태 -in '위험', '주의' })
+    $groups = $bad | Group-Object {
+        if ($_.분류 -eq '시스템 변조') { '시스템 변조' } else { "$($_.분류)|$($_.항목 -replace ':.*$', '')" }
+    }
+    $list = foreach ($g in $groups) {
+        $worst = '주의'
+        if (@($g.Group | Where-Object { $_.상태 -eq '위험' }).Count -gt 0) { $worst = '위험' }
+        $top = @($g.Group | Sort-Object { $order[$_.상태] })[0]
+        $title = $top.항목 -replace ':.*$', ''
+        if ($g.Name -eq '시스템 변조') { $title = '불법 정품 인증(KMS 크랙) 흔적' }
+        if ($g.Count -gt 1) { $title += " ($($g.Count)건)" }
+        # 조치 문장 중 "메뉴"가 들어간 실행 문장을 우선, 없으면 첫 문장
+        $sentences = @($top.조치 -split '(?<=[.다요])\s+' | Where-Object { $_ })
+        $action = @($sentences | Where-Object { $_ -match '메뉴' })[0]
+        if (-not $action) { $action = $sentences[0] }
+        switch -Regex ($g.Name) {
+            '^시스템 변조$'      { $action = '보안 강화(3번) → "크랙 흔적 정리"에서 Y를 누르세요.' }
+            '\|검사 예외 목록$'  { $action = '보안 강화(3번) → 검사 예외 단계에서 R(⚠ 위험 항목 삭제)을 누르세요.' }
+            '\|탐지$' {
+                if ($worst -eq '위험') { $action = '백신(2번) → 5번에서 남은 위협을 제거하고 전체 검사를 하세요.' }
+                else { $action = '모두 격리되었습니다. 남은 크랙 파일·폴더를 지우고 백신(2번) → 3번 전체 검사로 재확인하세요.' }
+            }
+            '\|원격 제어$'       { $action = '직접 설치해 쓰는 프로그램이면 그대로 두고, 모르는 프로그램이면 삭제하세요.' }
+            '\|hosts 변조$'      { $action = '보안 강화(3번) → "hosts 정리"에서 Y를 누르세요.' }
+        }
+        [pscustomobject]@{ Status = $worst; Title = $title; Action = $action }
+    }
+    return @($list | Sort-Object { $order[$_.Status] })
 }
 
 # ------------------------------------------------------------ HTML 보고서
@@ -760,6 +817,17 @@ function Save-Report {
         $cls = @{ '위험' = 'd'; '주의' = 'w'; '안전' = 's'; '정보' = 'i' }[$_.상태]
         "<tr><td><span class='b $cls'>$($_.상태)</span></td><td>$(ConvertTo-Html-Safe $_.분류)</td><td><b>$(ConvertTo-Html-Safe $_.항목)</b><div class='m'>$(ConvertTo-Html-Safe $_.내용)</div></td><td>$(ConvertTo-Html-Safe $_.조치)</td></tr>"
     }) -join "`n"
+    $todo = ''
+    if (@($Script:Issues).Count -gt 0) {
+        $items = ($Script:Issues | ForEach-Object {
+            $cls = 'w'
+            if ($_.Status -eq '위험') { $cls = 'd' }
+            "<li><span class='b $cls'>$($_.Status)</span> <b>$(ConvertTo-Html-Safe $_.Title)</b> — $(ConvertTo-Html-Safe $_.Action)</li>"
+        }) -join "`n"
+        $todo = "<div class='todo'><h2>지금 할 일 (중요한 순서)</h2><ol>$items</ol></div>"
+    } else {
+        $todo = "<div class='todo'><h2>✔ 조치할 문제가 없습니다</h2></div>"
+    }
     $html = @"
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>보안 점검 보고서</title>
 <style>
@@ -770,11 +838,13 @@ table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d1d9
 th,td{padding:10px 12px;border-bottom:1px solid #eaeef2;text-align:left;vertical-align:top;font-size:14px}
 th{background:#f0f3f6}.m{color:#59636e;margin-top:4px;word-break:break-all}
 .b{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+.todo{background:#fff;border:1px solid #d1d9e0;border-radius:8px;padding:8px 20px 12px;margin-bottom:20px}.todo h2{font-size:18px}.todo li{margin:8px 0;line-height:1.6}
 .d{background:#ffebe9;color:#cf222e}.w{background:#fff8c5;color:#9a6700}.s{background:#dafbe1;color:#1a7f37}.i{background:#eaeef2;color:#59636e}
 </style></head><body>
 <h1>보안 점검 보고서</h1>
 <div class="sub">$(Get-Date -Format 'yyyy-MM-dd HH:mm') · $(ConvertTo-Html-Safe $env:COMPUTERNAME) · 데스크탑 가드 v$Script:Version</div>
 <div class="score">$Script:Score 점</div>
+$todo
 <table><tr><th style="width:70px">상태</th><th style="width:90px">분류</th><th>항목 / 내용</th><th style="width:35%">권장 조치</th></tr>
 $rows
 </table></body></html>
@@ -1063,10 +1133,12 @@ function Invoke-Hardening {
             $desk = [Environment]::GetFolderPath('Desktop')
             foreach ($f in $ifeo) {
                 try {
-                    $bk = Join-Path $desk ("IFEO_백업_{0}_{1:yyyyMMdd_HHmmss}.reg" -f $f.Target, (Get-Date))
-                    reg.exe export ($f.RegPath) $bk /y | Out-Null
-                    Remove-ItemProperty -LiteralPath $f.Key -Name $f.Name -ErrorAction Stop
-                    if ($f.Name -eq 'VerifierDlls') { Remove-ItemProperty -LiteralPath $f.Key -Name GlobalFlag -ErrorAction SilentlyContinue }
+                    for ($i = 0; $i -lt $f.Keys.Count; $i++) {
+                        $bk = Join-Path $desk ("IFEO_백업_{0}_{1}_{2:yyyyMMdd_HHmmss}.reg" -f $f.Target, $i, (Get-Date))
+                        reg.exe export ($f.RegPaths[$i]) $bk /y | Out-Null
+                        Remove-ItemProperty -LiteralPath $f.Keys[$i] -Name $f.Name -ErrorAction Stop
+                        if ($f.Name -eq 'VerifierDlls') { Remove-ItemProperty -LiteralPath $f.Keys[$i] -Name GlobalFlag -ErrorAction SilentlyContinue }
+                    }
                     $applied.Add("실행 가로채기 삭제: $($f.Target)")
                 } catch { Write-Host "    삭제 실패: $($f.Target) — $($_.Exception.Message)" -ForegroundColor Red }
             }
