@@ -108,3 +108,21 @@
 ### pin-16-kpop-concert
 - 제목: `Your First K-Pop Concert: Lightsticks, Fanchants and Tickets`
 - 설명: `How lightsticks sync with the show, how fanchants work, how to get tickets and the etiquette to know before your first K-pop concert. #kpop #kpopconcert #lightstick #kpopfan #korea`
+
+## 3. 실사 사진 핀 (2026-12-21 교체)
+pin-07 ~ pin-16을 **위쪽 실제 사진 + 아래쪽 제목** 디자인으로 다시 만들었다. 사진은 모두 위키미디어 공용의 자유 라이선스 사진이며, 출처는 핀 이미지 오른쪽 아래에 표기했다.
+
+| 핀 | 사진 | 작가 | 라이선스 |
+|---|---|---|---|
+| 07 | [Patjuk.jpg](https://commons.wikimedia.org/wiki/File:Patjuk.jpg) | wizdata | CC0 |
+| 08 | [Myeongdong Crowd at Christmas, Seoul](https://commons.wikimedia.org/wiki/File:Myeongdong_Crowd_at_Christmas,_Seoul.jpg) | Ken Eckert | CC BY-SA 4.0 |
+| 09 | [Bosingak Bell Pavilion, Seoul (3)](https://commons.wikimedia.org/wiki/File:Bosingak_Bell_Pavilion,_Seoul_(3)_(27257575928).jpg) | Richard Mortel | CC BY 2.0 |
+| 10 | [Sunrise with Seongsan Ilchulbong](https://commons.wikimedia.org/wiki/File:Sunrise_with_Seongsan_Ilchulbong.jpg) | Sukkim1996 | CC BY-SA 4.0 |
+| 11 | [Dol.jpg](https://commons.wikimedia.org/wiki/File:Dol.jpg) | Jamsong | CC BY-SA 3.0 |
+| 12 | [Bungeo ppang-Corée du Sud](https://commons.wikimedia.org/wiki/File:Bungeo_ppang-Cor%C3%A9e_du_Sud.JPG) | Joriola | CC BY-SA 3.0 |
+| 13 | [Gimjang in Gaemi Village](https://commons.wikimedia.org/wiki/File:Gimjang_in_Gaemi_Village,_1_December_2012.jpg) | USAG-Humphreys | CC BY 2.0 |
+| 14 | [24 hours Ramyeon convenience store](https://commons.wikimedia.org/wiki/File:24_hours_Ramyeon_Ramen_convenience_store_(South_Korea).jpg) | lazy fri13th | CC BY 2.0 |
+| 15 | [Jajangmyeon (mixed)](https://commons.wikimedia.org/wiki/File:Jajangmyeon_(mixed).jpg) | 최광모 (Choi Kwang-mo) | CC0 |
+| 16 | [Btsthewingstour.jpg](https://commons.wikimedia.org/wiki/File:Btsthewingstour.jpg) | Manudesu | CC BY-SA 4.0 |
+
+블로거 글에 넣을 때는 이미 넣은 예전 핀 이미지(07, 08)를 지우고 새 이미지로 바꾼다. 대체 텍스트와 검색 설명은 그대로 쓴다.
