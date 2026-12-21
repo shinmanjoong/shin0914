@@ -9,3 +9,7 @@ local.properties
 
 # E-book sources and builds: paid content, keep out of this public repo
 ebook/
+
+# AI bridge: API keys and generated results
+ai-bridge/.env
+ai-bridge/results/

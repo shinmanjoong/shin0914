@@ -1,0 +1,212 @@
+{
+  "name": "ChatGPT 초안 → Claude 검토",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "수동 실행",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2",
+      "name": "요청 입력",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "task",
+              "type": "string",
+              "value": "사주 전자책 소개문을 300자로 써줘"
+            },
+            {
+              "id": "a2",
+              "name": "openai_model",
+              "type": "string",
+              "value": "gpt-6.2-sol"
+            },
+            {
+              "id": "a3",
+              "name": "claude_model",
+              "type": "string",
+              "value": "claude-sonnet-5-5"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3",
+      "name": "ChatGPT 초안",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.openai_model, instructions: '한국어로 답하세요.', input: $json.task }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "4",
+      "name": "초안 추출",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "draft",
+              "type": "string",
+              "value": "={{ $json.output.filter(o => o.type === 'message').flatMap(o => o.content).filter(c => c.type === 'output_text').map(c => c.text).join('') }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5",
+      "name": "Claude 검토",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('요청 입력').item.json.claude_model, max_tokens: 4096, system: '당신은 꼼꼼한 한국어 편집자입니다. 초안의 오류와 개선점 3~5개를 정리한 뒤 \"## 최종본\" 아래 고친 전체 글을 제시하세요.', messages: [{ role: 'user', content: '## 원래 요청\\n' + $('요청 입력').item.json.task + '\\n\\n## ChatGPT 초안\\n' + $json.draft }] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "6",
+      "name": "결과",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "draft",
+              "type": "string",
+              "value": "={{ $('초안 추출').item.json.draft }}"
+            },
+            {
+              "id": "c2",
+              "name": "review",
+              "type": "string",
+              "value": "={{ $json.content.filter(c => c.type === 'text').map(c => c.text).join('') }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "수동 실행": {
+      "main": [
+        [
+          {
+            "node": "요청 입력",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "요청 입력": {
+      "main": [
+        [
+          {
+            "node": "ChatGPT 초안",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ChatGPT 초안": {
+      "main": [
+        [
+          {
+            "node": "초안 추출",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "초안 추출": {
+      "main": [
+        [
+          {
+            "node": "Claude 검토",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude 검토": {
+      "main": [
+        [
+          {
+            "node": "결과",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
