@@ -49,3 +49,62 @@
 ### pin-06-kpop-words
 - 제목: `K-Pop Fan Words You'll Keep Running Into (and What They Actually Mean)`
 - 설명: `Bias, maknae, comeback, daesang, lightstick: a plain-English guide to the K-pop words new fans see everywhere, plus why December is award season. #kpop #kpopfan #kpopwords #learnkorean #kpopstan`
+
+---
+
+# 새 핀 10개 (2026-12-21)
+
+⚠️ **각 글의 공개일(오전 9시) 이후에만** 올리세요. 그 전에는 링크가 열리지 않습니다. 하루 1~2개씩 올리는 것이 좋습니다.
+
+| 파일 | 보드 | 링크 | 올릴 날 |
+|---|---|---|---|
+| pin-07-dongji.png | Korean Culture & Traditions | https://thekoreaplus.blogspot.com/2026/12/why-koreans-eat-red-bean-porridge-on.html | 12/22 |
+| pin-08-christmas.png | Korean Culture & Traditions | https://thekoreaplus.blogspot.com/2026/12/christmas-in-korea-why-its-holiday-for.html | 12/23 |
+| pin-09-bosingak.png | Korean Culture & Traditions | https://thekoreaplus.blogspot.com/2026/12/seouls-new-years-eve-bell-what-happens.html | 12/26 |
+| pin-10-haedoji.png | Korean Culture & Traditions | https://thekoreaplus.blogspot.com/2026/12/haedoji-why-koreans-chase-first-sunrise.html | 12/28 |
+| pin-11-korean-age.png | Korean Culture & Traditions | https://thekoreaplus.blogspot.com/2026/12/korean-age-explained-why-koreans-used.html | 12/30 |
+| pin-12-street-snacks.png | Korean Food & Recipes | https://thekoreaplus.blogspot.com/2027/01/korean-winter-street-food-bungeoppang.html | 1/2 |
+| pin-13-kimjang.png | Korean Food & Recipes | https://thekoreaplus.blogspot.com/2027/01/kimjang-how-korean-families-make.html | 1/5 |
+| pin-14-convenience-store.png | Korean Food & Recipes | https://thekoreaplus.blogspot.com/2027/01/korean-convenience-store-food-what-to.html | 1/8 |
+| pin-15-kdrama-food.png | K-Drama & K-Pop | https://thekoreaplus.blogspot.com/2027/01/k-drama-food-scenes-explained-ramyeon.html | 1/11 |
+| pin-16-kpop-concert.png | K-Drama & K-Pop | https://thekoreaplus.blogspot.com/2027/01/your-first-k-pop-concert-lightsticks.html | 1/14 |
+
+### pin-07-dongji
+- 제목: `Why Koreans Eat Red Bean Porridge on the Winter Solstice (Dongji)`
+- 설명: `On Dongji, the longest night of the year, Koreans eat patjuk: red bean porridge with chewy rice balls. Why red beans, why it was called "little New Year," and a simple way to make it at home. #koreanfood #wintersolstice #koreanculture #patjuk #korea`
+
+### pin-08-christmas
+- 제목: `Christmas in Korea: Why It's a Holiday for Couples (and Cake)`
+- 설명: `Christmas is a public holiday in Korea, but it's mostly about couples, Christmas cake and city lights. How Koreans spend it and where to see the lights in Seoul. #christmasinkorea #seoul #koreanculture #koreatravel #christmas`
+
+### pin-09-bosingak
+- 제목: `Seoul's New Year's Eve Bell: 33 Strikes at Bosingak`
+- 설명: `Seoul rings in the new year with a bell, struck 33 times at midnight at Bosingak. The history behind it, who rings it, and tips if you want to go. #seoul #newyearseve #koreatravel #koreanculture #korea`
+
+### pin-10-haedoji
+- 제목: `Haedoji: Why Koreans Chase the First Sunrise of the New Year`
+- 설명: `Many Koreans travel through the night to see the first sunrise of the year and make a wish. The famous spots on the east coast and Jeju, and what to bring. #koreatravel #newyear #sunrise #koreanculture #jeju`
+
+### pin-11-korean-age
+- 제목: `Korean Age Explained: Why Koreans Used to Be a Year or Two Older`
+- 설명: `How "Korean age" worked, what changed with the 2023 law, and why age still decides how Koreans talk to each other. #koreanage #learnkorean #koreanculture #korea #koreanlanguage`
+
+### pin-12-street-snacks
+- 제목: `Korean Winter Street Food: Bungeoppang, Hotteok and More`
+- 설명: `Fish-shaped bungeoppang, syrupy hotteok, fish cake skewers and roasted sweet potatoes: the Korean street snacks that only show up when it gets cold. #koreanstreetfood #koreanfood #hotteok #bungeoppang #koreatravel`
+
+### pin-13-kimjang
+- 제목: `Kimjang: How Korean Families Make a Winter's Worth of Kimchi`
+- 설명: `Kimjang is the Korean tradition of making kimchi together before winter, on UNESCO's heritage list. How it works, the kinds of kimchi made, and the bossam that comes after. #kimchi #kimjang #koreanfood #koreanrecipes #koreanculture`
+
+### pin-14-convenience-store
+- 제목: `Korean Convenience Store Food: What to Buy and How It Works`
+- 설명: `Triangle gimbap, cup ramyeon, banana milk, dosirak and 2+1 deals: how to eat well at a Korean convenience store, plus everything else they do. #koreanfood #koreatravel #conveniencestore #seoul #koreansnacks`
+
+### pin-15-kdrama-food
+- 제목: `K-Drama Food Scenes Explained: Ramyeon, Soju, Chimaek and More`
+- 설명: `Why "want to eat ramyeon?" isn't about noodles, why characters drink alone in tent bars, and what "have you eaten?" really means. #kdrama #koreandrama #koreanfood #kdramalover #chimaek`
+
+### pin-16-kpop-concert
+- 제목: `Your First K-Pop Concert: Lightsticks, Fanchants and Tickets`
+- 설명: `How lightsticks sync with the show, how fanchants work, how to get tickets and the etiquette to know before your first K-pop concert. #kpop #kpopconcert #lightstick #kpopfan #korea`
