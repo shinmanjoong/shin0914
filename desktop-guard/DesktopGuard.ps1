@@ -12,7 +12,8 @@
 
 #Requires -Version 5.1
 $ErrorActionPreference = 'Continue'
-$Script:Version = '1.2.0'
+$ProgressPreference = 'SilentlyContinue'   # Defender 진행 막대가 한글을 깨뜨려 그리는 문제 방지 (대신 경과 시간을 직접 표시)
+$Script:Version = '1.3.0'
 
 # 업데이트 받을 곳 (위에서부터 차례로 시도)
 $Script:UpdateSources = @(
@@ -134,7 +135,17 @@ $Script:KnownDns = @{
 }
 
 # 금융·포털·백신·마이크로소프트 주소 (hosts 변조 판정용)
-$Script:FinanceDomains = 'kbstar\.com|shinhan\.com|wooribank\.com|kebhana\.com|hanabank\.com|nonghyup\.com|nhbank\.com|ibk\.co\.kr|kakaobank\.com|toss\.im|tossbank\.com|kdb\.co\.kr|busanbank\.co\.kr|knbank\.co\.kr|dgb\.co\.kr|kjbank\.com|jbbank\.co\.kr|epostbank\.go\.kr|kfcc\.co\.kr|cu\.co\.kr|suhyup-bank\.com|standardchartered\.co\.kr|citibank\.co\.kr|kbanknow\.com|naver\.com|daum\.net|kakao\.com|google\.com|gmail\.com|paypal\.com|nate\.com'
+$Script:BankDomains = 'kbstar\.com|shinhan\.com|wooribank\.com|kebhana\.com|hanabank\.com|nonghyup\.com|nhbank\.com|ibk\.co\.kr|kakaobank\.com|toss\.im|tossbank\.com|kdb\.co\.kr|busanbank\.co\.kr|knbank\.co\.kr|dgb\.co\.kr|kjbank\.com|jbbank\.co\.kr|epostbank\.go\.kr|kfcc\.co\.kr|cu\.co\.kr|suhyup-bank\.com|standardchartered\.co\.kr|citibank\.co\.kr|kbanknow\.com|paypal\.com|kbcard\.com|shinhancard\.com|samsungcard\.com|hyundaicard\.com|lottecard\.co\.kr'
+$Script:PortalDomains = 'naver\.com|daum\.net|kakao\.com|google\.com|gmail\.com|nate\.com|youtube\.com'
+
+# KMS 크랙(불법 정품 인증) 도구가 남기는 흔적
+$Script:KmsPattern = '(?i)kms|autopico|kmspico|aact|SppExtComObj|SECOH-QAD|KMSELDI|Service_KMS|activator'
+$Script:KmsPaths = @(
+    "$env:SystemRoot\System32\SppExtComObjHook.dll", "$env:SystemRoot\System32\SppExtComObjPatcher.exe",
+    "$env:SystemRoot\SysWOW64\SppExtComObjHook.dll", "$env:SystemRoot\SECOH-QAD.exe", "$env:SystemRoot\SECOH-QAD.dll",
+    "$env:SystemRoot\KMSAutoS", "$env:SystemRoot\AAct_Tools", "$env:ProgramData\KMSAutoS", "$env:ProgramData\KMSAuto",
+    "$env:ProgramFiles\KMSpico", "${env:ProgramFiles(x86)}\KMSpico", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\KMSpico"
+)
 $Script:SecurityDomains = 'ahnlab\.com|estsecurity\.com|alyac\.com|avast\.com|avg\.com|kaspersky\.com|eset\.com|mcafee\.com|norton\.com|symantec\.com|bitdefender\.com|malwarebytes\.com|virustotal\.com'
 $Script:MicrosoftDomains = 'microsoft\.com|windowsupdate\.com|windows\.com|msftncsi\.com|live\.com|office\.com|office365\.com|microsoftonline\.com|msocsp\.com|mp\.microsoft\.com'
 
@@ -203,11 +214,20 @@ function Get-ThreatInfo($Detection) {
     return [pscustomobject]@{ Name = $name; Kind = $kind; StatusText = $statusText; Status = $status; Detail = $detail; Fix = ($fix -join ' ') }
 }
 
-function Get-HostsFindings {
+function Read-HostsText {
+    # UTF-8(BOM 유무) → 실패하면 한국어 ANSI(CP949) 순서로 해석
     $path = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
+    $bytes = [IO.File]::ReadAllBytes($path)
+    try { $text = (New-Object Text.UTF8Encoding($false, $true)).GetString($bytes) }
+    catch {
+        try { $text = [Text.Encoding]::GetEncoding(949).GetString($bytes) } catch { $text = [Text.Encoding]::Default.GetString($bytes) }
+    }
+    return $text.TrimStart([char]0xFEFF)
+}
+
+function Get-HostsFindings {
     $text = ''
-    try { $text = [IO.File]::ReadAllText($path) } catch { return @() }   # BOM 자동 인식 (UTF-8 기본)
-    $text = $text.TrimStart([char]0xFEFF)
+    try { $text = Read-HostsText } catch { return @() }
     $out = New-Object System.Collections.Generic.List[object]
     foreach ($raw in ($text -split "`r?`n")) {
         $line = ($raw -replace '#.*$', '').Trim()
@@ -216,17 +236,24 @@ function Get-HostsFindings {
         $ip = $parts[0]
         $hosts = @($parts | Select-Object -Skip 1)
         $blocked = ($ip -match '^(127\.|0\.0\.0\.0$|::1?$)')
-        $level = '정보'; $why = '외부 IP로 연결'
+        $level = '정보'; $why = '외부 IP로 연결'; $broken = $false
+        $tmp = $null
 
-        if ($hosts.Count -eq 0) {
+        if (-not [Net.IPAddress]::TryParse($ip, [ref]$tmp)) {
+            $level = '정보'; $broken = $true
+            $why = '깨진 줄 — 주석 기호(#)가 깨진 흔적. Windows가 무시하므로 무해 (보안 강화 메뉴에서 정리 가능)'
+        } elseif ($hosts.Count -eq 0) {
             $level = '주의'; $why = '형식이 잘못된 줄'
         } elseif (@($hosts | Where-Object { $_ -notmatch '^(localhost|localhost\.localdomain|ip6-localhost|ip6-loopback)$' }).Count -eq 0) {
             continue   # 기본 localhost 항목
         } elseif (@($hosts | Where-Object { $_ -notmatch '(?i)(^|\.)docker\.internal$' }).Count -eq 0) {
             $level = '정보'; $why = '정상 (Docker Desktop이 추가한 항목)'
-        } elseif ($hosts -match "(?i)(^|\.)($Script:FinanceDomains)$") {
-            if ($blocked) { $level = '주의'; $why = '금융·포털 사이트 접속이 차단됨' }
-            else { $level = '위험'; $why = '파밍 의심: 금융·포털 주소를 다른 IP로 연결' }
+        } elseif ($hosts -match "(?i)(^|\.)($Script:BankDomains)$") {
+            if ($blocked) { $level = '주의'; $why = '은행·카드사 사이트 접속이 차단됨' }
+            else { $level = '위험'; $why = '파밍 의심: 은행 주소를 다른 IP로 연결' }
+        } elseif ($hosts -match "(?i)(^|\.)($Script:PortalDomains)$") {
+            if ($blocked) { $level = '정보'; $why = '포털 광고·추적 주소 차단 (카카오톡·포털 광고 제거용으로 흔히 추가)' }
+            else { $level = '위험'; $why = '파밍 의심: 포털 주소를 다른 IP로 연결' }
         } elseif ($hosts -match "(?i)(^|\.)($Script:SecurityDomains)$") {
             $level = '위험'; $why = '백신 사이트·업데이트 차단 (악성코드 흔적)'
         } elseif ($hosts -match "(?i)(^|\.)($Script:MicrosoftDomains)$|(?i)kms|activation|licensing") {
@@ -239,7 +266,7 @@ function Get-HostsFindings {
         } else {
             $level = '주의'; $why = '외부 IP로 연결 — 직접 추가한 것이 아니면 확인 필요'
         }
-        $out.Add([pscustomobject]@{ Raw = $raw.Trim(); Ip = $ip; Hosts = ($hosts -join ' '); Level = $level; Why = $why })
+        $out.Add([pscustomobject]@{ Raw = $raw.Trim(); Ip = $ip; Hosts = ($hosts -join ' '); Level = $level; Why = $why; Broken = $broken })
     }
     return $out
 }
@@ -252,12 +279,50 @@ function Get-RiskyExclusions {
     foreach ($e in @($pref.ExclusionExtension)) { if ($e -and $e -notmatch '^N/A') { $list += [pscustomobject]@{ Type = 'Extension'; Value = $e } } }
     foreach ($x in $list) {
         $risky = $false
-        if ($x.Type -eq 'Path' -and $x.Value -match '(?i)^[a-z]:\\?$|\\Temp\b|\\AppData\\|\\Users\\Public|\\Downloads|\\ProgramData\\?$|\\Windows\\?$|\\System32|kms|crack|keygen|activ') { $risky = $true }
+        if ($x.Type -eq 'Path' -and $x.Value -match '(?i)^[a-z]:\\?$|\\Temp\b|\\AppData\\|\\Users\\Public|\\Downloads|\\ProgramData\\?$|\\Windows\\?$|\\System32|kms|crack|keygen|activ|SppExtComObj|SECOH') { $risky = $true }
         if ($x.Type -eq 'Extension' -and $x.Value -match '(?i)^\.?(exe|dll|scr|ps1|bat|cmd|vbs|js|com|msi)$') { $risky = $true }
         if ($x.Type -eq 'Process' -and $x.Value -match '(?i)powershell|cmd\.exe|wscript|cscript|mshta|rundll32|regsvr32|kms|crack') { $risky = $true }
         $x | Add-Member -NotePropertyName Risky -NotePropertyValue $risky
     }
     return $list
+}
+
+function Get-IfeoHijacks {
+    $found = @()
+    $roots = @('HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options',
+               'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows NT\CurrentVersion\Image File Execution Options')
+    foreach ($root in $roots) {
+        foreach ($k in @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue)) {
+            $props = Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue
+            foreach ($name in 'Debugger', 'VerifierDlls') {
+                $v = $props.$name
+                if ($v) { $found += [pscustomobject]@{ Target = $k.PSChildName; Name = $name; Value = [string]$v; Key = $k.PSPath; RegPath = $k.Name } }
+            }
+        }
+    }
+    return $found
+}
+
+function Invoke-DefenderTimed([string]$Label, [scriptblock]$Action) {
+    # Defender 명령을 백그라운드 작업으로 돌리고 경과 시간을 한 줄로 표시 (진행 막대 깨짐 방지)
+    $job = $null
+    try { $job = & $Action $true } catch { $job = $null }
+    if (-not $job) { & $Action $false; return }   # -AsJob 미지원 시 일반 실행
+    $start = Get-Date
+    while ($job.State -in 'NotStarted', 'Running') {
+        Write-Host -NoNewline ("`r  {0}... 경과 {1:hh\:mm\:ss}   " -f $Label, ((Get-Date) - $start))
+        Start-Sleep -Milliseconds 1000
+    }
+    Write-Host ''
+    $errs = $null
+    Receive-Job -Job $job -ErrorAction SilentlyContinue -ErrorVariable errs | Out-Null
+    $state = $job.State
+    Remove-Job -Job $job -Force -ErrorAction SilentlyContinue
+    if ($state -eq 'Failed' -or @($errs).Count -gt 0) {
+        $msg = '알 수 없는 오류'
+        if (@($errs).Count -gt 0) { $msg = [string]$errs[0] }
+        throw $msg
+    }
 }
 
 # ------------------------------------------------------------ 1. 보안 점검
@@ -541,7 +606,9 @@ function Invoke-SecurityCheck {
         if ($ok.Count -gt 0) {
             $st = '안전'
             if ($bad.Count -gt 0) { $st = '정보' }
-            $summary = ($ok | Select-Object -First 6 | ForEach-Object { "{0} {1} ({2})" -f $_.Ip, $_.Hosts, $_.Why }) -join ' / '
+            $summary = ($ok | Select-Object -First 6 | ForEach-Object {
+                if ($_.Broken) { "[{0}] ({1})" -f $_.Raw, $_.Why } else { "{0} {1} ({2})" -f $_.Ip, $_.Hosts, $_.Why }
+            }) -join ' / '
             Add-Result '인터넷' ("hosts 파일 (정상 항목 {0}개)" -f $ok.Count) $st $summary
         }
     }
@@ -577,6 +644,25 @@ function Invoke-SecurityCheck {
         Add-Result '인터넷' '파일 확장자 표시' '주의' '숨겨져 있음 — 위장 실행 파일을 구별하기 어려움' '보안 강화 메뉴에서 켜세요.'
     }
 
+    # --- 시스템 변조 (KMS 크랙 등)
+    Write-Section '시스템 변조 흔적 (불법 정품 인증 도구 등)'
+    $Script:IfeoFindings = @(Get-IfeoHijacks)
+    if ($Script:IfeoFindings.Count -eq 0) {
+        Add-Result '시스템 변조' '프로그램 실행 가로채기(IFEO)' '안전' '없음'
+    } else {
+        foreach ($f in $Script:IfeoFindings) {
+            Add-Result '시스템 변조' ("실행 가로채기: " + $f.Target) '위험' ("{0} = {1}" -f $f.Name, $f.Value) 'Windows 프로그램이 실행될 때 다른 파일이 끼어들도록 바꿔 놓은 설정입니다. KMS 크랙과 악성코드가 자주 씁니다. 보안 강화 메뉴의 "크랙 흔적 정리"로 제거하세요(레지스트리 자동 백업).'
+        }
+    }
+    $kmsFiles = @($Script:KmsPaths | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
+    $kmsSvcs  = @(Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $Script:KmsPattern -or $_.DisplayName -match $Script:KmsPattern })
+    if ($kmsFiles.Count -eq 0 -and $kmsSvcs.Count -eq 0) {
+        Add-Result '시스템 변조' 'KMS 크랙 설치 흔적' '안전' '알려진 위치에서 발견되지 않음'
+    } else {
+        $items = @($kmsFiles) + @($kmsSvcs | ForEach-Object { "서비스: $($_.Name)" })
+        Add-Result '시스템 변조' 'KMS 크랙 설치 흔적' '위험' ($items -join ' / ') '불법 정품 인증 도구가 시스템 폴더에 남긴 파일입니다. 보안 강화 메뉴의 "크랙 흔적 정리"에서 백신 예외를 지우고 이 위치를 검사하세요. 정리 후에는 Windows·Office 정품 인증이 풀릴 수 있습니다.'
+    }
+
     # --- 시작 프로그램·예약 작업
     Write-Section '자동 실행 항목 (악성코드 상주 위치)'
     $startup = @()
@@ -594,19 +680,20 @@ function Invoke-SecurityCheck {
         $badTasks = foreach ($t in $tasks) {
             foreach ($a in $t.Actions) {
                 $cmd = "$($a.Execute) $($a.Arguments)"
-                if ($cmd -match $Script:SuspiciousPathPattern -or $cmd -match $Script:SuspiciousCmdPattern) {
-                    [pscustomobject]@{ Name = $t.TaskName; Cmd = $cmd }
+                if ($cmd -match $Script:SuspiciousPathPattern -or $cmd -match $Script:SuspiciousCmdPattern -or $cmd -match $Script:KmsPattern -or $t.TaskName -match $Script:KmsPattern) {
+                    [pscustomobject]@{ Name = $t.TaskName; Path = $t.TaskPath; Cmd = $cmd }
                 }
             }
         }
         $badTasks = @($badTasks)
+        $Script:BadTasks = $badTasks
         if ($badTasks.Count -eq 0) {
             Add-Result '자동 실행' '예약 작업' '안전' ("{0}개 확인, 의심 항목 없음" -f @($tasks).Count)
         } else {
             foreach ($b in $badTasks) {
                 $cmdShort = $b.Cmd
                 if ($cmdShort.Length -gt 160) { $cmdShort = $cmdShort.Substring(0, 160) + '…' }
-                Add-Result '자동 실행' ("예약 작업: " + $b.Name) '위험' $cmdShort '모르는 작업이면 작업 스케줄러에서 사용 안 함 후 전체 검사하세요.'
+                Add-Result '자동 실행' ("예약 작업: " + $b.Name) '위험' $cmdShort '모르는 작업이면 보안 강화 메뉴에서 사용 안 함으로 바꾼 뒤 전체 검사하세요.'
             }
         }
     } catch { }
@@ -734,7 +821,7 @@ function Invoke-AntivirusMenu {
         switch ($c) {
             '1' {
                 Write-Host '  업데이트 중...' -ForegroundColor White
-                try { Update-MpSignature -ErrorAction Stop; Write-Host '  완료: 최신 백신 정의가 적용됐습니다.' -ForegroundColor Green }
+                try { Invoke-DefenderTimed '백신 정의 업데이트 중' { param($j) if ($j) { Update-MpSignature -AsJob -ErrorAction Stop } else { Update-MpSignature -ErrorAction Stop } }; Write-Host '  완료: 최신 백신 정의가 적용됐습니다.' -ForegroundColor Green }
                 catch { Write-Host "  실패: $($_.Exception.Message) (인터넷 연결 확인)" -ForegroundColor Red }
             }
             '2' { Invoke-Scan 'QuickScan' }
@@ -761,13 +848,17 @@ function Invoke-AntivirusMenu {
 
 function Invoke-Scan([string]$Type, [string]$Path = '') {
     Write-Host '  검사 전 백신 정의를 업데이트합니다...' -ForegroundColor White
-    try { Update-MpSignature -ErrorAction Stop } catch { Write-Host '  (업데이트 실패 — 기존 정의로 검사합니다)' -ForegroundColor Yellow }
+    try { Invoke-DefenderTimed '백신 정의 업데이트 중' { param($j) if ($j) { Update-MpSignature -AsJob -ErrorAction Stop } else { Update-MpSignature -ErrorAction Stop } } } catch { Write-Host '  (업데이트 실패 — 기존 정의로 검사합니다)' -ForegroundColor Yellow }
     $before = @(Get-MpThreatDetection -ErrorAction SilentlyContinue).Count
     $start = Get-Date
-    Write-Host ("  검사 중입니다... 창을 닫지 마세요. (시작 {0:HH:mm})" -f $start) -ForegroundColor White
+    Write-Host ("  검사를 시작합니다 ({0:HH:mm}). 창을 닫지 마세요." -f $start) -ForegroundColor White
     try {
-        if ($Type -eq 'CustomScan') { Start-MpScan -ScanType CustomScan -ScanPath $Path -ErrorAction Stop }
-        else { Start-MpScan -ScanType $Type -ErrorAction Stop }
+        $label = @{ QuickScan = '빠른 검사 중'; FullScan = '전체 검사 중'; CustomScan = '지정 위치 검사 중' }[$Type]
+        if ($Type -eq 'CustomScan') {
+            Invoke-DefenderTimed $label { param($j) if ($j) { Start-MpScan -ScanType CustomScan -ScanPath $Path -AsJob -ErrorAction Stop } else { Start-MpScan -ScanType CustomScan -ScanPath $Path -ErrorAction Stop } }
+        } else {
+            Invoke-DefenderTimed $label { param($j) if ($j) { Start-MpScan -ScanType $Type -AsJob -ErrorAction Stop } else { Start-MpScan -ScanType $Type -ErrorAction Stop } }
+        }
     } catch {
         Write-Host "  검사 실패: $($_.Exception.Message)" -ForegroundColor Red
         return
@@ -947,26 +1038,85 @@ function Invoke-Hardening {
         }
     }
 
-    $hostsBad = @(Get-HostsFindings | Where-Object { $_.Level -ne '정보' })
-    if ($hostsBad.Count -gt 0) {
+    # --- 크랙 흔적 정리 (실행 가로채기 · 예약 작업 · 파일 검사)
+    $ifeo  = @(Get-IfeoHijacks)
+    $tasks = @($Script:BadTasks)
+    if (-not $Script:BadTasks) {
+        $tasks = @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.State -ne 'Disabled' -and $_.TaskPath -notlike '\Microsoft\*' } | ForEach-Object {
+            $t = $_
+            foreach ($a in $t.Actions) {
+                $cmd = "$($a.Execute) $($a.Arguments)"
+                if ($cmd -match $Script:SuspiciousPathPattern -or $cmd -match $Script:SuspiciousCmdPattern -or $cmd -match $Script:KmsPattern -or $t.TaskName -match $Script:KmsPattern) {
+                    [pscustomobject]@{ Name = $t.TaskName; Path = $t.TaskPath; Cmd = $cmd }
+                }
+            }
+        })
+    }
+    $kmsFiles = @($Script:KmsPaths | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
+    if ($ifeo.Count -gt 0 -or $tasks.Count -gt 0 -or $kmsFiles.Count -gt 0) {
         Write-Host ''
-        Write-Host '  ▶ hosts 파일의 의심 항목' -ForegroundColor White
-        foreach ($h in $hostsBad) { Write-Host ("    - {0}   → {1}" -f $h.Raw, $h.Why) -ForegroundColor Yellow }
-        if (Confirm-Step '위 항목을 hosts 파일에서 삭제' '원본은 같은 폴더에 hosts.backup_날짜 로 백업합니다. Docker 등 정상 항목은 그대로 둡니다.') {
+        Write-Host '  ▶ 불법 정품 인증(KMS 크랙)·악성코드 흔적' -ForegroundColor White
+        foreach ($f in $ifeo) { Write-Host ("    - 실행 가로채기: {0} ({1} = {2})" -f $f.Target, $f.Name, $f.Value) -ForegroundColor Yellow }
+        foreach ($t in $tasks) { Write-Host ("    - 예약 작업: {0}{1}" -f $t.Path, $t.Name) -ForegroundColor Yellow }
+        foreach ($k in $kmsFiles) { Write-Host ("    - 파일: {0}" -f $k) -ForegroundColor Yellow }
+        if (Confirm-Step '크랙 흔적 정리' '실행 가로채기 설정 삭제(레지스트리는 바탕화면에 백업) → 의심 예약 작업 "사용 안 함" → 남은 파일을 백신으로 검사·격리합니다. ※ 정리 후 Windows·Office 정품 인증이 풀릴 수 있습니다(바탕화면 워터마크 등). 정품 라이선스로 인증하세요.') {
+            $desk = [Environment]::GetFolderPath('Desktop')
+            foreach ($f in $ifeo) {
+                try {
+                    $bk = Join-Path $desk ("IFEO_백업_{0}_{1:yyyyMMdd_HHmmss}.reg" -f $f.Target, (Get-Date))
+                    reg.exe export ($f.RegPath) $bk /y | Out-Null
+                    Remove-ItemProperty -LiteralPath $f.Key -Name $f.Name -ErrorAction Stop
+                    if ($f.Name -eq 'VerifierDlls') { Remove-ItemProperty -LiteralPath $f.Key -Name GlobalFlag -ErrorAction SilentlyContinue }
+                    $applied.Add("실행 가로채기 삭제: $($f.Target)")
+                } catch { Write-Host "    삭제 실패: $($f.Target) — $($_.Exception.Message)" -ForegroundColor Red }
+            }
+            foreach ($t in $tasks) {
+                try { Disable-ScheduledTask -TaskName $t.Name -TaskPath $t.Path -ErrorAction Stop | Out-Null; $applied.Add("예약 작업 사용 안 함: $($t.Name)") }
+                catch { Write-Host "    실패: $($t.Name) — $($_.Exception.Message)" -ForegroundColor Red }
+            }
+            if ($mpOk -and $kmsFiles.Count -gt 0) {
+                $left = @(Get-RiskyExclusions | Where-Object { $_.Risky })
+                if ($left.Count -gt 0) { Write-Host '    ※ 위험한 백신 예외가 남아 있어 검사가 건너뛸 수 있습니다. 위 "검사 예외" 단계에서 R(위험 항목 삭제)을 먼저 하세요.' -ForegroundColor Yellow }
+                foreach ($k in $kmsFiles) {
+                    try { Invoke-DefenderTimed ("검사 중: " + (Split-Path $k -Leaf)) { param($j) if ($j) { Start-MpScan -ScanType CustomScan -ScanPath $k -AsJob -ErrorAction Stop } else { Start-MpScan -ScanType CustomScan -ScanPath $k -ErrorAction Stop } } }
+                    catch { Write-Host "    검사 실패: $k" -ForegroundColor Red }
+                }
+                try { Remove-MpThreat -ErrorAction SilentlyContinue } catch { }
+                $still = @($kmsFiles | Where-Object { Test-Path -LiteralPath $_ })
+                if ($still.Count -gt 0) {
+                    Write-Host ('    백신이 지우지 않은 파일: ' + ($still -join ', ')) -ForegroundColor Yellow
+                    Write-Host '    → 재부팅 후 백신 메뉴 6번(오프라인 검사)을 권장합니다. 시스템 폴더 파일은 직접 지우지 마세요.' -ForegroundColor Gray
+                } else {
+                    $applied.Add('KMS 크랙 파일 격리')
+                }
+            }
+        }
+    }
+
+    $hostsFix = @(Get-HostsFindings | Where-Object { $_.Level -ne '정보' -or $_.Broken })
+    if ($hostsFix.Count -gt 0) {
+        Write-Host ''
+        Write-Host '  ▶ hosts 파일 정리 대상' -ForegroundColor White
+        foreach ($h in $hostsFix) { Write-Host ("    - {0}   → {1}" -f $h.Raw, $h.Why) -ForegroundColor Yellow }
+        if (Confirm-Step '위 항목 정리 (의심 항목 삭제, 깨진 줄은 주석 처리)' '원본은 같은 폴더에 hosts.backup_날짜 로 백업합니다. Docker·광고 차단 등 정상 항목은 그대로 둡니다.') {
             $hp = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
             try {
                 $backup = "$hp.backup_{0:yyyyMMdd_HHmmss}" -f (Get-Date)
                 Copy-Item -LiteralPath $hp -Destination $backup -ErrorAction Stop
-                $badRaw = @{}
-                foreach ($h in $hostsBad) { $badRaw[$h.Raw] = $true }
-                $text = [IO.File]::ReadAllText($hp).TrimStart([char]0xFEFF)
-                $keep = @($text -split "`r?`n" | Where-Object { -not $badRaw.ContainsKey($_.Trim()) })
-                [IO.File]::WriteAllText($hp, (($keep -join "`r`n").TrimEnd() + "`r`n"), (New-Object Text.UTF8Encoding $false))
+                $del = @{}; $cmt = @{}
+                foreach ($h in $hostsFix) { if ($h.Broken) { $cmt[$h.Raw] = $true } else { $del[$h.Raw] = $true } }
+                $keep = foreach ($ln in ((Read-HostsText) -split "`r?`n")) {
+                    $k = $ln.Trim()
+                    if ($del.ContainsKey($k)) { continue }
+                    if ($cmt.ContainsKey($k)) { '# ' + (($k -replace '[^\x20-\x7E]', '') -replace '^\?+\s*', '').Trim(); continue }
+                    $ln
+                }
+                [IO.File]::WriteAllText($hp, ((@($keep) -join "`r`n").TrimEnd() + "`r`n"), (New-Object Text.UTF8Encoding $false))
                 ipconfig /flushdns | Out-Null
-                $applied.Add("hosts 의심 항목 $($hostsBad.Count)개 삭제 (백업: $backup)")
+                $applied.Add("hosts 정리 $($hostsFix.Count)줄 (백업: $backup)")
             } catch {
                 Write-Host "    실패: $($_.Exception.Message)" -ForegroundColor Red
-                Write-Host '    (백신 실시간 보호가 hosts 수정을 막았을 수 있습니다. 메모장을 관리자 권한으로 열어 직접 지워도 됩니다.)' -ForegroundColor Gray
+                Write-Host '    (백신 실시간 보호가 hosts 수정을 막았을 수 있습니다. 메모장을 관리자 권한으로 열어 직접 고쳐도 됩니다.)' -ForegroundColor Gray
             }
         }
     }
@@ -1014,7 +1164,7 @@ function Invoke-Emergency {
     if (Test-DefenderReady) {
         Write-Host '  전체 검사를 시작합니다 (1시간 이상 걸릴 수 있음)...' -ForegroundColor White
         $start = Get-Date
-        try { Start-MpScan -ScanType FullScan -ErrorAction Stop } catch { Write-Host "  검사 실패: $($_.Exception.Message)" -ForegroundColor Red }
+        try { Invoke-DefenderTimed '전체 검사 중' { param($j) if ($j) { Start-MpScan -ScanType FullScan -AsJob -ErrorAction Stop } else { Start-MpScan -ScanType FullScan -ErrorAction Stop } } } catch { Write-Host "  검사 실패: $($_.Exception.Message)" -ForegroundColor Red }
         $new = @(Get-MpThreatDetection -ErrorAction SilentlyContinue | Where-Object { $_.InitialDetectionTime -ge $start })
         if ($new.Count -gt 0) { Show-Threats } else { Write-Host '  전체 검사에서 위협이 발견되지 않았습니다.' -ForegroundColor Green }
     }
