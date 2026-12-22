@@ -72,6 +72,8 @@ PINS = [
 ]
 OUT.mkdir(exist_ok=True)
 jobs = []
+EVERGREEN = '<div class="pill">Read Your Chart · PDF + EPUB</div>'
+PINS += [(n + "_evergreen", eb, h, sub, art, EVERGREEN, "") for n, eb, h, sub, art, cta, badge in PINS[:4]]
 for name, eb, h, sub, art, cta, badge in PINS:
     html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
 <div class="stars"></div><div class="frame"></div>{badge}
