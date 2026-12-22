@@ -121,3 +121,16 @@ about your nature. Free download, PDF and EPUB.
 
 ## 4. 효과 확인
 1주 뒤 Gumroad 분석의 유입 경로에 **pinterest.com**이 나타나는지 봅니다. 지금(12/22 기준 30일)은 Pinterest 유입이 0회입니다.
+
+---
+
+## 5. 자동 업로드 (Pinterest CSV 일괄 예약)
+
+- 이미지 호스팅: Netlify 사이트 `moonandcalm-pins` → `https://moonandcalm-pins.netlify.app/pins/<파일>.png`
+  - Netlify 사이트 설정에서 **방문자 접근 제한(팀 로그인 요구)이 꺼져 있어야** Pinterest가 이미지를 가져갈 수 있습니다.
+- 예약 파일: `pinterest/pinterest_bulk_upload.csv` (핀 10개, 게시 시각 14:00 UTC)
+  - 12/23~12/30: 할인 핀 4개 + 무료 핀 2개
+  - 1/10~1/19: 할인 핀 4개의 **일반 버전**(정가 링크)이 자동 게시 → 할인 종료 후 자동 전환
+- 올리는 법: Pinterest 비즈니스 계정(컴퓨터) → 설정 → **콘텐츠 가져오기** → .csv 업로드
+- 직접 해야 할 일: 1/8 이후 이미 게시된 할인 핀 4개는 삭제하거나 링크를 정가 링크로 수정
+- 다시 만들기: `python3 pinterest/build_pins.py` → `python3 pinterest/build_bulk_csv.py https://moonandcalm-pins.netlify.app/pins`
