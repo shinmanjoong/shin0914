@@ -2,7 +2,7 @@
 
 > 올릴 계정: **Moon & Calm** (`pinterest.com/moonandcalmbooks`). Korea Plus 계정이 아닙니다.
 > 할인: 사주 본편 30% (`NEWYEAR2027`), **2027년 1월 7일(미국 서부 시간)까지**
-> 핀 이미지 권장 크기: **1000 × 1500px (세로 2:3)**. Gumroad 커버를 이 비율 배경 위에 올리고 위쪽에 큰 글자를 넣으면 됩니다.
+> 핀 이미지: `pinterest/pins/` 의 PNG 6장 (1000 × 1500px). 핀 번호와 파일 번호가 같습니다. 다시 만들려면 `python3 pinterest/build_pins.py`
 
 ---
 
