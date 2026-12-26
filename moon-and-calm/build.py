@@ -173,7 +173,7 @@ def home():
     chips = [("all", "Everything", n), ("print", "To print", len(PRINT)), ("sleep", "For sleep", count("sleep")), ("focus", "For study", count("focus"))]
     body = f"""<section class="hero"><div class="wrap">
 <div class="say"><h1>Large print puzzles and quiet sounds for a calmer hour</h1>
-<p>Print a page, or put the rain on. Everything in the library below is free, and you can use it without giving us your email.</p>
+<p>Print a page or put the rain on. It is all free, with no sign-up.</p>
 <p class="go"><a class="btn" href="#library">Open the free library</a><a class="text" href="#monthly">Get a new page each month</a></p></div>
 <div class="play"><div class="sheet"><p id="ws-help">Try one now. Tap the first letter of a word, then the last.</p>
 <div class="grid" id="ws" role="group" aria-label="Word search" aria-describedby="ws-help">{grid}</div>
