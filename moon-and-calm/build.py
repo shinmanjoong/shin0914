@@ -10,6 +10,10 @@ SITE = "https://moonandcalm.netlify.app"  # change to the real address, then reb
 BOOKS = "https://moonandcalm-books.netlify.app"
 YT = "https://www.youtube.com/@moonandcalm"
 UPDATED = "2026-12-27"
+# Paste the code from beehiiv (Subscribers > Subscribe forms > Get embed code) into beehiiv-embed.html, then rebuild.
+# While that file is missing or empty, the site shows no sign-up at all.
+EMBED = pathlib.Path(__file__).parent / "beehiiv-embed.html"
+EMBED = EMBED.read_text(encoding="utf-8").strip() if EMBED.exists() else ""
 OUT = pathlib.Path(__file__).parent / "public"
 e = html.escape
 
@@ -134,18 +138,13 @@ def page(path, title, desc, og_title, og_desc, og_img, og_alt, body, data):
 """
 
 
-SIGNUP = """<section class="signup" id="monthly" aria-labelledby="monthly-h"><div class="wrap">
+SIGNUP = f"""<section class="signup" id="monthly" aria-labelledby="monthly-h"><div class="wrap">
 <div><h2 id="monthly-h">One new puzzle page, once a month</h2>
-<p>We will email you a free large print page to print. Unsubscribe whenever you like.</p></div>
-<form name="monthly-puzzle" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company">
-<input type="hidden" name="form-name" value="monthly-puzzle">
-<p hidden><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
-<label for="email">Email address</label>
-<div class="field"><input id="email" name="email" type="email" required autocomplete="email"><button>Send me the monthly page</button></div>
-<label class="check"><input type="checkbox" name="news" value="yes"> <span>Also tell me about new books and sounds (optional)</span></label>
-<p class="fine">We use your address only for what you choose here. <a href="/privacy/">Privacy</a></p>
-</form>
-</div></section>"""
+<p>A free large print page to print, with a short note on new books and sounds. Unsubscribe whenever you like.</p></div>
+<div>{EMBED}<p class="fine">We use your address only for this monthly email. <a href="/privacy/">Privacy</a></p></div>
+</div></section>""" if EMBED else ""
+
+MONTHLY_LINK = '<a class="text" href="#monthly">Get a new page each month</a>' if EMBED else '<a class="text" href="/sleep-sounds/">Go to sleep sounds</a>'
 
 ORG = {"@context": "https://schema.org", "@type": "Organization", "@id": SITE + "/#org", "name": "Moon & Calm", "url": SITE + "/", "logo": SITE + "/icon-512.png", "sameAs": [YT, BOOKS + "/"]}
 
@@ -175,7 +174,7 @@ def home():
     body = f"""<section class="hero"><div class="wrap">
 <div class="say"><h1>Large print puzzles and quiet sounds for a calmer hour</h1>
 <p>Print a page or put the rain on. It is all free, with no sign-up.</p>
-<p class="go"><a class="btn" href="#library">Open the free library</a><a class="text" href="#monthly">Get a new page each month</a></p></div>
+<p class="go"><a class="btn" href="#library">Open the free library</a>{MONTHLY_LINK}</p></div>
 <div class="play"><div class="sheet"><p id="ws-help">Try one now. Tap the first letter of a word, then the last.</p>
 <div class="grid" id="ws" role="group" aria-label="Word search" aria-describedby="ws-help">{grid}</div>
 <ul class="words" id="ws-words">{words}</ul><p class="status" id="ws-status" role="status"></p></div></div>
@@ -223,13 +222,16 @@ def topic(path, tag, h1, intro, tips_h, tips, title, desc, ogt, ogd, img, other)
     return page(path, title, desc, ogt, ogd, img, "Moon & Calm: " + ogt, body, [crumbs(h1, path), itemlist(h1, [(s[0], yurl(s)) for s in rows])])
 
 
+PRIVACY_MONTHLY = """<h2>The monthly puzzle page</h2>
+<p>If you sign up, we collect your email address. We use it to send one email about once a month, with a free page to print and a short note on new books and sounds. Our email service, beehiiv, stores the address, sends the email and may record whether it was opened or a link was clicked. We never sell or share your address.</p>
+<p>To stop, use the unsubscribe link at the bottom of any email.</p>
+""" if EMBED else ""
+
+
 PRIVACY = f"""<section class="hero small"><div class="wrap"><div class="say"><h1>Privacy</h1></div></div></section>
 <section class="library"><div class="wrap prose">
 <p>You can use the free library without giving us any information. This site has no accounts, no advertising cookies and no tracking tools.</p>
-<h2>The monthly puzzle page</h2>
-<p>If you sign up, we collect your email address and whether you ticked the box for news. We use the address to send the free page about once a month and, only if you ticked the box, to tell you about new books and sounds. The form is stored by our host, Netlify. We never sell or share your address.</p>
-<p>To stop, reply "unsubscribe" to any email from us.</p>
-<h2>Links to other sites</h2>
+{PRIVACY_MONTHLY}<h2>Links to other sites</h2>
 <p>The sounds play on YouTube, and the books are on <a href="{BOOKS}/">our book site</a>. Those sites have their own privacy policies, including <a href="{BOOKS}/privacy">the one for our books</a>.</p>
 <p>Last updated: December 2026</p>
 </div></section>"""
@@ -255,14 +257,13 @@ def main():
             "Study Sounds: Library, Cafe & Rain Ambience | Moon & Calm", "Free study sounds, 2 to 5 hours long: a quiet library at dawn, a rainy cafe, a study room, a forest stream, singing bowls and pink noise.",
             "A quiet library, wherever you are", "Library, cafe and rainy desk. Free background sounds for study and work.", "study",
             'Finished for the day? Here are the <a href="/sleep-sounds/">sleep sounds</a>, or <a href="/#library">print a puzzle</a>.'),
-        "/privacy/": page("/privacy/", "Privacy | Moon & Calm", "What Moon & Calm collects when you sign up for the monthly puzzle page, and what it does not.", "Privacy at Moon & Calm", "What we collect when you sign up, and what we do not.", "home", "Moon & Calm", PRIVACY, [crumbs("Privacy", "/privacy/")]),
-        "/thanks/": plain("/thanks/", "You are on the list", "You are on the list | Moon & Calm", "Your monthly puzzle page is on its way.", "Your first puzzle page comes with our next monthly email. Until then, the library is open."),
+        "/privacy/": page("/privacy/", "Privacy | Moon & Calm", "What this Moon & Calm site collects about you, and what it does not.", "Privacy at Moon & Calm", "What this site collects, and what it does not.", "home", "Moon & Calm", PRIVACY, [crumbs("Privacy", "/privacy/")]),
     }
     for path, text in pages.items():
         f = OUT / path.strip("/") / "index.html"
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(text, encoding="utf-8")
-    urls = "".join(f"<url><loc>{SITE}{p}</loc><lastmod>{UPDATED}</lastmod></url>" for p in pages if p != "/thanks/")
+    urls = "".join(f"<url><loc>{SITE}{p}</loc><lastmod>{UPDATED}</lastmod></url>" for p in pages)
     (OUT / "404.html").write_text(plain("/404", "That page is not here", "Page not found | Moon & Calm", "This page has moved or never existed.", "The link may be old. The free puzzles and sounds are all in the library."), encoding="utf-8")
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
