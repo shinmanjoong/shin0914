@@ -9,7 +9,7 @@ import html, json, pathlib
 SITE = "https://moonandcalm.netlify.app"  # change to the real address, then rebuild
 BOOKS = "https://moonandcalm-books.netlify.app"
 YT = "https://www.youtube.com/@moonandcalm"
-UPDATED = "2026-12-26"
+UPDATED = "2026-12-27"
 OUT = pathlib.Path(__file__).parent / "public"
 e = html.escape
 
@@ -34,15 +34,16 @@ SOUND = [
     ("Snowy cabin fireplace", "5 hours", "CBPgZlgDTHs", "sleep", "Quiet nights", "fire crackling winter"),
     ("Pink noise", "5 hours", "bk2M7pSWyTM", "sleep focus", "Quiet nights", "white noise steady"),
     ("Rainy night study room", "3 hours", "grx9brbGtr8", "focus", "Rooms to work in", "studying desk"),
+    ("Rain on a study window", "3 hours", "jyDBOyO7WXk", "focus", "Rooms to work in", "rainy night reading studying"),
     ("Quiet library at dawn", "2 hours", "rYKQsKEunhw", "focus", "Rooms to work in", "books reading studying"),
     ("Rainy night cafe", "3 hours", "7efdQQ0Hbuc", "focus", "Rooms to work in", "coffee shop"),
     ("Singing bowls", "2 hours", "55KkJ5aTIS0", "focus", "Steady sound", "meditation"),
 ]
 FAQ = [
-    ("Is everything here really free?", "Yes. The four printables download straight away and the sounds play on YouTube. You do not need an account or an email address for either."),
+    ("Is the free library really free?", "Yes. The printable pages download straight away and the sounds play on YouTube. You do not need an account or an email address for either. Our full books are sold separately."),
     ("How large is the print?", "Our large print books use type of 16 points or larger, with one puzzle to a page. The free pages come from those books."),
     ("What paper do I need?", "The pages are US Letter, 8.5 x 11 inches. On A4 paper, choose \"Fit to page\" when you print."),
-    ("Can I make copies for a group?", "Yes. Print as many copies of the free pages as you like for your family, Bible study group or care home. Whole books have a separate group license."),
+    ("Can I make copies for a group?", "Yes. Print as many copies of the free pages as you like for your family, Bible study group or care home. For a whole book, one copy covers your household and one group leader. If several leaders or staff will print, there is an organization license."),
 ]
 
 ICON = {
@@ -125,7 +126,7 @@ def page(path, title, desc, og_title, og_desc, og_img, og_alt, body, data):
 <footer><div class="wrap">
 <p class="brand">{MOON}<span>Moon &amp; Calm</span></p>
 <p>Large print puzzles, coloring pages and long, gentle sounds.</p>
-<ul><li><a href="{BOOKS}/">Books</a></li><li><a href="{YT}" rel="me noopener">YouTube</a></li><li><a href="{BOOKS}/#groups">Group licenses</a></li><li><a href="{BOOKS}/terms">Terms</a></li><li><a href="{BOOKS}/privacy">Privacy</a></li></ul>
+<ul><li><a href="{BOOKS}/">Books</a></li><li><a href="{YT}" rel="me noopener">YouTube</a></li><li><a href="{BOOKS}/#groups">Group licenses</a></li><li><a href="{BOOKS}/terms">Terms</a></li><li><a href="/privacy/">Privacy</a></li></ul>
 <p>© 2026 Moon &amp; Calm</p>
 </div></footer>
 </body>
@@ -142,9 +143,9 @@ SIGNUP = """<section class="signup" id="monthly" aria-labelledby="monthly-h"><di
 <label for="email">Email address</label>
 <div class="field"><input id="email" name="email" type="email" required autocomplete="email"><button>Send me the monthly page</button></div>
 <label class="check"><input type="checkbox" name="news" value="yes"> <span>Also tell me about new books and sounds (optional)</span></label>
-<p class="fine">We use your address only for what you choose here. <a href="%s/privacy">Privacy</a></p>
+<p class="fine">We use your address only for what you choose here. <a href="/privacy/">Privacy</a></p>
 </form>
-</div></section>""" % BOOKS
+</div></section>"""
 
 ORG = {"@context": "https://schema.org", "@type": "Organization", "@id": SITE + "/#org", "name": "Moon & Calm", "url": SITE + "/", "logo": SITE + "/icon-512.png", "sameAs": [YT, BOOKS + "/"]}
 
@@ -222,29 +223,47 @@ def topic(path, tag, h1, intro, tips_h, tips, title, desc, ogt, ogd, img, other)
     return page(path, title, desc, ogt, ogd, img, "Moon & Calm: " + ogt, body, [crumbs(h1, path), itemlist(h1, [(s[0], yurl(s)) for s in rows])])
 
 
+PRIVACY = f"""<section class="hero small"><div class="wrap"><div class="say"><h1>Privacy</h1></div></div></section>
+<section class="library"><div class="wrap prose">
+<p>You can use the free library without giving us any information. This site has no accounts, no advertising cookies and no tracking tools.</p>
+<h2>The monthly puzzle page</h2>
+<p>If you sign up, we collect your email address and whether you ticked the box for news. We use the address to send the free page about once a month and, only if you ticked the box, to tell you about new books and sounds. The form is stored by our host, Netlify. We never sell or share your address.</p>
+<p>To stop, reply "unsubscribe" to any email from us.</p>
+<h2>Links to other sites</h2>
+<p>The sounds play on YouTube, and the books are on <a href="{BOOKS}/">our book site</a>. Those sites have their own privacy policies, including <a href="{BOOKS}/privacy">the one for our books</a>.</p>
+<p>Last updated: December 2026</p>
+</div></section>"""
+
+
+def plain(path, h1, title, desc, text, img="home"):
+    body = f'<section class="hero small"><div class="wrap"><div class="say"><h1>{h1}</h1><p>{text}</p><p class="go"><a class="btn" href="/#library">Back to the free library</a></p></div></div></section>'
+    return page(path, title, desc, h1, desc, img, "Moon & Calm", body, []).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"')
+
+
 def main():
     pages = {
         "/": home(),
         "/sleep-sounds/": topic("/sleep-sounds/", "sleep", "Long sleep sounds: rain, waves, wind and night air",
-            "Ten free sounds that run from almost four hours to five. Choose the weather you like to fall asleep to.",
+            "Free sounds that run from almost four hours to five. Choose the weather you like to fall asleep to.",
             "Before you press play", ["Keep the volume just loud enough to cover the room, no louder.", "Turn the screen face down or dim it fully.", "If you wake when a sound stops, pick one of the five-hour ones."],
-            "Free Sleep Sounds: Rain, Ocean & Fireplace | Moon & Calm", "Ten free sleep sounds, up to 5 hours long: rain on a camper van, a night train, ocean waves, crickets, a cabin fireplace and pink noise.",
-            "Choose the weather you fall asleep to", "Rain, waves, wind and night air. Ten free sounds, up to five hours long.", "sleep",
+            "Free Sleep Sounds: Rain, Ocean & Fireplace | Moon & Calm", "Free sleep sounds, up to 5 hours long: rain on a camper van, a night train, ocean waves, crickets, a cabin fireplace and pink noise.",
+            "Choose the weather you fall asleep to", "Rain, waves, wind and night air. Free sounds, up to five hours long.", "sleep",
             'Need to concentrate instead? Try the <a href="/study-sounds/">study sounds</a>, or <a href="/#library">print a puzzle</a>.'),
         "/study-sounds/": topic("/study-sounds/", "focus", "Study sounds: a library, a cafe and a rainy desk",
-            "Six free background sounds for reading, homework and long afternoons of work. They run from two hours to five.",
+            "Free background sounds for reading, homework and long afternoons of work. They run from two hours to five.",
             "Using them for work", ["Let the length set the session: two hours of library, then a proper break.", "If words distract you, choose the stream or pink noise over the cafe.", "Leave it playing in another tab and keep the video out of sight."],
-            "Study Sounds: Library, Cafe & Rain Ambience | Moon & Calm", "Six free study sounds, 2 to 5 hours long: a quiet library at dawn, a rainy cafe, a study room, a forest stream, singing bowls and pink noise.",
-            "A quiet library, wherever you are", "Library, cafe and rainy desk. Six free background sounds for study and work.", "study",
+            "Study Sounds: Library, Cafe & Rain Ambience | Moon & Calm", "Free study sounds, 2 to 5 hours long: a quiet library at dawn, a rainy cafe, a study room, a forest stream, singing bowls and pink noise.",
+            "A quiet library, wherever you are", "Library, cafe and rainy desk. Free background sounds for study and work.", "study",
             'Finished for the day? Here are the <a href="/sleep-sounds/">sleep sounds</a>, or <a href="/#library">print a puzzle</a>.'),
-        "/thanks/": page("/thanks/", "You are on the list | Moon & Calm", "Your monthly puzzle page is on its way.", "You are on the list", "Your monthly puzzle page is on its way.", "home", "Moon & Calm",
-            '<section class="hero small"><div class="wrap"><div class="say"><h1>You are on the list</h1><p>Your first puzzle page comes with our next monthly email. Until then, the library is open.</p><p class="go"><a class="btn" href="/#library">Back to the free library</a></p></div></div></section>', []).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"'),
+        "/privacy/": page("/privacy/", "Privacy | Moon & Calm", "What Moon & Calm collects when you sign up for the monthly puzzle page, and what it does not.", "Privacy at Moon & Calm", "What we collect when you sign up, and what we do not.", "home", "Moon & Calm", PRIVACY, [crumbs("Privacy", "/privacy/")]),
+        "/thanks/": plain("/thanks/", "You are on the list", "You are on the list | Moon & Calm", "Your monthly puzzle page is on its way.", "Your first puzzle page comes with our next monthly email. Until then, the library is open."),
     }
     for path, text in pages.items():
         f = OUT / path.strip("/") / "index.html"
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(text, encoding="utf-8")
     urls = "".join(f"<url><loc>{SITE}{p}</loc><lastmod>{UPDATED}</lastmod></url>" for p in pages if p != "/thanks/")
+    (OUT / "404.html").write_text(plain("/404", "That page is not here", "Page not found | Moon & Calm", "This page has moved or never existed.", "The link may be old. The free puzzles and sounds are all in the library."), encoding="utf-8")
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     (OUT / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#141b30"/><path d="M28 9a16 16 0 1 0 12 22A14 14 0 0 1 28 9z" fill="#e9c97a"/></svg>')

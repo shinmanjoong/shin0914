@@ -65,6 +65,7 @@ nav a{padding-block:.6rem;text-decoration:none}nav a:hover{text-decoration:under
 .linkish{background:none;border:0;padding:0;text-decoration:underline}
 .library h2+.items{margin-top:1.2rem}.library .items+h2,.tips{margin-top:3rem}
 .tips ul{list-style:disc;padding-left:1.3rem;margin-top:1rem}.tips li{margin-top:.5rem;max-width:60ch}
+.prose h2{margin-top:2.4rem}.prose p{margin-top:.8rem}
 .signup{background:var(--night);color:#e6ebf6;padding-block:4rem}
 .signup .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:2rem 4rem;align-items:start}
 .signup h2{color:var(--glow);margin-bottom:1rem}

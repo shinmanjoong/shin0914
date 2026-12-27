@@ -8,8 +8,8 @@ const sheet = `<div class=sheet>${rows.map((r, i) => [...r].map((c, j) => `<i cl
 const bars = (n) => `<svg class=bars viewBox="0 0 460 300">${Array.from({ length: 23 }, (_, i) => { const h = 40 + 210 * Math.abs(Math.sin(i * n) * Math.cos(i * 0.21)); return `<rect x="${i * 20}" y="${150 - h / 2}" width="8" height="${h}" rx="4"/>`; }).join('')}</svg>`;
 const pages = {
   home: ['Print a puzzle.<br>Put the rain on.', 'Free. No sign-up needed.', sheet],
-  sleep: ['Choose the weather you fall asleep to', 'Ten free sounds, up to five hours', bars(0.9)],
-  study: ['A quiet library, wherever you are', 'Six free sounds for study and work', bars(1.7)],
+  sleep: ['Choose the weather you fall asleep to', 'Free sounds, up to five hours', bars(0.9)],
+  study: ['A quiet library, wherever you are', 'Free sounds for study and work', bars(1.7)],
 };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
