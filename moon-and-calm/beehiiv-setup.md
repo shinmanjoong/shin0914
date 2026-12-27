@@ -33,7 +33,7 @@ Subscribers > Subscribe forms > Create new form
 | Privacy Policy 링크 | https://moonandcalm.netlify.app/privacy/ |
 | Layout / Embed type | Regular / Inline |
 | 배경 | 투명 (Transparent background) |
-| 버튼 색 / 글자 색 | #E8C878 / #1A2238 |
+| 버튼 색 / 글자 색 | #E9C97A / #1A2238 |
 
 저장한 뒤 **Get embed code**로 나온 코드를 채팅에 붙여 주시면 됩니다.
 
