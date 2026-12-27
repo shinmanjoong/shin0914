@@ -118,7 +118,7 @@ def page(path, title, desc, og_title, og_desc, og_img, og_alt, body, data):
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
 <a class="brand" href="/">{MOON}<span>Moon &amp; Calm</span></a>
-<nav aria-label="Main"><a href="/#library">Free library</a><a href="/sleep-sounds/">Sleep sounds</a><a href="/study-sounds/">Study sounds</a><a href="{BOOKS}/">Books</a></nav>
+<nav aria-label="Main"><a href="/#library">Free library</a><a href="/sleep-sounds/">Sleep<span> sounds</span></a><a href="/study-sounds/">Study<span> sounds</span></a><a href="{BOOKS}/">Books</a></nav>
 </div></header>
 <main id="main">
 {body}

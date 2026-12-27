@@ -87,5 +87,5 @@ footer ul{display:flex;flex-wrap:wrap;gap:0 1.6rem;margin-top:1rem}footer li a{d
 [hidden]{display:none!important}
 @media(max-width:62rem){.items{grid-template-columns:1fr}}
 @media(max-width:52rem){.hero .wrap,.signup .wrap{grid-template-columns:minmax(0,1fr);gap:2.5rem}.hero .wrap{padding-block:2.5rem 3.5rem}.shelves{grid-template-columns:1fr}.sheet{padding:1.1rem;margin-inline:0;width:100%}.library,.books{padding-block:3.2rem}.faq{padding-bottom:3.2rem}}
-@media(max-width:34rem){.items a{grid-template-columns:3rem minmax(0,1fr)}.act{grid-column:2}.field{flex-direction:column}nav{gap:0 1.2rem}}
+@media(max-width:34rem){.items a{grid-template-columns:3rem minmax(0,1fr)}.act{grid-column:2}.field{flex-direction:column}nav{gap:0 1.4rem}nav span{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
