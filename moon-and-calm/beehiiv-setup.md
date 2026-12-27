@@ -38,16 +38,16 @@ Subscribers > Subscribe forms > Create new form
 저장한 뒤 **Get embed code**로 나온 코드를 채팅에 붙여 주시면 됩니다.
 
 ## 4. 첫 메일 초안
-퍼즐을 만들면 [링크]를 PDF 주소로 바꿉니다. 새 책이나 새 소리가 없는 달에는 해당 줄을 지웁니다.
+PDF 링크는 사이트를 공개한 뒤에 열립니다. 공개하기 전에는 이 메일을 보내지 않습니다.
 
 **제목:** Your January puzzle page
 **미리보기 문구:** One large print page, ready to print.
 
 > Hello,
 >
-> Here is this month's free page. The print is large, and the answers are on page 2.
+> Here is this month's free page, a word search called A Quiet January. There are 15 winter words to find. The print is large, and the answers are on page 2.
 >
-> [Print the January page](링크)
+> [Print the January page](https://moonandcalm.netlify.app/monthly/january-2027-word-search.pdf)
 >
 > If you would like something quiet to listen to while you solve, the sleep and study sounds are here:
 > https://moonandcalm.netlify.app/#library
@@ -57,7 +57,7 @@ Subscribers > Subscribe forms > Create new form
 > Moon & Calm
 
 ## 5. 매달 할 일
-1. 새 퍼즐 PDF를 준비합니다.
+1. 새 퍼즐 PDF를 준비합니다. Claude에게 "2월 퍼즐 만들기"라고 하면 `monthly.py`로 만듭니다.
 2. beehiiv에서 지난 메일을 복사해 달 이름, 링크, 소식을 바꿉니다.
 3. 자신에게 시험 메일을 보내 링크를 눌러 봅니다.
 4. 발송합니다.
