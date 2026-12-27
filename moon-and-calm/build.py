@@ -93,6 +93,7 @@ def page(path, title, desc, og_title, og_desc, og_img, og_alt, body, data):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="OT7MZsv7Fay7mfdBy2TIsxk9mHSL-nIBEFv9FBcBaNw">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
