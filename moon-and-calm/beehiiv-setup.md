@@ -62,6 +62,20 @@ PDF 링크는 사이트를 공개한 뒤에 열립니다. 공개하기 전에는
 3. 자신에게 시험 메일을 보내 링크를 눌러 봅니다.
 4. 발송합니다.
 
+### 2월 메일에 넣을 글
+- 제목: `Your February puzzle page`
+- 미리보기 문구: `One large print page, ready to print.`
+
+> Here is this month's free page, a word search called A Gentle February. There are 15 words to find, from the first small flowers to a letter from a friend. The print is large, and the answers are on page 2.
+>
+> [Print the February page](https://moonandcalm.netlify.app/monthly/february-2027-word-search.pdf)
+>
+> If you would like something quiet to listen to while you solve, the sleep and study sounds are in our [free library](https://moonandcalm.netlify.app/#library).
+>
+> The next page comes in March.
+>
+> Moon & Calm
+
 ## 6. 사이트 연결 (Claude가 할 일)
 1. 받은 코드를 `beehiiv-embed.html`에 넣고 `python3 build.py`를 실행합니다. 신청란과 개인정보 안내가 함께 켜집니다.
 2. 폼이 쿠키나 추적 도구를 쓰는지 확인합니다. 쓴다면 개인정보 안내의 "no advertising cookies and no tracking tools" 문장을 고칩니다.

@@ -13,6 +13,11 @@ MONTHS = {
         intro=["Snow at the window, a kettle on the stove, and nowhere to be.",
                "Find the words across, down or diagonally. No words are backward."],
         words="Blanket Candle Cocoa Fireside Frost Icicle January Kettle Mittens Pine Quiet Scarf Sleigh Snow Starlight".split()),
+    "2027-02": dict(
+        file="february-2027-word-search.pdf", title="A Gentle February",
+        intro=["A warm teacup, a letter from a friend, and the first small flowers.",
+               "Find the words across, down or diagonally. No words are backward."],
+        words="Bouquet Chocolate Crocus February Friend Heart Letter Ribbon Robin Snowdrop Sunshine Sweet Teacup Thaw Valentine".split()),
 }
 N, W, H = 13, 612, 792
 INK, GOLD, GREY = HexColor("#1a2238"), HexColor("#fae3a6"), HexColor("#4a5673")
@@ -36,7 +41,7 @@ def count(ls, w):
 def make(words, seed):
     rnd = random.Random(seed)
     up = [w.upper() for w in words]
-    for _ in range(5000):
+    for _ in range(50000):
         g, spots = [[None] * N for _ in range(N)], {}
         for k, w in enumerate(sorted(up, key=len, reverse=True)):
             options = []
@@ -54,6 +59,10 @@ def make(words, seed):
             for (y, x), ch in zip(spots[w], w):
                 g[y][x] = ch
         if len(spots) < len(up):
+            continue
+        # The page promises across, down and diagonal, so each needs a few words.
+        used = [(s[1][0] - s[0][0], s[1][1] - s[0][1]) for s in spots.values()]
+        if min(used.count(d) for d in DIRS) < 3:
             continue
         for _ in range(50):
             full = [[ch or rnd.choice("AABCDEEFGHIKLMNOOPRSTUWY") for ch in row] for row in g]
