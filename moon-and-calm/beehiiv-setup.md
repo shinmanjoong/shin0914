@@ -28,7 +28,7 @@ Subscribers > Subscribe forms > Create new form
 | 폼 이름 | Moon & Calm site |
 | Title, Subtitle | 끔 (사이트에 이미 제목이 있음) |
 | 입력 칸 | Email 하나만 |
-| 버튼 | Send me the monthly page |
+| 버튼 | Subscribe |
 | 전송 중 문구 (While submitting) | One moment... |
 | Privacy Policy 링크 | https://moonandcalm.netlify.app/privacy/ |
 | Layout / Embed type | Regular / Inline |
