@@ -142,7 +142,7 @@ def page(path, title, desc, og_title, og_desc, og_img, og_alt, body, data):
 SIGNUP = f"""<section class="signup" id="monthly" aria-labelledby="monthly-h"><div class="wrap">
 <div><h2 id="monthly-h">One new puzzle page, once a month</h2>
 <p>A free large print page to print, with a short note on new books and sounds. Unsubscribe whenever you like.</p></div>
-<div>{EMBED}<p class="fine">We use your address only for this monthly email. <a href="/privacy/">Privacy</a></p></div>
+<div>{EMBED}<p class="fine">We use your address only for a welcome email and this monthly email. <a href="/privacy/">Privacy</a></p></div>
 </div></section>""" if EMBED else ""
 
 MONTHLY_LINK = '<a class="text" href="#monthly">Get a new page each month</a>' if EMBED else '<a class="text" href="/sleep-sounds/">Go to sleep sounds</a>'
@@ -224,7 +224,7 @@ def topic(path, tag, h1, intro, tips_h, tips, title, desc, ogt, ogd, img, other)
 
 
 PRIVACY_MONTHLY = """<h2>The monthly puzzle page</h2>
-<p>If you sign up, we collect your email address. We use it to send one email about once a month, with a free page to print and a short note on new books and sounds. Our email service, beehiiv, stores the address, sends the email and may record whether it was opened or a link was clicked. We never sell or share your address.</p>
+<p>If you sign up, we collect your email address. We use it to send a welcome email, then one email about once a month, with a free page to print and a short note on new books and sounds. Our email service, beehiiv, stores the address, sends the email and may record whether it was opened or a link was clicked. We never sell or share your address.</p>
 <p>The sign-up form is loaded from beehiiv on the home page and the two sounds pages, even if you do not sign up. beehiiv and the security services it uses may set cookies to block automated sign-ups, and may measure how the form loads. The form also loads its lettering from Google Fonts. These companies receive your IP address and browser details, as any website does. <a href="https://www.beehiiv.com/privacy">Read beehiiv's privacy policy</a>.</p>
 <p>To stop, use the unsubscribe link at the bottom of any email.</p>
 """ if EMBED else ""
