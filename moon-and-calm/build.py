@@ -225,13 +225,16 @@ def topic(path, tag, h1, intro, tips_h, tips, title, desc, ogt, ogd, img, other)
 
 PRIVACY_MONTHLY = """<h2>The monthly puzzle page</h2>
 <p>If you sign up, we collect your email address. We use it to send one email about once a month, with a free page to print and a short note on new books and sounds. Our email service, beehiiv, stores the address, sends the email and may record whether it was opened or a link was clicked. We never sell or share your address.</p>
+<p>The sign-up form is loaded from beehiiv on the home page and the two sounds pages, even if you do not sign up. beehiiv and the security services it uses may set cookies to block automated sign-ups, and may measure how the form loads. The form also loads its lettering from Google Fonts. These companies receive your IP address and browser details, as any website does. <a href="https://www.beehiiv.com/privacy">Read beehiiv's privacy policy</a>.</p>
 <p>To stop, use the unsubscribe link at the bottom of any email.</p>
 """ if EMBED else ""
 
 
+PRIVACY_FORM = " The monthly sign-up form is the one exception, explained below." if EMBED else ""
+
 PRIVACY = f"""<section class="hero small"><div class="wrap"><div class="say"><h1>Privacy</h1></div></div></section>
 <section class="library"><div class="wrap prose">
-<p>You can use the free library without giving us any information. This site has no accounts, no advertising cookies and no tracking tools.</p>
+<p>You can use the free library without giving us any information. This site has no accounts, and we do not add advertising cookies or tracking tools of our own.{PRIVACY_FORM}</p>
 {PRIVACY_MONTHLY}<h2>Links to other sites</h2>
 <p>The sounds play on YouTube, and the books are on <a href="{BOOKS}/">our book site</a>. Those sites have their own privacy policies, including <a href="{BOOKS}/privacy">the one for our books</a>.</p>
 <p>Last updated: December 2026</p>
