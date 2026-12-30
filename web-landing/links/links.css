@@ -13,7 +13,7 @@ h2 { margin: 26px 0 10px; font-size: 14px; letter-spacing: .06em; text-transform
 .link.primary { background: #1f2a47; color: #fbeec9; }
 .link.primary span { color: #d9dbe6; }
 .small { display: flex; flex-wrap: wrap; gap: 10px; }
-.small a { flex: 1 1 120px; text-align: center; padding: 10px; border-radius: 12px; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.small a { flex: 1 1 120px; text-align: center; padding: 12px; min-height: 44px; border-radius: 12px; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
 @media (prefers-color-scheme: dark) {
   body { background: #12141b; color: #e8eaf0; }
   header p, h2 { color: #a3a9b8; }
