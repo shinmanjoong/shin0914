@@ -1,4 +1,5 @@
 import {
+  TRADES,
   describeError,
   makeClient,
   orderQuantity,
@@ -30,21 +31,6 @@ declare global {
     __onBack?: () => boolean;
   }
 }
-
-const TRADES = [
-  "Concrete & rebar",
-  "Framing",
-  "Masonry & plaster",
-  "Drywall & interior finishes",
-  "Tile & waterproofing",
-  "Insulation",
-  "Doors & windows",
-  "Roofing",
-  "Siding & exterior",
-  "Plumbing & HVAC",
-  "Electrical",
-  "Decks & sitework",
-];
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 

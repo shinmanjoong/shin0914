@@ -1,0 +1,22 @@
+{
+  "name": "estimator-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Relay server for the Plan Material Estimator web app",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "node --test test/*.test.mjs",
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run --outdir dist"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

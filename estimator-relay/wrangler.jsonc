@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "estimator-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "preview_urls": false,
+  // 우리가 남기는 로그만 저장합니다. 자동 요청 로그에는 접속 정보가 들어갈 수 있어 끕니다.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "Ledger" }] },
+  "exports": { "Ledger": { "type": "durable-object", "storage": "sqlite" } },
+  // 비밀키는 여기 적지 않고 `wrangler secret put`으로 넣습니다:
+  // ANTHROPIC_API_KEY, TURNSTILE_SECRET, TOKEN_SECRET, LEDGER_SALT
+  "vars": {
+    "RELAY_ENABLED": "true", // "false"면 모든 요청을 즉시 멈춤
+    "ALLOWED_ORIGINS": "https://shinmanjoong.github.io",
+    // 예산(달러). docs/estimator-relay-design.md 5절과 같은 값이어야 합니다.
+    "TRIAL_DAY_USD": "4.20",
+    "TRIAL_MONTH_USD": "15",
+    "TRIAL_DAY_RUNS": "5",
+    "LICENSE_DAY_USD": "0", // 4단계(이용권 판매)에서 20
+    "LICENSE_MONTH_USD": "0", // 4단계(이용권 판매)에서 50
+    "RUNS_PER_LICENSE": "10",
+    "SESSIONS_PER_HOUR": "10", // 같은 IP에서
+    "GUMROAD_PRODUCT_ID": "", // 비어 있으면 이용권을 받지 않음
+    "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
+    "GUMROAD_URL": "https://api.gumroad.com",
+    "TURNSTILE_URL": "https://challenges.cloudflare.com",
+    "PING_MS": "15000"
+  }
+}
