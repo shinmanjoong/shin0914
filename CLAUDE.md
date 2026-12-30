@@ -28,7 +28,7 @@
 변경한 앱의 테스트를 돌리고, 화면을 바꿨으면 브라우저로 직접 열어 깨지지 않았는지 봅니다.
 
 ```bash
-cd fortune-en && node --test test/
+cd fortune-en && node --test test/*.test.mjs
 ```
 
 ```bash
