@@ -6,7 +6,7 @@ Moon & Calm이 무엇을 만들고, 어디서 팔고, 무엇을 지키는지 적
 
 | 제품 | 대상 | 위치 |
 |---|---|---|
-| 사주 전자책 *Your Saju, Decoded* | 영어권 독자 | Gumroad 스토어 `shinspire535.gumroad.com` — 무료판 `/l/saju-starter`($0+), 본편 `/l/saju`($12). 원고와 빌드는 비공개 저장소 `saju-ebook` |
+| 사주 전자책 *Your Saju, Decoded* | 영어권 독자 | Gumroad 스토어 `shinspire535.gumroad.com` — 무료판 `/l/saju-starter`($0+), 본편 `/l/saju`($9.99, 2026-12-30 확인). 원고와 빌드는 비공개 저장소 `saju-ebook` |
 | 운세·타로·로또 앱 | 영어권 사용자 | `fortune-en/` → GitHub Pages `/fortune/`, Android·iOS·데스크톱 |
 | 도면 자재 견적 앱 | 북미 시공 현장 | `material-estimator-en/` → GitHub Pages `/estimator/`, Android·iOS·데스크톱 |
 | Moon & Calm 사이트 | 퍼즐·전자책 독자 | `moonandcalm.netlify.app`. 원본은 아직 `main`에 없고 브랜치 `claude/magical-hamilton-mb9vrx`의 `moon-and-calm/`에 있음 |
