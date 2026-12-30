@@ -11,7 +11,9 @@ import { CONFIDENCE_LABEL, formatNumber, groupByTrade, toCsv } from "./report";
 import {
   addHistory,
   deleteHistory,
+  importBackup,
   loadHistory,
+  makeBackup,
   loadSettings,
   saveSettings,
   type HistoryItem,
@@ -336,22 +338,71 @@ function selectSeg(name: string) {
 
 function exportCsv() {
   if (!current) return;
-  const csv = toCsv(current.result, current.title);
-  const d = new Date(current.createdAt);
-  const p2 = (v: number) => String(v).padStart(2, "0");
   // File name kept ASCII for compatibility.
-  const name = `material_estimate_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.csv`;
+  saveTextFile(`material_estimate_${stamp(current.createdAt)}.csv`, "text/csv", toCsv(current.result, current.title), "CSV file saved.");
+}
+
+/** Saves a text file: the share sheet in the Android app, a download in the browser. */
+function saveTextFile(name: string, mime: string, text: string, doneMsg: string) {
   if (window.AndroidBridge) {
-    window.AndroidBridge.shareFile(name, "text/csv", csv);
+    window.AndroidBridge.shareFile(name, mime, text);
     return;
   }
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const url = URL.createObjectURL(new Blob([text], { type: `${mime};charset=utf-8` }));
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast("CSV file saved.");
+  toast(doneMsg);
+}
+
+const stamp = (t: number) => {
+  const d = new Date(t);
+  const p2 = (v: number) => String(v).padStart(2, "0");
+  return `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}`;
+};
+
+// ---------- backup (phone app <-> website) ----------
+function exportBackup() {
+  const b = makeBackup();
+  if (!b.history.length) {
+    toast("No history to export yet.", true);
+    return;
+  }
+  saveTextFile(
+    `material_estimator_backup_${stamp(b.exportedAt)}.json`,
+    "application/json",
+    JSON.stringify(b),
+    `Backup saved (${b.history.length} record${b.history.length === 1 ? "" : "s"}).`,
+  );
+}
+
+async function importBackupFile(file: File | undefined) {
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) {
+    toast("This file is too large to be a backup.", true);
+    return;
+  }
+  let text: string;
+  try {
+    text = await file.text();
+  } catch {
+    toast("Could not read the file.", true);
+    return;
+  }
+  const r = importBackup(text);
+  if (!r.ok) {
+    toast(r.error, true);
+    return;
+  }
+  const parts = [];
+  if (r.added) parts.push(`${r.added} added`);
+  if (r.updated) parts.push(`${r.updated} updated`);
+  let msg = parts.length ? `Imported: ${parts.join(", ")}.` : "Everything in this backup is already here.";
+  if (r.dropped) msg += ` ${r.dropped} older record${r.dropped === 1 ? " was" : "s were"} left out (limit 30).`;
+  toast(msg, r.dropped > 0);
+  renderHistory();
 }
 
 function newAnalysis() {
@@ -416,6 +467,12 @@ function bind() {
   $("btn-run").addEventListener("click", run);
   $("btn-cancel").addEventListener("click", () => abort?.abort());
   $("btn-export").addEventListener("click", exportCsv);
+  $("btn-backup-export").addEventListener("click", exportBackup);
+  const backupInput = $("in-backup") as HTMLInputElement;
+  backupInput.addEventListener("change", async () => {
+    await importBackupFile(backupInput.files?.[0]);
+    backupInput.value = "";
+  });
   $("btn-new").addEventListener("click", newAnalysis);
   $("btn-back").addEventListener("click", () => window.__onBack?.());
   document.querySelectorAll<HTMLButtonElement>(".tab").forEach((b) =>

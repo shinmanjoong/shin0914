@@ -178,3 +178,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--navy-2); ou
 .trade-head > :first-child { min-width: 0; }
 .trade-head span { flex: none; }
 .flush { margin: 0; }
+.sync-card { margin-top: 14px; }
+.sync-card .pick-row .btn { display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; position: relative; }
+.sync-card .pick-row label.btn:focus-within { outline: 2px solid var(--navy); outline-offset: 2px; }

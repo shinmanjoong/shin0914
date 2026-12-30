@@ -274,6 +274,7 @@ public class MainActivity extends ComponentActivity {
                 pendingChooser = callback;
                 try {
                     if (params.isCaptureEnabled()) openCamera();
+                    else if (acceptsBackup(params)) openBackupPicker();
                     else openPicker(params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                     return true;
                 } catch (ActivityNotFoundException | IOException e) {
@@ -303,6 +304,22 @@ public class MainActivity extends ComponentActivity {
         intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "application/pdf"});
         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple);
         pickFiles.launch(Intent.createChooser(intent, "Choose drawings"));
+    }
+
+    /** The backup import field asks for .json files (drawing pickers ask for images/PDF). */
+    private static boolean acceptsBackup(WebChromeClient.FileChooserParams params) {
+        String[] types = params.getAcceptTypes();
+        if (types == null) return false;
+        for (String t : types) if (t != null && t.toLowerCase().contains("json")) return true;
+        return false;
+    }
+
+    /** Backup files: many file apps label .json as text/plain or octet-stream, so allow any file; the page checks it. */
+    private void openBackupPicker() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        pickFiles.launch(Intent.createChooser(intent, "Choose a backup file"));
     }
 
     private void deliver(Uri[] uris) {
