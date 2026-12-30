@@ -631,3 +631,90 @@ test("[review 4] malformed results (missing fields, null items) never break the 
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+// ---------- backup: phone app <-> website ----------
+
+test("[sync] backup exported on one device imports on another (no API key in the file)", async () => {
+  // device A: make one analysis, export the backup
+  const a = await newPage({ apiKey: "sk-ant-secret-A" });
+  await analyze(a.page);
+  await a.page.waitForSelector("#view-result:not([hidden])");
+  await a.page.click('.tab[data-tab="settings"]');
+  const [download] = await Promise.all([a.page.waitForEvent("download"), a.page.click("#btn-backup-export")]);
+  assert.match(download.suggestedFilename(), /^material_estimator_backup_\d{8}_\d{4}\.json$/);
+  const text = fs.readFileSync(await download.path(), "utf8");
+  assert.ok(!text.includes("sk-ant-secret-A"), "API key must not be in the backup");
+  const backup = JSON.parse(text);
+  assert.equal(backup.app, "plan-material-estimator");
+  assert.equal(backup.history.length, 1);
+  await a.context.close();
+
+  // device B (empty): import it, the record shows up and opens
+  const b = await newPage({ apiKey: "sk-ant-key-B" });
+  await b.page.click('.tab[data-tab="settings"]');
+  await b.page.setInputFiles("#in-backup", { name: "backup.json", mimeType: "application/json", buffer: Buffer.from(text) });
+  await b.page.waitForFunction(() => /Imported: 1 added/.test(document.querySelector("#toast").textContent));
+  assert.equal(await b.page.evaluate(() => JSON.parse(localStorage.getItem("me-en.settings.v1")).apiKey), "sk-ant-key-B", "own key kept");
+  await b.page.click('.tab[data-tab="history"]');
+  assert.equal(await b.page.locator("#history-list li").count(), 1);
+  await b.page.click("#history-list li .h-main");
+  assert.equal(await b.page.locator(".mat").count(), 4);
+
+  // importing the same file again adds nothing
+  await b.page.click('.tab[data-tab="settings"]');
+  await b.page.setInputFiles("#in-backup", { name: "backup.json", mimeType: "application/json", buffer: Buffer.from(text) });
+  await b.page.waitForFunction(() => /already here/.test(document.querySelector("#toast").textContent));
+  assert.equal(await b.page.evaluate(() => JSON.parse(localStorage.getItem("me-en.history.v1")).length), 1);
+  assert.deepEqual(b.errors, []);
+  await b.context.close();
+});
+
+test("[sync] merging keeps both devices' records, newest first, and the newer copy of the same record", async () => {
+  const { page, context } = await newPage();
+  const rec = (id, t, title) => ({ id, title, createdAt: t, thumb: "", fileNames: ["a.pdf"], options: {}, result: SAMPLE });
+  await page.evaluate((list) => localStorage.setItem("me-en.history.v1", JSON.stringify(list)), [rec("same", 100, "old copy"), rec("mine", 200, "mine")]);
+  const file = { app: "plan-material-estimator", version: 1, exportedAt: 1, history: [rec("same", 300, "new copy"), rec("theirs", 150, "theirs")] };
+  await page.click('.tab[data-tab="settings"]');
+  await page.setInputFiles("#in-backup", { name: "b.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(file)) });
+  await page.waitForFunction(() => /Imported: 1 added, 1 updated/.test(document.querySelector("#toast").textContent));
+  const titles = await page.evaluate(() => JSON.parse(localStorage.getItem("me-en.history.v1")).map((h) => h.title));
+  assert.deepEqual(titles, ["new copy", "mine", "theirs"]);
+  await context.close();
+});
+
+test("[sync] wrong or corrupt files are refused with a clear message and change nothing", async () => {
+  const { page, context, errors } = await newPage();
+  await page.click('.tab[data-tab="settings"]');
+  const cases = [
+    ["not json", /not a backup/],
+    [JSON.stringify({ hello: 1 }), /not a backup/],
+    [JSON.stringify({ app: "plan-material-estimator", version: 9, history: [] }), /newer version/],
+    [JSON.stringify({ app: "plan-material-estimator", version: 1, history: [null, { id: 3 }] }), /no records/],
+  ];
+  for (const [body, re] of cases) {
+    await page.evaluate(() => (document.querySelector("#toast").textContent = ""));
+    await page.setInputFiles("#in-backup", { name: "x.json", mimeType: "application/json", buffer: Buffer.from(body) });
+    await page.waitForFunction(() => document.querySelector("#toast").textContent.length > 0);
+    assert.match(await page.locator("#toast").textContent(), re);
+  }
+  assert.equal(await page.evaluate(() => localStorage.getItem("me-en.history.v1")), null);
+
+  // malformed fields inside a record do not break the screen; script-like thumbnails are dropped
+  const bad = { id: "x", title: 5, createdAt: "soon", thumb: "javascript:alert(1)", fileNames: ["a", 7], result: { materials: [{ name: "<img src=x onerror=alert(1)>" }] } };
+  await page.setInputFiles("#in-backup", { name: "x.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ app: "plan-material-estimator", version: 1, history: [bad] })) });
+  await page.waitForFunction(() => /1 added/.test(document.querySelector("#toast").textContent));
+  await page.click('.tab[data-tab="history"]');
+  assert.equal(await page.locator("#history-list img").getAttribute("src"), "");
+  await page.click("#history-list li .h-main");
+  assert.equal(await page.locator(".mat-name").textContent(), "<img src=x onerror=alert(1)>");
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("[sync] exporting with no history explains why", async () => {
+  const { page, context } = await newPage();
+  await page.click('.tab[data-tab="settings"]');
+  await page.click("#btn-backup-export");
+  assert.match(await page.locator("#toast").textContent(), /No history/);
+  await context.close();
+});

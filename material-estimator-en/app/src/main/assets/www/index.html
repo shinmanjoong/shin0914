@@ -131,6 +131,18 @@
       </div>
       <button class="btn primary block" id="btn-save-settings">Save</button>
       <p class="saved" id="settings-saved" hidden>Saved.</p>
+
+      <div class="card sync-card">
+        <div class="card-title">Use on another device</div>
+        <p class="hint">Move your history between the Android app and the website (or another phone). Export a backup file here, then import it on the other device. Records are merged; your API key is not included.</p>
+        <div class="pick-row">
+          <button class="btn" id="btn-backup-export">Export backup</button>
+          <label class="btn" id="lbl-backup-import">
+            <input type="file" id="in-backup" accept=".json,application/json" class="vh">
+            Import backup
+          </label>
+        </div>
+      </div>
     </section>
   </main>
 
