@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFF6E9;--cream2:#FDEBD3;--navy:#1B2F4E;--ink:#33415C;--muted:#6B7790;--coral:#F2643C;--coral-d:#C94A26;--coral-l:#FFE0D4;--mint:#E9F7F1;--green:#22A06B;--red:#E5484D}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+body{font-family:Nunito,'Noto Sans KR',sans-serif;color:var(--navy);position:relative}
+.kr{font-family:'Noto Sans KR',sans-serif}
+.top{position:absolute;top:90px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:22px;font-weight:900;font-size:46px}
+.mark{width:84px;height:84px;border-radius:24px;background:var(--coral);color:#fff;display:grid;place-items:center;font-family:'Noto Sans KR';font-size:48px;font-weight:900;box-shadow:0 6px 0 var(--coral-d)}
+.top b{color:var(--coral)}
+.scene{position:absolute;left:0;right:0;top:300px;bottom:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
+.h1{font-size:96px;font-weight:900;line-height:1.1}
+.h2{font-size:64px;font-weight:800;color:var(--ink);line-height:1.25}
+.small{font-size:48px;font-weight:800;color:var(--muted)}
+.big{font-size:260px;font-weight:900;line-height:1.1}
+.strike{position:relative;display:inline-block;color:var(--muted)}
+.strike:after{content:"";position:absolute;left:-4%;top:52%;height:16px;background:var(--red);border-radius:8px;width:var(--w,0%)}
+.pill{display:inline-block;background:var(--coral);color:#fff;border-radius:999px;padding:18px 48px;font-size:58px;font-weight:900;box-shadow:0 8px 0 var(--coral-d)}
+.card{background:#fff;border-radius:48px;padding:56px 64px;box-shadow:0 10px 0 var(--cream2);border:4px solid var(--cream2)}
+.row{display:flex;gap:28px;justify-content:center;align-items:center}
+.blk{width:230px;height:250px;border-radius:36px;background:#fff;border:6px solid var(--cream2);display:grid;place-items:center;font-family:'Noto Sans KR';font-size:170px;font-weight:900;position:relative}
+.blk.hot{border-color:var(--coral);background:var(--coral-l)}
+.rom{font-size:120px;font-weight:900;color:var(--coral);letter-spacing:2px}
+.syl span{display:inline-block;padding:0 10px;transition:none}
+.on{color:var(--coral)}
+.sub{position:absolute;left:60px;right:60px;bottom:170px;text-align:center;font-size:52px;font-weight:800;color:var(--ink);line-height:1.3;min-height:140px}
+.bar{position:absolute;left:0;bottom:0;height:18px;background:var(--coral)}
+.arrow{font-size:110px;color:var(--coral);font-weight:900}
+.label{position:absolute;bottom:-78px;left:0;right:0;font-size:40px;font-weight:800;color:var(--muted);font-family:Nunito}
+</style></head>
+<body>
+<div class="top"><div class="mark">한</div><div>Hangul <b>Snack</b></div></div>
+
+<!-- S1 hook 0-3 -->
+<div class="scene" id="s1">
+  <div class="h1">Koreans don't say</div>
+  <div style="height:50px"></div>
+  <div class="h1"><span class="strike" id="s1x">“mat-it-eo”</span></div>
+</div>
+
+<!-- S2 spelling 3-7 -->
+<div class="scene" id="s2">
+  <div class="big kr">맛있어</div>
+  <div style="height:30px"></div>
+  <div class="small">On paper: <span class="kr" style="color:var(--navy)">맛 · 있 · 어</span></div>
+</div>
+
+<!-- S3 rule 7-15 -->
+<div class="scene" id="s3">
+  <div class="h2" style="max-width:900px">A final consonant + silent <span class="kr" style="color:var(--coral)">ㅇ</span><br>→ the consonant moves forward</div>
+  <div style="height:90px"></div>
+  <div class="row" id="blocksA">
+    <div class="blk" id="b1">맛</div><div class="blk" id="b2">있</div><div class="blk" id="b3">어</div>
+  </div>
+  <div style="height:60px"></div>
+  <div class="arrow" id="s3arrow">↓</div>
+  <div style="height:30px"></div>
+  <div class="row" id="blocksB">
+    <div class="blk hot" id="c1">마</div><div class="blk hot" id="c2">시</div><div class="blk hot" id="c3">써</div>
+  </div>
+</div>
+
+<!-- S4 result 15-19 -->
+<div class="scene" id="s4">
+  <div class="big kr" style="color:var(--coral)">[마시써]</div>
+  <div class="rom">masisseo</div>
+  <div style="height:50px"></div>
+  <div class="pill">“It's delicious!”</div>
+</div>
+
+<!-- S5 say it 19-25 -->
+<div class="scene" id="s5">
+  <div class="h1">Say it with me</div>
+  <div style="height:70px"></div>
+  <div class="card">
+    <div class="small" style="margin-bottom:10px">Slow</div>
+    <div class="rom syl" id="slow"><span>ma</span>·<span>si</span>·<span>sseo</span></div>
+    <div style="height:40px"></div>
+    <div class="small" style="margin-bottom:10px">Fast</div>
+    <div class="rom" id="fast" style="color:var(--muted)">masisseo!</div>
+  </div>
+</div>
+
+<!-- S6 CTA 25-30 -->
+<div class="scene" id="s6">
+  <div class="mark" style="width:220px;height:220px;font-size:130px;border-radius:60px;box-shadow:0 14px 0 var(--coral-d)">한</div>
+  <div style="height:70px"></div>
+  <div class="h1">Free 3-second<br>reading challenge</div>
+  <div style="height:60px"></div>
+  <div class="pill">Hangul Snack · link in bio</div>
+</div>
+
+<div class="sub" id="sub"></div>
+<div class="bar" id="bar"></div>
+
+<script>
+const D=30;
+const S=[["s1",0,3],["s2",3,7],["s3",7,15],["s4",15,19],["s5",19,25],["s6",25,30]];
+const SUBS=[[0,3,"One rule that changes how you read Korean."],[3,7,"맛있어 — “it's delicious”"],[7,11,"ㅅ slides into 있, ㅆ slides into 어"],[11,15,"맛 + 있 + 어 → 마 + 시 + 써"],[15,19,""],[19,25,"Read it out loud"],[25,30,"Practice every line free"]];
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+function render(t){
+  for(const [id,a,b] of S){
+    const el=document.getElementById(id);
+    const fin=ease((t-a)/0.35), fout=1-ease((t-(b-0.3))/0.3);
+    const o=(t>=a&&t<b)?Math.min(fin,fout):0;
+    el.style.opacity=o;
+    el.style.transform=`translateY(${(1-fin)*40}px) scale(${0.97+0.03*fin})`;
+  }
+  document.getElementById("s1x").style.setProperty("--w",(ease((t-1.1)/0.5)*108)+"%");
+  // S3 blocks
+  const bB=document.getElementById("blocksB"), ar=document.getElementById("s3arrow");
+  const k=ease((t-10)/0.8);
+  bB.style.opacity=k; ar.style.opacity=ease((t-9.4)/0.5);
+  bB.style.transform=`translateY(${(1-k)*-80}px)`;
+  ["b1","b2"].forEach((id,i)=>{const e=document.getElementById(id);const h=(t>8+i*1.2&&t<15)?1:0;e.classList.toggle("hot",!!h);});
+  // S4 pop
+  const p=ease((t-15)/0.4); document.getElementById("s4").style.transform=`scale(${0.85+0.15*p})`;
+  // S5 slow syllables highlight
+  const sl=[...document.querySelectorAll("#slow span")];
+  sl.forEach((e,i)=>e.classList.toggle("on",t>=19.8+i*0.9 && t<23));
+  document.getElementById("fast").style.color=t>=23.2?"var(--coral)":"var(--muted)";
+  const f=ease((t-23.2)/0.3); document.getElementById("fast").style.transform=`scale(${1+0.12*f})`;
+  // subtitles
+  const s=SUBS.find(([a,b])=>t>=a&&t<b); document.getElementById("sub").textContent=s?s[2]:"";
+  document.getElementById("bar").style.width=(t/D*100)+"%";
+}
+window.render=render; render(0);
+</script>
+</body></html>
