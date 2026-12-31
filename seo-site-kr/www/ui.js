@@ -31,7 +31,7 @@
 
   /** 코드와 복사 버튼 */
   function fixBox(code) {
-    const box = el("div", "fix");
+    const box = el("div", "code");
     const pre = el("pre");
     pre.tabIndex = 0;
     pre.append(el("code", "", code));
@@ -64,20 +64,24 @@
   function showReport(box, report, isSample) {
     const todo = report.items.filter((i) => i.level !== "ok");
     const ok = report.items.filter((i) => i.level === "ok");
-    box.replaceChildren();
-    box.append(el("h3", "", (isSample ? "예시 결과: " : "") + (todo.length ? `손볼 곳이 ${todo.length}가지 있어요` : "확인한 항목에서는 손볼 곳이 없어요")));
+    const head = el("div", "sheet-head"), main = el("div", "sheet-body"), tally = el("ul", "tally"), sheet = el("div", "sheet");
+    head.append(el("h3", "", (isSample ? "예시 결과: " : "") + (todo.length ? `손볼 곳이 ${todo.length}가지 있어요` : "확인한 항목에서는 손볼 곳이 없어요")), tally);
+    for (const [level, label] of Object.entries(LEVEL)) {
+      const n = report.items.filter((i) => i.level === level).length;
+      if (n) tally.append(el("li", "level " + level, `${label} ${n}`));
+    }
 
     const { title, desc, host } = report.preview;
     const fig = el("figure", "preview");
     const card = el("div", "preview-card");
     card.append(el("span", "p-host", host || "내 사이트 주소"), el("span", "p-title", title || "(제목 없음)"), el("span", "p-desc", desc || "(설명이 없어 검색 엔진이 본문에서 골라요)"));
     fig.append(el("figcaption", "", "검색 결과에 이렇게 보일 수 있어요. 실제 모습은 검색 엔진이 정해요."), card);
-    box.append(fig);
+    main.append(fig);
 
     if (todo.length) {
       const ul = el("ul", "items");
       ul.append(...todo.map(row));
-      box.append(ul);
+      main.append(ul);
     }
     if (ok.length) {
       const d = el("details", "passed");
@@ -85,8 +89,10 @@
       ul.append(...ok.map(row));
       d.append(el("summary", "", `잘된 곳 ${ok.length}가지 보기`), ul);
       d.open = !todo.length;
-      box.append(d);
+      main.append(d);
     }
+    sheet.append(head, main);
+    box.replaceChildren(sheet);
   }
 
   window.UI = { el, fixBox, showReport, SAMPLE };

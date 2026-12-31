@@ -33,9 +33,9 @@ export function render(name, src) {
   <meta property="og:type" content="website">
   <meta property="og:title" content="${esc(meta.title)}">
   <meta property="og:description" content="${esc(meta.desc)}">
-  <meta name="theme-color" content="#dde6f5">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/sign.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/yakdo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
   <script src="menu.js"></script>
 </head>

@@ -27,7 +27,7 @@
 | `www/check.js` | 점검 규칙 열 가지 (HTML 문자열 → 결과) |
 | `www/tools-core.js`, `www/tools-ui.js` | 무료 도구의 계산과 화면 |
 | `www/home.js`, `ui.js`, `menu.js`, `report.js`, `self-check.js` | 첫 화면, 공통 조각, 메뉴, 샘플 리포트, 자기 점검 |
-| `www/fonts/`, `tools/build-fonts.py` | 화면에 쓰는 글자만 담은 웹폰트 (Do Hyeon, IBM Plex Sans KR, SIL OFL 1.1) |
+| `www/fonts/`, `tools/build-fonts.py` | 화면에 쓰는 글자만 담은 웹폰트 (Pretendard, SIL OFL 1.1) |
 
 ## 고치고 확인하기
 
@@ -40,6 +40,12 @@ cd seo-site-kr && python3 -m http.server 8000 -d www
 ```
 
 문구에 새 글자를 쓰면 폰트 테스트가 실패합니다. `tools/build-fonts.py`를 다시 실행하면 됩니다.
+
+## 디자인
+
+- 흰 바탕에 짙은 남색 글자, 파란색 하나를 강조색으로 씁니다. 빨강, 노랑, 초록은 점검 결과의 상태를 알릴 때만 씁니다. 색과 그림자는 `www/site.css` 맨 위 변수에 있습니다.
+- 첫 화면의 파란 길은 검색에서 가게까지 이어지는 "약도"를 뜻합니다. 로고도 같은 모양입니다.
+- 신뢰감을 주려고 확인할 수 없는 평점이나 인증 표시를 넣지 않습니다.
 
 ## 지키는 것
 

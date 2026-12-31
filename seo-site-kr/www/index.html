@@ -9,9 +9,9 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="약도 | 가게 홈페이지 검색 노출 점검">
   <meta property="og:description" content="구글, 네이버, AI 답변에서 손님이 찾아올 수 있는 페이지인지 점검하고 고칠 곳을 쉬운 말로 알려 드려요.">
-  <meta name="theme-color" content="#dde6f5">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/sign.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/yakdo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
   <script src="menu.js"></script>
 </head>
@@ -49,39 +49,23 @@
           </div>
           <p class="error" id="address-error" role="alert"></p>
         </form>
-        <p class="small">무료이고 가입이 없어요. 적은 주소는 저장하지 않아요.</p>
+        <ul class="ticks"><li>가입 없음</li><li>무료</li><li>적은 주소는 저장하지 않음</li></ul>
       </div>
 
       <div class="scene">
-        <fieldset class="shops">
-          <legend>업종별 예시</legend>
-          <label><input type="radio" name="shop" value="flower" checked><span>꽃집</span></label>
-          <label><input type="radio" name="shop" value="cafe"><span>카페</span></label>
-          <label><input type="radio" name="shop" value="craft"><span>공방</span></label>
-        </fieldset>
         <div class="board">
-          <svg class="map" viewBox="0 0 720 620" role="img" aria-label="구글 검색, 네이버 검색, AI 답변에서 출발한 세 길이 사거리에서 만나 우리 가게로 이어지는 약도">
-            <g fill="#c3d2ec">
-              <rect x="462" y="34" width="150" height="96" rx="3"/>
-              <rect x="650" y="34" width="150" height="96" rx="3"/>
-              <rect x="20" y="196" width="60" height="150" rx="3"/>
-              <rect x="462" y="470" width="110" height="120" rx="3"/>
-            </g>
-            <rect x="620" y="470" width="260" height="120" rx="58" fill="#bfe0b4"/>
-            <g fill="none" stroke="#fff" stroke-width="32"><path d="M430-500V1200M430 158H2000M430 442H2000"/></g>
-            <g fill="none" stroke="#ffcf33" stroke-width="50"><path d="M300-500V1200M236 300H2000"/></g>
-            <g class="route" fill="none" stroke="#e0342b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
-              <path pathLength="100" d="M292 60V292H250"/>
-              <path pathLength="100" d="M560 300H250"/>
-              <path pathLength="100" d="M292 580V308H250"/>
-            </g>
-            <path d="M104 236l62-42 62 42v96H104z" fill="#1c2b5a"/>
-            <path d="M146 332v-44h40v44z" fill="#ffcf33"/>
-            <circle cx="244" cy="300" r="15" fill="#e0342b" stroke="#fff" stroke-width="5"/>
-            <text x="166" y="270" fill="#fff" text-anchor="middle" id="map-shop">꽃집</text>
+          <svg class="map" viewBox="0 0 560 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g fill="none" stroke="#fff"><path stroke-width="26" d="M-20 150H600M-20 420H600M470-20V660"/><path stroke-width="14" d="M90-20V660M280-20V660M-20 290H600M-20 560H600"/></g>
           </svg>
+          <fieldset class="shops">
+            <legend class="hide">업종별 예시</legend>
+            <label><input type="radio" name="shop" value="flower" checked><span>꽃집</span></label>
+            <label><input type="radio" name="shop" value="cafe"><span>카페</span></label>
+            <label><input type="radio" name="shop" value="craft"><span>공방</span></label>
+          </fieldset>
           <div class="ex ex-g">
-            <p class="ex-label">구글 검색</p>
+            <p class="ex-label">검색 결과</p>
+            <p class="query" id="g-query">망원동 꽃다발</p>
             <p class="p-host" id="g-host">flower.example</p>
             <p class="p-title" id="g-title">예시 꽃집 | 망원동 부케와 꽃다발</p>
             <p class="p-desc" id="g-desc">당일 꽃다발은 오후 2시까지 주문받아요. 부케는 2주 전에 상담해요.</p>
@@ -91,11 +75,13 @@
             <p class="ask" id="ai-q">망원동에서 작은 부케 맞출 곳 있어?</p>
             <p id="ai-a">예시 꽃집을 볼 만해요. 부케는 2주 전 상담이라고 안내하고 있어요.</p>
           </div>
-          <div class="ex ex-n">
-            <p class="ex-label">네이버 검색</p>
-            <p class="p-host" id="n-host">flower.example</p>
-            <p class="p-title" id="n-title">망원동 꽃다발 예약, 예시 꽃집</p>
-            <p class="p-desc" id="n-desc">계절 꽃다발 사진과 가격, 찾아오는 길을 안내해요.</p>
+          <div class="ex ex-c">
+            <p class="ex-label">페이지 점검</p>
+            <ul class="mini">
+              <li>검색을 막는 설정 <span class="level ok">없음</span></li>
+              <li>페이지 제목 <span class="level ok">좋아요</span></li>
+              <li>사진 설명 <span class="level fix">고치기</span></li>
+            </ul>
           </div>
         </div>
         <p class="small note">지어낸 가게로 그린 예시예요. 실제 순위나 AI 답변은 검색 엔진과 AI가 정해요.</p>
@@ -104,6 +90,14 @@
   </div>
 
     <section class="places" id="places" tabindex="-1" hidden><div class="wrap" id="places-body"></div></section>
+
+    <section class="facts" aria-label="약도가 지키는 것">
+      <ul class="wrap">
+        <li><h2>내용을 가져가지 않아요</h2><p>점검은 지금 쓰는 브라우저 안에서 끝나요.</p></li>
+        <li><h2>근거를 함께 적어요</h2><p>구글과 네이버 공식 문서와 확인한 날짜를 남겨요.</p></li>
+        <li><h2>순위를 약속하지 않아요</h2><p>할 수 있는 일과 없는 일을 나눠서 알려 드려요.</p></li>
+      </ul>
+    </section>
 
     <section class="wrap check" id="check">
       <h2>내 페이지 점검</h2>

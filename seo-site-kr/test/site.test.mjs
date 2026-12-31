@@ -140,16 +140,12 @@ test("상단 메뉴에 아홉 페이지가 있고 휴대폰에서는 버튼으�
   assert.equal(await page.isVisible("#menu"), false);
 });
 
-test("지도의 길이 버튼과 글자를 덮지 않는다", async () => {
-  for (const width of [375, 800, 1100, 1200, 1440]) {
+test("첫 화면의 버튼을 모든 폭에서 누를 수 있다", async () => {
+  for (const width of [320, 375, 800, 1000, 1200, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.fill("#address", "");
     await page.click("#address-form button", { timeout: 3000 });
     await page.click("input[value=cafe]", { timeout: 3000 });
-    if (width > 1140) continue;
-    const [scene, form] = await page.evaluate(() => [document.querySelector(".scene"), document.querySelector(".hero-text")].map((e) => [e.getBoundingClientRect().top, e.getBoundingClientRect().bottom, getComputedStyle(e).overflowY]));
-    assert.equal(scene[2], "hidden");
-    assert.ok(scene[0] >= form[1], `${width}px`);
   }
 });
 
@@ -157,7 +153,7 @@ test("업종을 바꾸면 예시 카드가 함께 바뀐다", async () => {
   await page.click("input[value=craft]");
   assert.match(await page.textContent("#g-title"), /공방/);
   assert.match(await page.textContent("#ai-a"), /도자기|수업/);
-  assert.equal(await page.textContent("#map-shop"), "공방");
+  assert.match(await page.textContent("#g-query"), /도자기/);
   assert.match(await page.textContent(".note"), /지어낸 가게/);
 });
 
