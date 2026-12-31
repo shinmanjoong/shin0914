@@ -1,8 +1,8 @@
 # Publishes the web (PWA) versions of both apps to GitHub Pages:
 #   https://<owner>.github.io/<repo>/            landing page
 #   https://<owner>.github.io/<repo>/fortune/    Fortune · Tarot · Lotto
-#   /estimator/, /coloring/ and /photo-coloring/ only redirect: those apps live on
-#   https://moonandcalm.netlify.app (photo-coloring-en/netlify/assemble.sh)
+#   /estimator/ only redirects: that app lives on https://moonandcalm.netlify.app (netlify/assemble.sh).
+#   /coloring/ and /photo-coloring/ (photo coloring app, removed 2026-12-31) redirect to the Moon & Calm home page.
 # One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Publish web apps
 
@@ -39,7 +39,7 @@ jobs:
           cp -r fortune-en/app/src/main/assets/www _site/fortune
           for p in estimator coloring photo-coloring; do
             mkdir -p _site/$p
-            url=https://moonandcalm.netlify.app/$p/
+            url=https://moonandcalm.netlify.app/$p/; [ $p = estimator ] || url=https://moonandcalm.netlify.app/
             printf '<!DOCTYPE html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="%s"><meta http-equiv="refresh" content="0; url=%s"><p>This page moved to <a href="%s">%s</a>.</p>\n' $url $url $url $url > _site/$p/index.html
           done
           printf 'self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(self.registration.unregister()));\n' | tee _site/estimator/sw.js > _site/coloring/sw.js
