@@ -9,3 +9,8 @@ local.properties
 
 # E-book sources and builds: paid content, keep out of this public repo
 ebook/
+
+# Design skills: local screenshots, reports and downloaded engine
+.impeccable/
+.taste-skill/
+.claude/skills/impeccable/scripts/bin/

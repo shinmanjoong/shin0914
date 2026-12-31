@@ -23,6 +23,7 @@
 | `estimator-relay/` | 견적 앱 중계 서버(Cloudflare Workers, 아직 배포 안 함). 설계는 `docs/estimator-relay-design.md` |
 | `web-landing/` | GitHub Pages 첫 화면(랜딩), 사주 전자책 무료판 파일(`saju/`), Korea Plus 블로그 이미지(`blog-img/`) |
 | `brand/` | Moon & Calm 로고·아바타 |
+| `.claude/skills/` | 외부 디자인 스킬(Emil Kowalski, Impeccable, Taste) 복사본. 출처와 버전은 `.claude/skills/README.md`. 직접 고치지 않음 |
 | `.github/workflows/pages.yml` | 웹 버전 배포 |
 
 ## 확인 명령
