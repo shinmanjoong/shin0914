@@ -18,6 +18,15 @@ android {
         versionName '1.0.0'
     }
 
+    // Editions: global (English), kr (Korean), vn (Vietnamese, with English and Korean to choose).
+    // Each flavor only swaps assets/www/edition.js, the web manifest and the app name.
+    flavorDimensions = ['edition']
+    productFlavors {
+        global { dimension 'edition' }
+        kr { dimension 'edition'; applicationIdSuffix '.kr' }
+        vn { dimension 'edition'; applicationIdSuffix '.vn' }
+    }
+
     signingConfigs {
         if (signingFile.exists()) {
             release {

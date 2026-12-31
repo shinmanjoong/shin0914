@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Photo Coloring</string>
+    <string name="webview_missing">Android System WebView was not found on this device.</string>
+    <string name="webview_old">Android System WebView is too old (installed %1$s, needs %2$d or later).</string>
+    <string name="update_required">Update required</string>
+    <string name="update_how">Update \"Android System WebView\" (or Chrome) from the Play Store, then reopen the app.</string>
+    <string name="open_play_store">Open Play Store</string>
+    <string name="close">Close</string>
+    <string name="save_page">Save coloring page</string>
+    <string name="share_page">Share coloring page</string>
+    <string name="coloring_page">Coloring page</string>
 </resources>

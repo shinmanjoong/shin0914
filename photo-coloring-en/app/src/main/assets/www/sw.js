@@ -1,6 +1,6 @@
 /* Offline cache for the website (PWA) version. Bump VERSION when files change. */
-const VERSION = "photo-coloring-v1";
-const FILES = ["./", "index.html", "styles.css", "lineart.js", "app.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
+const VERSION = "photo-coloring-v2";
+const FILES = ["./", "index.html", "styles.css", "edition.js", "i18n.js", "lineart.js", "app.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

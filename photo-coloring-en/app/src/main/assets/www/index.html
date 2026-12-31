@@ -17,9 +17,10 @@
   <header class="top">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 10a22 22 0 1 0 18 34A18 18 0 1 1 36 10z" fill="#d9982a"/><path d="M44 14l2 4.4 4.8.6-3.5 3.3.9 4.7L44 24.6 39.8 27l.9-4.7-3.5-3.3 4.8-.6z" fill="#f2c14e"/></svg>
     <div>
-      <h1>Photo Coloring Pages</h1>
-      <p class="by">by Moon &amp; Calm</p>
+      <h1 data-i18n="appTitle">Photo Coloring Pages</h1>
+      <p class="by" data-i18n="by">by Moon &amp; Calm</p>
     </div>
+    <label class="lang" id="lang-box" hidden><span class="sr" data-i18n="language">Language</span><select id="lang"></select></label>
   </header>
 
   <main id="main">
@@ -28,74 +29,76 @@
       <label class="drop" id="drop">
         <input id="file" type="file" accept="image/*" hidden />
         <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="18" cy="21" r="4" fill="currentColor"/><path d="M9 35l10-10 7 7 5-5 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
-        <span class="drop-title">Choose a photo</span>
-        <span class="drop-sub">or drop it here</span>
+        <span class="drop-title" data-i18n="choose">Choose a photo</span>
+        <span class="drop-sub" data-i18n="drop">or drop it here</span>
       </label>
-      <p class="privacy"><b>Your photo stays on this device.</b> Nothing is uploaded — the coloring page is drawn right here, even offline.</p>
+      <p class="privacy" data-i18n-html="privacy"><b>Your photo stays on this device.</b> Nothing is uploaded — the coloring page is drawn right here, even offline.</p>
       <ul class="tips">
-        <li>Photos with one clear subject work best: a pet, a person, a house, a flower.</li>
-        <li>Good light and a plain background give cleaner lines.</li>
+        <li data-i18n="tip1">Photos with one clear subject work best: a pet, a person, a house, a flower.</li>
+        <li data-i18n="tip2">Good light and a plain background give cleaner lines.</li>
       </ul>
     </section>
 
     <!-- Step 2: adjust and print -->
     <section id="edit" class="screen" hidden>
       <div class="stage">
-        <div class="paper" id="paper"><canvas id="out" aria-label="Your coloring page"></canvas></div>
-        <div class="busy" id="busy" hidden>Drawing your page…</div>
-        <button class="peek" id="peek" type="button" aria-pressed="false">Hold to see photo</button>
+        <div class="paper" id="paper"><canvas id="out" aria-label="Your coloring page" data-i18n-aria="canvas"></canvas></div>
+        <div class="busy" id="busy" hidden data-i18n="busy">Drawing your page…</div>
+        <button class="peek" id="peek" type="button" aria-pressed="false" data-i18n="peek">Hold to see photo</button>
       </div>
 
       <div class="panel">
         <div class="field">
-          <span class="label">Style</span>
-          <div class="seg" role="radiogroup" aria-label="Style">
-            <button type="button" role="radio" data-preset="simple">Simple<small>Big shapes · kids</small></button>
-            <button type="button" role="radio" data-preset="classic">Classic<small>Balanced</small></button>
-            <button type="button" role="radio" data-preset="detailed">Detailed<small>Fine lines · adults</small></button>
+          <span class="label" data-i18n="style">Style</span>
+          <div class="seg" role="radiogroup" aria-label="Style" data-i18n-aria="style">
+            <button type="button" role="radio" data-preset="simple"><span data-i18n="simple">Simple</span><small data-i18n="simpleSub">Big shapes · kids</small></button>
+            <button type="button" role="radio" data-preset="classic"><span data-i18n="classic">Classic</span><small data-i18n="classicSub">Balanced</small></button>
+            <button type="button" role="radio" data-preset="detailed"><span data-i18n="detailed">Detailed</span><small data-i18n="detailedSub">Fine lines · adults</small></button>
           </div>
         </div>
 
         <details class="fine">
-          <summary>Fine-tune</summary>
-          <label class="slider">Detail <input id="detail" type="range" min="1" max="5" step="1" /></label>
-          <label class="slider">Line weight <input id="thickness" type="range" min="1" max="3" step="1" /></label>
-          <label class="slider">Clean up specks <input id="cleanup" type="range" min="0" max="3" step="1" /></label>
+          <summary data-i18n="fineTune">Fine-tune</summary>
+          <label class="slider"><span data-i18n="detail">Detail</span> <input id="detail" type="range" min="1" max="5" step="1" /></label>
+          <label class="slider"><span data-i18n="thickness">Line weight</span> <input id="thickness" type="range" min="1" max="3" step="1" /></label>
+          <label class="slider"><span data-i18n="cleanup">Clean up specks</span> <input id="cleanup" type="range" min="0" max="3" step="1" /></label>
         </details>
 
         <div class="field">
-          <label class="label" for="title">Title on the page <small>(optional)</small></label>
-          <input id="title" type="text" maxlength="40" placeholder="e.g. Grandma's Garden" autocomplete="off" />
+          <label class="label" for="title"><span data-i18n="titleLabel">Title on the page</span> <small data-i18n="optional">(optional)</small></label>
+          <input id="title" type="text" maxlength="40" placeholder="e.g. Grandma's Garden" data-i18n-ph="titlePh" autocomplete="off" />
         </div>
 
         <div class="field row">
-          <span class="label">Paper</span>
-          <div class="seg small" role="radiogroup" aria-label="Paper size">
-            <button type="button" role="radio" data-paper="letter">US Letter</button>
-            <button type="button" role="radio" data-paper="a4">A4</button>
+          <span class="label" data-i18n="paper">Paper</span>
+          <div class="seg small" role="radiogroup" aria-label="Paper size" data-i18n-aria="paperSize">
+            <button type="button" role="radio" data-paper="letter" data-i18n="letter">US Letter</button>
+            <button type="button" role="radio" data-paper="a4" data-i18n="a4">A4</button>
           </div>
         </div>
 
         <div class="actions">
-          <button class="btn primary" id="print" type="button">Print</button>
-          <button class="btn" id="save" type="button">Save image</button>
-          <button class="btn" id="share" type="button" hidden>Share</button>
+          <button class="btn primary" id="print" type="button" data-i18n="print">Print</button>
+          <button class="btn" id="save" type="button" data-i18n="save">Save image</button>
+          <button class="btn" id="share" type="button" hidden data-i18n="share">Share</button>
         </div>
-        <button class="link" id="again" type="button">← Use another photo</button>
+        <button class="link" id="again" type="button" data-i18n="again">← Use another photo</button>
       </div>
     </section>
 
-    <aside class="books">
-      <p>Love coloring? Moon &amp; Calm makes calm, large-print coloring and puzzle books — each one has a free sample.</p>
-      <a href="https://moonandcalm-books.netlify.app/" target="_blank" rel="noopener">See the books →</a>
+    <aside class="books" id="books">
+      <p data-i18n="books">Love coloring? Moon &amp; Calm makes calm, large-print coloring and puzzle books — each one has a free sample.</p>
+      <a href="https://moonandcalm-books.netlify.app/" target="_blank" rel="noopener" data-i18n="booksLink">See the books →</a>
     </aside>
   </main>
 
-  <footer class="foot">Made by Moon &amp; Calm · Free to use for personal and classroom pages.</footer>
+  <footer class="foot" data-i18n="foot">Made by Moon &amp; Calm · Free to use for personal and classroom pages.</footer>
 
   <img id="print-img" alt="" />
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="edition.js"></script>
+  <script src="i18n.js"></script>
   <script src="lineart.js"></script>
   <script src="app.js"></script>
 </body>

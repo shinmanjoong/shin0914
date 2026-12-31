@@ -91,3 +91,7 @@ input[type="range"] { accent-color: var(--gold); width: 100%; }
   html, body { background: #fff; padding: 0; }
   #print-img { display: block; width: 100vw; height: 100vh; object-fit: contain; }
 }
+.top .lang { margin-left: auto; }
+.top .lang select { font: inherit; font-size: .95rem; padding: .35rem .5rem; border: 1px solid #d8cfbf; border-radius: 8px; background: #fff; color: #2b3552; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:lang(ko) { word-break: keep-all; }

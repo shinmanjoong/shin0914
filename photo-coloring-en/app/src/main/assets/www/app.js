@@ -2,15 +2,18 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const STORE = "photo-coloring.settings.v1";
+  const EDITION = window.PC_EDITION || { id: "global", langs: ["en"], paper: null };
+  const STORE = "photo-coloring.settings.v1" + (EDITION.id === "global" ? "" : "." + EDITION.id);
+  const t = I18N.t;
   const WORK_MAX = 1400; // longest side used for drawing the lines
   const DPI = 200; // page image resolution
+  const TITLE_FONT = 'Georgia, "Times New Roman", "Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, serif';
   const PAPER = { letter: { w: 8.5, h: 11, css: "letter" }, a4: { w: 8.27, h: 11.69, css: "A4" } };
   const android = window.MoonCalmAndroid; // only present inside the Android app
   const inShell = location.hostname === "appassets.androidplatform.net" || !!android;
 
   const settings = Object.assign(
-    { preset: "classic", paper: guessPaper(), title: "" },
+    { preset: "classic", paper: EDITION.paper || guessPaper(), title: "" },
     LineArt.PRESETS.classic,
     readSettings(),
   );
@@ -45,12 +48,12 @@
   // ---------- choosing a photo ----------
   async function openFile(file) {
     if (!file) return;
-    if (file.type && !file.type.startsWith("image/")) return toast("That file is not a photo. Please choose a JPG or PNG.");
+    if (file.type && !file.type.startsWith("image/")) return toast(t("notPhoto"));
     let img;
     try {
       img = await decode(file);
     } catch {
-      return toast("This photo can't be opened here. Please try a JPG or PNG. (On iPhone: Settings › Camera › Formats › Most Compatible.)", 6000);
+      return toast(t("cantOpen"), 6000);
     }
     const k = Math.min(1, WORK_MAX / Math.max(img.width, img.height));
     const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
@@ -134,10 +137,10 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       let size = Math.round(0.42 * DPI);
-      ctx.font = `700 ${size}px Georgia, "Times New Roman", serif`;
+      ctx.font = `700 ${size}px ${TITLE_FONT}`;
       while (ctx.measureText(title).width > pw - margin * 2 && size > 24) {
         size -= 4;
-        ctx.font = `700 ${size}px Georgia, "Times New Roman", serif`;
+        ctx.font = `700 ${size}px ${TITLE_FONT}`;
       }
       ctx.fillText(title, pw / 2, top + size * 0.6);
       top += Math.round(size * 1.5);
@@ -159,12 +162,14 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `${credit}px system-ui, sans-serif`;
-    ctx.fillText("Moon & Calm · moonandcalm-books.netlify.app", pw / 2, ph - margin * 0.6);
+    // The books are in English, so the books address is printed only on English pages.
+    ctx.fillText(t("books") ? "Moon & Calm · moonandcalm-books.netlify.app" : "Moon & Calm", pw / 2, ph - margin * 0.6);
   }
 
   // ---------- output ----------
   function fileName() {
-    const base = settings.title.trim().replace(/[^\w\- ]+/g, "").replace(/\s+/g, "-").slice(0, 40) || "coloring-page";
+    // Browsers drop non-ASCII download names, so accents are removed (Khu vườn → khu-vuon); other scripts fall back.
+    const base = settings.title.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").replace(/['’]/g, "").replace(/[^\w\- ]+/g, " ").trim().replace(/\s+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "coloring-page";
     return `${base.toLowerCase()}.png`;
   }
 
@@ -176,7 +181,7 @@
   function doPrint() {
     if (!art) return;
     const url = pageDataUrl();
-    if (android && android.printImage) return android.printImage(url, settings.title.trim() || "Coloring page");
+    if (android && android.printImage) return android.printImage(url, settings.title.trim() || t("pageName"));
     const landscape = $("out").width > $("out").height;
     const paper = PAPER[settings.paper] || PAPER.letter;
     $("page-size").textContent = `@page { size: ${paper.css} ${landscape ? "landscape" : "portrait"}; margin: 0; }`;
@@ -188,11 +193,11 @@
   function doSave() {
     if (!art) return;
     if (android && android.saveImage) {
-      const msg = android.saveImage(pageDataUrl(), fileName());
-      return toast(msg || "Saved.");
+      const code = android.saveImage(pageDataUrl(), fileName());
+      return toast(t({ saved: "savedApp", chooser: "chooser", error: "saveError" }[code] || "savedApp"));
     }
     $("out").toBlob((blob) => {
-      if (!blob) return toast("Sorry, the image could not be made.");
+      if (!blob) return toast(t("imageError"));
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = fileName();
@@ -200,7 +205,7 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast("Saved to your downloads.");
+      toast(t("saved"));
     }, "image/png");
   }
 
@@ -210,9 +215,9 @@
     const blob = await new Promise((r) => $("out").toBlob(r, "image/png"));
     const file = new File([blob], fileName(), { type: "image/png" });
     try {
-      await navigator.share({ files: [file], title: settings.title.trim() || "Coloring page" });
+      await navigator.share({ files: [file], title: settings.title.trim() || t("pageName") });
     } catch (e) {
-      if (e && e.name !== "AbortError") toast("Sharing is not available here. Use Save image instead.");
+      if (e && e.name !== "AbortError") toast(t("noShare"));
     }
   }
 
@@ -241,7 +246,30 @@
     $("title").value = settings.title;
   }
 
+  /** Shows the screen in the chosen language; the language menu appears only when the edition offers more than one. */
+  function setLanguage(lang) {
+    I18N.lang = lang;
+    settings.lang = I18N.lang;
+    I18N.apply(document);
+    $("books").hidden = !t("books");
+    $("lang").value = I18N.lang;
+    composePage();
+  }
+
+  function setUpLanguages() {
+    const langs = EDITION.langs.filter((l) => I18N.STRINGS[l]);
+    const sel = $("lang");
+    for (const l of langs) sel.add(new Option(I18N.STRINGS[l].langName, l));
+    $("lang-box").hidden = langs.length < 2;
+    setLanguage(I18N.pick(langs, settings.lang, navigator.languages || [navigator.language]));
+    sel.addEventListener("change", () => {
+      setLanguage(sel.value);
+      saveSettings();
+    });
+  }
+
   function setUp() {
+    setUpLanguages();
     syncControls();
     $("share").hidden = !canShareFiles();
 

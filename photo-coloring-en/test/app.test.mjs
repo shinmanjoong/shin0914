@@ -55,8 +55,14 @@ test("line art: heavier line weight adds ink", () => {
 let server, base, browser;
 test.before(async () => {
   server = http.createServer((req, res) => {
-    const file = path.join(WWW, decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/$/, "/index.html"));
-    if (!file.startsWith(WWW) || !fs.existsSync(file)) return res.writeHead(404).end();
+    // /kr/… and /vn/… serve that edition: its own files first, then the shared ones (as the app build does).
+    let rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    const m = rel.match(/^\/(kr|vn)(\/.*)$/);
+    if (m) rel = m[2];
+    if (rel.endsWith("/")) rel += "index.html";
+    const own = m && path.join(WWW, "../../..", m[1], "assets/www", rel);
+    const file = own && fs.existsSync(own) ? own : path.join(WWW, rel);
+    if (!file.startsWith(path.resolve(WWW, "../../..")) || !fs.existsSync(file)) return res.writeHead(404).end();
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" }).end(fs.readFileSync(file));
   });
   await new Promise((r) => server.listen(0, r));
@@ -68,14 +74,14 @@ test.after(async () => {
   server?.close();
 });
 
-async function openPage(init) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, locale: "en-US" });
+async function openPage(init, { at = "", locale = "en-US" } = {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, locale });
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.goto(base);
+  await page.goto(base + at);
   return { page, errors, context };
 }
 
@@ -137,7 +143,7 @@ test("app: inside the Android app, save/print/share go to the native bridge", as
   const { page, errors, context } = await openPage(() => {
     window.__calls = [];
     window.MoonCalmAndroid = {
-      saveImage: (d, n) => { window.__calls.push(["save", d.slice(0, 22), n]); return "Saved to Pictures › Moon and Calm."; },
+      saveImage: (d, n) => { window.__calls.push(["save", d.slice(0, 22), n]); return "saved"; },
       printImage: (d, j) => window.__calls.push(["print", d.slice(0, 22), j]),
       shareImage: (d, n) => window.__calls.push(["share", d.slice(0, 22), n]),
     };
@@ -163,6 +169,58 @@ test("app: a file that is not a photo shows a friendly message", async () => {
   await page.evaluate(() => window.__openPhoto(new File(["broken"], "x.jpg", { type: "image/jpeg" })));
   await page.waitForFunction(() => /can't be opened/.test(document.getElementById("toast").textContent));
   assert.equal(await page.isVisible("#pick"), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("Korea edition: Korean screen, A4 paper, no language menu", async () => {
+  const { page, errors, context } = await openPage(null, { at: "kr/", locale: "en-US" });
+  assert.equal(await page.getAttribute("html", "lang"), "ko");
+  assert.equal(await page.textContent("h1"), "사진 색칠 도안");
+  assert.equal(await page.isVisible("#lang-box"), false);
+  assert.equal(await page.isVisible("#books"), false, "the English books are not offered");
+  await pickPhoto(page);
+  assert.deepEqual(await page.evaluate(() => [out.width, out.height]), [1654, 2338], "A4 even on an en-US device");
+  assert.equal(await page.textContent("#print"), "인쇄");
+  await page.fill("#title", "할머니의 정원");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#save")]);
+  assert.equal(download.suggestedFilename(), "coloring-page.png", "browsers drop non-ASCII names, so a plain name is used");
+  assert.match(await page.textContent("#toast"), /저장했습니다/);
+  assert.ok(await page.evaluate(() => localStorage.getItem("photo-coloring.settings.v1.kr")), "settings kept apart from other editions");
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("Vietnam edition: Vietnamese first, switch to English and Korean", async () => {
+  const { page, errors, context } = await openPage(null, { at: "vn/", locale: "en-US" });
+  assert.equal(await page.isVisible("#lang-box"), true);
+  assert.deepEqual(await page.$$eval("#lang option", (o) => o.map((x) => x.value)), ["vi", "en", "ko"]);
+  assert.equal(await page.getAttribute("html", "lang"), "en", "an English device starts in English");
+  await page.selectOption("#lang", "vi");
+  assert.equal(await page.textContent("h1"), "Tranh tô màu từ ảnh");
+  assert.equal(await page.textContent(".drop-title"), "Chọn một bức ảnh");
+  await pickPhoto(page);
+  assert.deepEqual(await page.evaluate(() => [out.width, out.height]), [1654, 2338]);
+  assert.equal(await page.textContent("#save"), "Lưu ảnh");
+  await page.fill("#title", "Khu vườn của Bà");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#save")]);
+  assert.equal(download.suggestedFilename(), "khu-vuon-cua-ba.png");
+  await page.selectOption("#lang", "ko");
+  assert.equal(await page.textContent("#save"), "이미지 저장");
+  await page.reload();
+  assert.equal(await page.getAttribute("html", "lang"), "ko", "the chosen language is remembered");
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("Vietnam edition: a Vietnamese device starts in Vietnamese; Android messages follow the language", async () => {
+  const { page, errors, context } = await openPage(() => {
+    window.MoonCalmAndroid = { saveImage: () => "saved", printImage: () => {}, shareImage: () => {} };
+  }, { at: "vn/", locale: "vi-VN" });
+  assert.equal(await page.getAttribute("html", "lang"), "vi");
+  await pickPhoto(page);
+  await page.click("#save");
+  assert.equal(await page.textContent("#toast"), "Đã lưu vào Ảnh › Moon and Calm.");
   assert.deepEqual(errors, []);
   await context.close();
 });
