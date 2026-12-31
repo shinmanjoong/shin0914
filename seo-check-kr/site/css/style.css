@@ -7,7 +7,8 @@
   --dusk: #2f4a7a;      /* 하늘 가운데 */
   --haze: #5b7bb0;      /* 하늘 아래쪽 */
   --lamp: #fff1cf;      /* 켜진 글자 */
-  --unlit: #44608f;     /* 꺼진 글자 */
+  --unlit: #8296bd;     /* 하늘 위의 꺼진 글자. 하늘과 3:1 이상 */
+  --off: #8693ac;       /* 흰 바탕의 꺼진 글자. 흰색과 3:1 이상 */
   --mist: #f0f3f8;
   --line: #d9e0ea;
   --soft: #55627a;
@@ -94,8 +95,8 @@ kbd { font: inherit; font-weight: 700; }
 #result-list li { border-bottom: 1px solid var(--line); }
 #result-list summary { display: grid; grid-template-columns: 44px 1fr auto 14px; gap: 16px; align-items: center; padding: 18px 0; }
 .lamp { font-size: 30px; font-weight: 800; line-height: 1.2; color: var(--blue); }
-.lamp[data-state="warn"] { color: transparent; background: linear-gradient(#c3cddd 52%, var(--blue) 52%); background-clip: text; -webkit-background-clip: text; }
-.lamp[data-state="fail"] { color: #c3cddd; }
+.lamp[data-state="warn"] { color: transparent; background: linear-gradient(var(--off) 52%, var(--blue) 52%); background-clip: text; -webkit-background-clip: text; }
+.lamp[data-state="fail"] { color: var(--off); }
 .what b { display: block; font-weight: 700; font-size: 18px; }
 .found { display: block; color: var(--soft); font-size: 15px; line-height: 1.55; }
 .state { font-weight: 600; font-size: 15px; white-space: nowrap; }
