@@ -5,7 +5,7 @@
 ## 소통
 
 - 답변, 작업 보고, 오류 설명, 요약은 **언제나 한국어**로 씁니다. 코드·명령어·파일명은 원문 그대로 두고 설명만 한국어로 씁니다.
-- 앱 화면, 스토어 문구, 전자책 본문처럼 영어권 독자에게 보이는 글은 영어로 씁니다. `seo-site-kr/`은 한국 손님용이라 화면도 한국어입니다. 저장소 안의 안내 문서(README 등)는 한국어로 씁니다.
+- 앱 화면, 스토어 문구, 전자책 본문처럼 영어권 독자에게 보이는 글은 영어로 씁니다. 저장소 안의 안내 문서(README 등)는 한국어로 씁니다.
 
 ## 이름과 브랜드
 
@@ -18,8 +18,7 @@
 | 폴더 | 내용 |
 |---|---|
 | `fortune-en/` | 운세·타로·로또 영문판 앱. 화면은 `app/src/main/assets/www/`, 테스트는 `test/` |
-| `photo-coloring-en/` | 사진 → 색칠 도안 앱. 화면은 `app/src/main/assets/www/`(웹·Android 공용), 테스트는 `test/`. 소개 페이지는 `intro/`. 공개는 moonandcalm.netlify.app(`netlify/assemble.sh`) |
-| `material-estimator-en/` | 도면 자재 산출 영문판 앱. TypeScript 원본은 `web/src/`, 빌드 결과는 `app/src/main/assets/www/app.js`. 소개 페이지는 `intro/`. 공개는 moonandcalm.netlify.app |
+| `material-estimator-en/` | 도면 자재 산출 영문판 앱. TypeScript 원본은 `web/src/`, 빌드 결과는 `app/src/main/assets/www/app.js`. 소개 페이지는 `intro/`. 공개는 moonandcalm.netlify.app(`netlify/assemble.sh`) |
 | `seo-site-kr/` | 한국어 SEO 서비스 사이트 "약도"(임시 이름). 본문은 `src/pages/`, 빌드 결과는 `www/`(`node tools/build.mjs`), 테스트는 `test/`. 아직 배포하지 않음 |
 | `estimator-relay/` | 견적 앱 중계 서버(Cloudflare Workers, 아직 배포 안 함). 설계는 `docs/estimator-relay-design.md` |
 | `web-landing/` | GitHub Pages 첫 화면(랜딩), 사주 전자책 무료판 파일(`saju/`), Korea Plus 블로그 이미지(`blog-img/`) |
@@ -35,10 +34,6 @@ cd fortune-en && node --test test/*.test.mjs
 ```
 
 ```bash
-cd photo-coloring-en && node --test test/*.test.mjs
-```
-
-```bash
 cd seo-site-kr && node --test test/*.test.mjs
 ```
 
@@ -50,14 +45,14 @@ cd material-estimator-en/web && npm install && npm run typecheck && npm run buil
 cd estimator-relay && npm install && npm run typecheck && npm test
 ```
 
-- 앱 테스트 두 가지는 Playwright와 Chromium을 씁니다.
+- 운세 앱 테스트는 Playwright와 Chromium을 씁니다.
 - `material-estimator-en/web/src/spec.ts`(프롬프트와 결과 형식)는 중계 서버도 함께 씁니다. 고치면 두 쪽을 모두 시험합니다.
 - `material-estimator-en/app/src/main/assets/www/app.js`는 빌드 결과물입니다. 직접 고치지 말고 `web/src/`를 고친 뒤 `npm run build`로 만듭니다.
 
 ## 배포
 
 - `main`에 푸시하면 GitHub Actions가 랜딩·운세 앱을 GitHub Pages에 올립니다(`pages.yml`의 `paths`에 있는 폴더가 바뀔 때만).
-- 사진 컬러링 앱(`/coloring/`, `/photo-coloring/`)과 견적 앱(`/estimator/`, `/material-takeoff/`)은 GitHub Pages가 아니라 Moon & Calm 사이트(moonandcalm.netlify.app)에 올립니다. `main`에 병합해도 자동으로 올라가지 않습니다. `photo-coloring-en/netlify/assemble.sh <폴더>`로 사이트 본체(`claude/magical-hamilton-mb9vrx` 브랜치의 `moon-and-calm/public`)와 합친 뒤 Netlify에 배포합니다. Pages의 옛 주소는 새 주소로 넘겨 줍니다.
+- 견적 앱(`/estimator/`, `/material-takeoff/`)은 GitHub Pages가 아니라 Moon & Calm 사이트(moonandcalm.netlify.app)에 올립니다. `main`에 병합해도 자동으로 올라가지 않습니다. `netlify/assemble.sh <폴더>`로 사이트 본체(`claude/magical-hamilton-mb9vrx` 브랜치의 `moon-and-calm/public`)와 합친 뒤 Netlify에 배포합니다. Pages의 옛 주소는 새 주소로 넘겨 줍니다.
 - 그래서 `main`에 들어가는 것은 곧 공개됩니다. 공개 전에 링크와 화면을 확인합니다.
 
 ## 작업 규칙
