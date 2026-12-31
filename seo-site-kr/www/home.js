@@ -10,8 +10,8 @@
   function places({ host, path, origin }) {
     const site = encodeURIComponent("site:" + host + path);
     return [
-      ["구글에 나오나요?", "검색 결과에 내 페이지가 하나라도 보이면 구글이 알고 있는 거예요.", "https://www.google.com/search?q=" + site, "구글에서 보기"],
-      ["네이버에 나오나요?", "네이버도 같은 방법으로 확인해요. 새 사이트라면 먼저 등록하세요.", "https://search.naver.com/search.naver?query=" + site, "네이버에서 보기"],
+      ["구글에 나오나요?", "내 페이지가 하나라도 보이면 구글이 알고 있는 거예요. 안 보여도 빠졌다고 단정할 수는 없으니 서치 콘솔에서 확인하세요.", "https://www.google.com/search?q=" + site, "구글에서 보기"],
+      ["네이버에 나오나요?", "네이버도 같은 방법으로 찾아봐요. 정확한 상태는 서치어드바이저에 등록하면 볼 수 있어요.", "https://search.naver.com/search.naver?query=" + site, "네이버에서 보기"],
       ["로봇을 막고 있나요?", "Disallow: / 라는 줄이 있으면 내용을 복사해 robots.txt 검사기에 넣어 보세요.", origin + "/robots.txt", "robots.txt 열기"],
       ["페이지 목록이 있나요?", "사이트맵이 열리면 네이버와 구글에 제출할 수 있어요. 다른 주소를 쓰는 곳도 있어요.", origin + "/sitemap.xml", "사이트맵 열기"],
       ["휴대폰에서 빠른가요?", "구글의 속도 측정 도구로 이동해요. 결과가 나오기까지 조금 걸려요.", "https://pagespeed.web.dev/analysis?url=" + encodeURIComponent(origin + path), "속도 재 보기"],

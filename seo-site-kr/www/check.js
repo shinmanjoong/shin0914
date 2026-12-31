@@ -10,29 +10,27 @@
 
   function analyze(html) {
     const doc = new DOMParser().parseFromString(html, "text/html");
-    const meta = (key) => {
-      const el = [...doc.querySelectorAll("meta")].find((m) => (m.getAttribute("name") || m.getAttribute("property") || "").toLowerCase() === key);
-      return clean(el && el.getAttribute("content"));
-    };
+    const metas = (key) => [...doc.querySelectorAll("meta")].filter((m) => (m.getAttribute("name") || m.getAttribute("property") || "").trim().toLowerCase() === key).map((m) => clean(m.getAttribute("content")));
+    const meta = (key) => metas(key)[0] || "";
     const items = [];
     const add = (id, level, title, text, fix) => items.push({ id, level, title, text, fix });
 
-    const blocked = ["robots", "googlebot", "yeti"].filter((n) => /\b(noindex|none)\b/i.test(meta(n)));
+    const blocked = ["robots", "googlebot", "yeti"].filter((n) => /\b(noindex|none)\b/i.test(metas(n).join(","))); // 태그가 여럿이면 막는 쪽이 이긴다
     if (blocked.length) add("index", "block", "검색에서 빠지도록 설정되어 있어요", `${blocked.join(", ")} 메타 태그에 noindex 설정이 있어요. 일부러 숨긴 페이지가 아니라면 이 태그를 지우세요. 다른 항목보다 먼저 고쳐야 해요.`);
-    else add("index", "ok", "검색을 막는 태그가 없어요", "noindex 설정이 보이지 않아요.");
+    else add("index", "ok", "검색을 막는 태그가 없어요", "소스에 noindex 설정이 보이지 않아요. robots.txt나 서버 설정으로 막은 것은 소스에 나오지 않으니 따로 확인하세요.");
 
     // svg 안의 <title>은 페이지 제목이 아니다
     const title = clean(doc.querySelector("head > title")?.textContent);
     const titleFix = "<title>가게 이름 | 동네와 대표 상품</title>";
     if (!title) add("title", "fix", "페이지 제목이 없어요", "검색 결과에서 가장 크게 보이는 줄이에요. 가게 이름과 무엇을 파는지 적으세요.", titleFix);
     else if (VAGUE.test(title)) add("title", "fix", "제목만 봐서는 어떤 가게인지 알 수 없어요", `지금 제목은 “${title}”이에요. 가게 이름과 대표 상품을 넣으세요.`, titleFix);
-    else if (len(title) > TITLE_MAX) add("title", "fix", "제목이 길어요", `지금 ${len(title)}자예요. 네이버는 ${TITLE_MAX}자 이내를 권장해요. 중요한 말을 앞에 두고 줄이세요.`, titleFix);
+    else if (len(title) > TITLE_MAX) add("title", "look", "제목이 길어요", `지금 ${len(title)}자예요. 네이버는 ${TITLE_MAX}자 이내를 권장해요. 뒤가 잘릴 수 있으니 중요한 말을 앞에 두고 줄이세요.`, titleFix);
     else add("title", "ok", "제목이 있어요", `${len(title)}자예요. 다른 페이지와 겹치지 않는지도 확인하세요.`);
 
     const desc = meta("description");
     const descFix = '<meta name="description" content="무엇을 파는 어떤 가게인지 한두 문장으로 적으세요.">';
     if (!desc) add("desc", "fix", "페이지 설명이 없어요", "검색 결과의 제목 아래에 쓰일 수 있는 소개 문장이에요. 없으면 본문 일부가 대신 나올 수 있어요.", descFix);
-    else if (len(desc) > DESC_MAX) add("desc", "fix", "페이지 설명이 길어요", `지금 ${len(desc)}자예요. 네이버는 ${DESC_MAX}자 이내를 권장해요.`, descFix);
+    else if (len(desc) > DESC_MAX) add("desc", "look", "페이지 설명이 길어요", `지금 ${len(desc)}자예요. 네이버는 ${DESC_MAX}자 이내를 권장해요. 뒤가 잘릴 수 있어요.`, descFix);
     else if (desc === title) add("desc", "fix", "설명이 제목과 똑같아요", "제목에 못 담은 내용을 한두 문장으로 적으세요.", descFix);
     else add("desc", "ok", "페이지 설명이 있어요", `${len(desc)}자예요.`);
 
@@ -50,7 +48,7 @@
     const body = doc.body.cloneNode(true);
     body.querySelectorAll("script,style,noscript,template,svg").forEach((n) => n.remove());
     const chars = len(clean(body.textContent));
-    if (chars < 200) add("text", "look", "소스에 읽을 글자가 거의 없어요", `본문 글자가 ${chars}자예요. 가게 정보를 그림으로 넣었거나 화면을 스크립트로 그리는 페이지일 수 있어요. 이름, 주소, 영업시간, 상품은 글자로 적으세요.`);
+    if (chars < 200) add("text", "look", "소스에 읽을 글자가 거의 없어요", `본문 글자가 ${chars}자예요. 200자는 약도가 정한 기준이에요. 가게 정보를 그림으로 넣었거나 화면을 스크립트로 그리는 페이지일 수 있어요. 이름, 주소, 영업시간, 상품은 글자로 적으세요.`);
     else add("text", "ok", "본문을 글자로 읽을 수 있어요", `본문 글자가 약 ${chars.toLocaleString("ko-KR")}자예요.`);
 
     if (!/width\s*=\s*device-width/i.test(meta("viewport"))) add("viewport", "fix", "휴대폰 화면 설정이 없어요", "휴대폰에서 글자가 아주 작게 보일 수 있어요. head 안에 넣으세요.", '<meta name="viewport" content="width=device-width, initial-scale=1">');
@@ -61,16 +59,26 @@
     else add("lang", "ok", "페이지 언어가 적혀 있어요", `언어 값은 ${lang}이에요.`);
 
     const ogMissing = [["og:title", "제목"], ["og:description", "설명"], ["og:image", "대표 이미지"]].filter(([k]) => !meta(k));
-    if (ogMissing.length) add("og", "look", `공유할 때 보일 ${ogMissing.map((o) => o[1]).join(", ")} 정보가 없어요`, "링크를 메신저나 SNS로 보낼 때 우선 쓰이는 정보예요. 네이버는 검색에도 활용할 수 있다고 안내해요.",
+    if (ogMissing.length) add("og", "look", `공유할 때 보일 ${ogMissing.map((o) => o[1]).join(", ")} 정보가 없어요`, "링크를 메신저나 SNS로 보낼 때 쓰이는 정보예요. 네이버는 검색에도 활용할 수 있다고 안내해요.",
       ogMissing.map(([k, label]) => `<meta property="${k}" content="${k === "og:image" ? "https://내주소/대표이미지.jpg" : label}">`).join("\n"));
     else add("og", "ok", "공유용 정보가 있어요", "제목, 설명, 대표 이미지가 모두 있어요.");
 
     const ld = [...doc.querySelectorAll("script")].filter((s) => (s.getAttribute("type") || "").trim().toLowerCase() === "application/ld+json");
     const broken = ld.filter((s) => { try { JSON.parse(s.textContent); return false; } catch { return true; } }).length;
-    if (broken) add("ld", "fix", "가게 정보 표시(구조화 데이터)에 오류가 있어요", `${ld.length}개 중 ${broken}개를 읽을 수 없어요. 쉼표나 따옴표가 빠졌는지 확인하세요.`);
-    else if (!ld.length) add("ld", "look", "가게 정보 표시(구조화 데이터)가 없어요", "필수는 아니에요. 가게 이름, 주소, 전화번호를 로봇이 헷갈리지 않게 알려 주는 방법이에요. 실제 정보로 바꿔 넣으세요.",
-      '<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "LocalBusiness",\n  "name": "가게 이름",\n  "address": "가게 주소",\n  "telephone": "전화번호",\n  "url": "https://내주소"\n}\n</script>');
-    else add("ld", "ok", "가게 정보 표시(구조화 데이터)가 있어요", "형식에 오류가 없어요. 내용이 실제와 맞는지는 직접 확인하세요.");
+    if (broken) add("ld", "fix", "구조화 데이터에 오류가 있어요", `${ld.length}개 중 ${broken}개를 읽을 수 없어요. 쉼표나 따옴표가 빠졌는지 확인하세요.`);
+    else if (!ld.length) add("ld", "look", "구조화 데이터가 없어요", "필수는 아니에요. 가게 이름, 주소, 전화번호를 로봇이 헷갈리지 않게 알려 주는 방법이에요. 구글은 이름과 주소를 꼭 넣으라고 해요. 실제 정보로 바꿔 넣으세요.",
+      '<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "LocalBusiness",\n  "name": "가게 이름",\n  "address": {\n    "@type": "PostalAddress",\n    "addressCountry": "KR",\n    "addressRegion": "시와 도",\n    "addressLocality": "시, 군, 구",\n    "streetAddress": "나머지 주소"\n  },\n  "telephone": "+82-2-000-0000",\n  "url": "https://내주소"\n}\n</script>');
+    else {
+      const types = new Set();
+      const collect = (v) => {
+        if (Array.isArray(v)) return v.forEach(collect);
+        if (!v || typeof v !== "object") return;
+        [v["@type"]].flat().forEach((t) => { if (typeof t === "string") types.add(t); });
+        collect(v["@graph"]);
+      };
+      ld.forEach((s) => collect(JSON.parse(s.textContent)));
+      add("ld", "ok", "구조화 데이터가 있어요", `${types.size ? `적힌 종류는 ${[...types].slice(0, 5).join(", ")}예요. ` : ""}코드를 읽을 수 있는지만 확인했어요. 빠진 항목이 있는지는 구글의 리치 결과 테스트에서 확인하세요.`);
+    }
 
     const order = { block: 0, fix: 1, look: 2, ok: 3 };
     items.sort((a, b) => order[a.level] - order[b.level]);

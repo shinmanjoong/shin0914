@@ -56,10 +56,11 @@ test("문제마다 알맞은 항목이 걸린다", async () => {
   const cases = [
     ["index", "block", GOOD.replace("<title>", '<meta name="robots" content="NOINDEX, follow"><title>')],
     ["index", "block", GOOD.replace("<title>", '<meta name="yeti" content="none"><title>')],
+    ["index", "block", GOOD.replace("<title>", '<meta name="robots" content="index"><meta name="robots" content="noindex"><title>')],
     ["title", "fix", GOOD.replace(/<title>.*?<\/title>/, "")],
     ["title", "fix", GOOD.replace(/<title>.*?<\/title>/, "").replace("<h1>", "<svg><title>아이콘</title></svg><h1>")],
-    ["title", "fix", GOOD.replace("예시 비누 |", "가".repeat(41))],
-    ["desc", "fix", GOOD.replace("작은 작업실", "가".repeat(80))],
+    ["title", "look", GOOD.replace("예시 비누 |", "가".repeat(41))],
+    ["desc", "look", GOOD.replace("작은 작업실", "가".repeat(80))],
     ["h1", "fix", GOOD.replace("<h1>비누</h1>", "")],
     ["h1", "fix", GOOD.replace("<h1>비누</h1>", "<h1>a</h1><h1>b</h1>")],
     ["alt", "fix", GOOD.replace(' alt="비누"', "")],
@@ -72,6 +73,22 @@ test("문제마다 알맞은 항목이 걸린다", async () => {
     ["ld", "look", GOOD.replace("application/ld+json", "text/plain")],
   ];
   for (const [id, level, html] of cases) assert.equal((await levels(html))[id], level, `${id} → ${level}`);
+});
+
+test("구조화 데이터는 적힌 종류를 보여 주고, 코드 틀은 읽을 수 있는 JSON이다", async () => {
+  const ld = (html) => page.evaluate((h) => PageCheck.analyze(h).items.find((i) => i.id === "ld"), html);
+  const crumb = await ld(GOOD.replace('{"@type":"LocalBusiness"}', '{"@graph":[{"@type":"BreadcrumbList"},{"@type":["WebSite"]}]}'));
+  assert.match(crumb.text, /BreadcrumbList, WebSite/);
+  assert.doesNotMatch(crumb.title + crumb.text, /가게 정보/);
+  const { fix } = await ld(GOOD.replace("application/ld+json", "text/plain"));
+  assert.equal(JSON.parse(fix.replace(/<\/?script[^>]*>/g, "")).address["@type"], "PostalAddress");
+});
+
+test("외부 링크는 https이고, 없어진 구글 문서를 가리키지 않는다", () => {
+  for (const f of PAGES) {
+    assert.doesNotMatch(read(f), /appearance\/ai-features/, f);
+    assert.doesNotMatch(read(f), /href="http:/, f);
+  }
 });
 
 test("주소나 일반 글을 넣으면 이유를 알려 주고 결과를 보여 주지 않는다", async () => {
@@ -190,6 +207,8 @@ test("robots.txt를 표준 규칙대로 읽는다", async () => {
     ["User-agent: *\nDisallow: /*.pdf$", "Yeti", "/x/menu.pdf", false],
     ["User-agent: *\nDisallow: /*.pdf$", "Yeti", "/x/menu.pdf?a", true],
     ["User-agent: *\nDisallow: /관리", "Yeti", "/%EA%B4%80%EB%A6%AC/x", false],
+    ["User-agent: Googlebot*\nDisallow: /", "Googlebot", "/", false],
+    ["User-agent: Googlebot/2.1\nDisallow: /", "Googlebot", "/", false],
     ["User-agent: * # 모두\r\nDisallow: / # 닫음", "Yeti", "/", false],
     ["User-agent: Yeti\nDisallow: /a\n\nUser-agent: *\nDisallow: /\n\nUser-agent: Yeti\nDisallow: /b", "Yeti", "/b", false],
   ];
@@ -218,6 +237,7 @@ test("구조화 데이터는 채운 칸만 담고 태그를 끊지 않는다", a
   await page.fill("#s-opens", "09:00");
   await page.fill("#s-closes", "18:00");
   await page.click("#schema-form button[type=submit]");
+  assert.match(await page.textContent("#tool-result"), /시와 도, 나머지 주소 칸이 비어/);
   const code = await page.textContent("#tool-result code");
   assert.equal(code.match(/<\/script>/g).length, 1);
   const data = JSON.parse(code.replace(/^<script[^>]*>|<\/script>$/g, ""));

@@ -12,9 +12,9 @@ nav: how
   <section class="wrap band">
     <h2>세 단계로 움직여요</h2>
     <ol class="road three">
-      <li class="open"><h3>길 트기</h3><span class="state">지금 쓸 수 있어요</span><p>검색을 막는 설정, 빠진 제목과 설명, 글자 대신 그림만 있는 페이지를 찾아요. 여기가 막혀 있으면 좋은 글을 써도 손님이 오지 못해요.</p></li>
+      <li class="open"><h3>길 트기</h3><span class="state">지금 쓸 수 있어요</span><p>검색을 막는 설정, 빠진 제목과 설명, 글자 대신 그림만 있는 페이지를 찾아요. 여기가 막혀 있으면 좋은 글을 써도 검색에서 찾기 어려워요.</p></li>
       <li class="open"><h3>간판 달기</h3><span class="state">지금 쓸 수 있어요</span><p>점검 결과에 나온 코드 틀에 가게 이름과 상품을 채워요. 홈페이지 관리 화면에 붙여 넣고 다시 점검해요.</p></li>
-      <li><h3>소식 쌓기</h3><span class="state">준비 중</span><p>손님이 검색하는 말을 골라 글을 쓰고, 검색과 AI 답변에 나오는지 지켜보는 기능을 만들고 있어요.</p></li>
+      <li><h3>소식 쌓기</h3><span class="state">준비 중</span><p>손님이 검색하는 말을 골라 글을 쓰고, 검색과 AI 답변에 나오는지 지켜보는 단계예요. 이 기능은 아직 없어요.</p></li>
     </ol>
   </section>
   <section class="tint">
@@ -35,10 +35,10 @@ nav: how
     <h2>고치는 자리는 여기예요</h2>
     <p class="intro">많이 쓰는 두 곳의 메뉴를 적었어요. 메뉴 이름은 서비스가 바꿀 수 있으니 다르면 도움말에서 SEO를 검색하세요.</p>
     <div class="pair">
-      <div><h3>카페24</h3><ul><li>쇼핑몰 설정에서 기본 설정, 검색엔진 최적화(SEO)로 들어가요.</li><li>공통 페이지의 Title과 Description, 공유 이미지, 사이트맵을 정해요.</li><li>상품마다 다른 제목은 상품 수정 화면의 검색엔진 최적화 설정에서 적어요.</li></ul></div>
-      <div><h3>아임웹</h3><ul><li>관리자 페이지의 설정에서 SEO, 검색엔진 최적화로 들어가요.</li><li>페이지별 제목과 설명은 디자인 모드의 메뉴 설정에서 적어요.</li><li>사진 설명은 디자인 모드에서 이미지마다 대체 텍스트로 넣어요.</li></ul></div>
+      <div><h3>카페24</h3><ul><li>쇼핑몰 설정의 기본 설정에서 쇼핑몰 정보, 검색엔진 최적화(SEO)로 들어가요.</li><li>이 화면에서 공통 페이지의 제목과 설명, SNS 공유 이미지를 정해요.</li><li>맨 아래 고급 설정에서 상품 상세 같은 개별 페이지의 제목과 설명, robots.txt, 사이트맵을 정해요.</li></ul></div>
+      <div><h3>아임웹</h3><ul><li>관리자 페이지의 환경 설정에서 SEO 설정으로 들어가요. 내주소 뒤에 <code>/admin/config/seo</code>를 붙여도 열려요.</li><li>같은 화면에서 AI 검색 허용이 켜져 있는지 확인해요.</li><li>페이지별 제목과 설명은 디자인 모드의 메뉴 관리에서 그 페이지의 메뉴 설정을 열어 적어요.</li><li>사진 설명은 디자인 모드에서 이미지를 눌러 이미지 설명 칸에 적어요.</li></ul></div>
     </div>
-    <p class="small sources">참고한 공식 안내: <a href="https://support.cafe24.com/hc/ko" rel="noopener">카페24 도움말</a>, <a href="https://imweb.me/faq/71447" rel="noopener">아임웹 도움말</a>. 2026년 12월 31일에 확인했어요.</p>
+    <p class="small sources">참고한 공식 안내: <a href="https://support.cafe24.com/hc/ko/articles/7671792396569" rel="noopener">카페24 SEO 기본 설정</a>, <a href="https://support.cafe24.com/hc/ko/articles/7671862495641" rel="noopener">카페24 SEO 고급 설정</a>, <a href="https://imweb.me/faq/71447" rel="noopener">아임웹 페이지별 SEO 설정</a>, <a href="https://imweb.me/faq/72601" rel="noopener">아임웹 AI 검색 안내</a>, <a href="https://imweb.me/blog/368" rel="noopener">아임웹 SEO 점검 목록</a>. 2026년 12월 31일에 확인했어요.</p>
   </section>
   <section class="tint">
     <div class="wrap">
@@ -46,7 +46,7 @@ nav: how
       <ol class="plain">
         <li><a href="index.html">첫 화면</a>에 주소를 적고, 구글과 네이버에 내 페이지가 나오는지 봐요.</li>
         <li>나오지 않으면 <a href="tool-robots.html">robots.txt 검사기</a>로 로봇을 막고 있는지 확인해요.</li>
-        <li>첫 페이지의 소스를 <a href="index.html#check">점검</a>해 빨간 표시부터 고쳐요.</li>
+        <li>첫 페이지의 소스를 <a href="index.html#check">점검</a>해 막힘과 고치기로 나온 항목부터 손봐요.</li>
         <li>아직 등록하지 않았다면 <a href="learn-register.html">네이버와 구글에 등록</a>해요.</li>
       </ol>
     </div>

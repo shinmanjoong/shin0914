@@ -15,7 +15,7 @@
     return { host: url.host, path, origin: url.origin, shown };
   }
 
-  /* robots.txt: RFC 9309 방식 (가장 길게 맞는 규칙, 길이가 같으면 허용) */
+  /* robots.txt: RFC 9309와 구글 해석 규칙 (가장 길게 맞는 규칙, 길이가 같으면 허용) */
   const enc = (p) => { try { return encodeURI(decodeURI(p)); } catch { return p; } };
   function parseRobots(text) {
     const groups = [], sitemaps = [];
@@ -26,7 +26,8 @@
       const key = m[1].toLowerCase(), value = m[2];
       if (key === "user-agent") {
         if (!open) { group = { agents: [], rules: [] }; groups.push(group); open = true; }
-        group.agents.push(value.toLowerCase().split("/")[0].trim());
+        // 이름 뒤의 버전이나 별표는 무시한다: Googlebot/1.2, Googlebot* → googlebot
+        group.agents.push(value.startsWith("*") ? "*" : value.toLowerCase().match(/^[a-z_-]*/)[0]);
       } else if (key === "allow" || key === "disallow") {
         open = false;
         if (group && value) group.rules.push({ allow: key === "allow", path: enc(value), line: i + 1, raw: raw.trim() });

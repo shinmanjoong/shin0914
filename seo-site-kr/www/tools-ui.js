@@ -24,7 +24,7 @@
   if ($("robots-form")) {
     const BOTS = [
       ["검색과 AI 답변에 나오려면 열어 둘 로봇", [["Googlebot", "구글 검색"], ["Yeti", "네이버 검색"], ["OAI-SearchBot", "챗GPT 검색"], ["Claude-SearchBot", "클로드 검색"], ["PerplexityBot", "퍼플렉시티 검색"]]],
-      ["AI 학습에 쓸지 고르는 로봇", [["GPTBot", "오픈AI 학습"], ["ClaudeBot", "앤트로픽 학습"], ["Google-Extended", "구글 제미나이 활용"]]],
+      ["AI 학습과 활용을 고르는 이름", [["GPTBot", "오픈AI 학습"], ["ClaudeBot", "앤트로픽 학습"], ["Google-Extended", "제미나이 학습과 답변 근거"]]],
     ];
     $("robots-sample").addEventListener("click", () => {
       $("robots").value = "User-agent: *\nDisallow: /admin/\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: Yeti\nAllow: /\n\nSitemap: https://example.com/sitemap.xml";
@@ -60,7 +60,8 @@
     if (!f.name) return "가게 이름을 적어 주세요.";
     for (const k of ["url", "image"]) if (f[k] && !isUrl(f[k])) return "주소는 https://부터 모두 적어 주세요.";
     if (f.days.length && !(f.opens && f.closes)) return "요일을 골랐다면 여는 시간과 닫는 시간도 적어 주세요.";
-    return [el("h2", "", "이 코드를 head 안에 넣으세요"), fixBox(Tools.businessSchema(f)), el("p", "small", "넣은 뒤에는 구글의 리치 결과 테스트에서 오류가 없는지 확인하세요. 페이지에 보이지 않는 정보는 넣지 마세요.")];
+    const missing = [["region", "시와 도"], ["locality", "시, 군, 구"], ["street", "나머지 주소"]].filter(([k]) => !f[k]).map(([, label]) => label);
+    return [el("h2", "", "이 코드를 head 안에 넣으세요"), ...(missing.length ? [el("p", "", `주소에서 ${missing.join(", ")} 칸이 비어 있어요. 구글은 가게 주소를 꼭 넣으라고 해요.`)] : []), fixBox(Tools.businessSchema(f)), el("p", "small", "넣은 뒤에는 구글의 리치 결과 테스트에서 오류가 없는지 확인하세요. 페이지에 보이지 않는 정보는 넣지 마세요.")];
   });
 
   /* llms.txt */

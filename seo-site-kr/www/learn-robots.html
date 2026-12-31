@@ -51,12 +51,12 @@
       <tbody>
         <tr><th scope="row">Googlebot</th><td data-label="하는 일">구글 검색</td><td data-label="막으면">구글이 페이지 내용을 읽지 못해요</td></tr>
         <tr><th scope="row">Yeti</th><td data-label="하는 일">네이버 검색</td><td data-label="막으면">네이버가 페이지 내용을 읽지 못해요</td></tr>
-        <tr><th scope="row">OAI-SearchBot</th><td data-label="하는 일">챗GPT 검색</td><td data-label="막으면">챗GPT 검색 답변에 소개되기 어려워요</td></tr>
+        <tr><th scope="row">OAI-SearchBot</th><td data-label="하는 일">챗GPT 검색</td><td data-label="막으면">챗GPT 검색 답변에 나오지 않아요. 단순한 링크로는 보일 수 있어요</td></tr>
         <tr><th scope="row">GPTBot</th><td data-label="하는 일">오픈AI 모델 학습</td><td data-label="막으면">학습에 쓰지 말라는 뜻이 돼요</td></tr>
         <tr><th scope="row">Claude-SearchBot</th><td data-label="하는 일">클로드 검색 품질</td><td data-label="막으면">클로드 검색에서 덜 보일 수 있어요</td></tr>
         <tr><th scope="row">ClaudeBot</th><td data-label="하는 일">앤트로픽 모델 학습</td><td data-label="막으면">앞으로의 학습에서 빼 달라는 뜻이 돼요</td></tr>
         <tr><th scope="row">PerplexityBot</th><td data-label="하는 일">퍼플렉시티 검색</td><td data-label="막으면">퍼플렉시티 결과에 나오기 어려워요</td></tr>
-        <tr><th scope="row">Google-Extended</th><td data-label="하는 일">제미나이 활용 여부 표시</td><td data-label="막으면">구글 검색 순위에는 영향이 없어요</td></tr>
+        <tr><th scope="row">Google-Extended</th><td data-label="하는 일">제미나이 앱 등의 학습과 답변 근거에 쓸지 표시</td><td data-label="막으면">제미나이 답변의 근거에서 빠질 수 있어요. 구글 검색에는 영향이 없어요</td></tr>
       </tbody>
     </table>
     <h2>자주 쓰는 모양</h2>
@@ -65,21 +65,26 @@
 Disallow: /admin/
 
 Sitemap: https://내주소/sitemap.xml</code></pre>
-    <p>여기에 AI 학습만 거절하고 싶다면 두 묶음을 더해요.</p>
+    <p>여기에 오픈AI와 앤트로픽의 학습만 거절하고 싶다면 두 묶음을 더해요.</p>
     <pre tabindex="0"><code>User-agent: GPTBot
 Disallow: /
 
 User-agent: ClaudeBot
 Disallow: /</code></pre>
+    <p>아임웹은 이 두 로봇을 모든 사이트에서 이미 막아 두었다고 안내해요.</p>
+    <h2>구글은 방법이 달라요</h2>
+    <p>Google-Extended를 막아도 구글 검색의 AI 개요와 AI 모드에서는 빠지지 않아요. 이쪽은 서치 콘솔 설정의 구글 검색 생성형 AI 항목에서 정해요. 처음 값은 포함이라서, 나오고 싶다면 바꿀 것이 없어요.</p>
     <h2>주의할 점</h2>
     <ul>
       <li><code>Disallow: /</code>는 사이트 전체를 막아요. 만들던 중에 넣은 줄이 남아 있는지 보세요.</li>
       <li>비밀 페이지를 숨기는 방법이 아니에요. 누구나 이 파일을 볼 수 있어요. 숨길 페이지에는 로그인을 거세요.</li>
-      <li>손님이 AI에게 주소를 직접 주고 읽어 달라고 할 때 오는 로봇은 이 규칙을 따르지 않는 경우가 있어요.</li>
-      <li>바꾼 내용이 반영되기까지 오픈AI와 퍼플렉시티는 하루쯤 걸릴 수 있다고 안내해요.</li>
+      <li>검색 결과에서 빼는 방법도 아니에요. 막아 둔 주소도 다른 곳에 링크가 있으면 구글에 주소만 나올 수 있어요. 빼려면 noindex를 쓰고, 로봇이 그 표시를 읽을 수 있게 robots.txt로는 막지 마세요.</li>
+      <li>www가 붙은 주소와 붙지 않은 주소는 robots.txt를 따로 읽어요. 손님이 쓰는 주소에서 열어 보세요.</li>
+      <li>손님이 AI에게 부탁해서 오는 로봇은 회사마다 달라요. ChatGPT-User에는 규칙이 적용되지 않을 수 있고, Perplexity-User는 대체로 따르지 않아요. Claude-User는 따른다고 안내해요.</li>
+      <li>바꾼 내용이 반영되기까지 구글, 오픈AI, 퍼플렉시티는 하루쯤 걸릴 수 있다고 안내해요.</li>
     </ul>
     <p>고친 뒤에는 <a href="tool-robots.html">robots.txt 검사기</a>에 넣어 확인하세요.</p>
-    <p class="small sources">참고한 공식 안내: <a href="https://searchadvisor.naver.com/guide/seo-basic-robots" rel="noopener">네이버 robots.txt 안내</a>, <a href="https://developers.openai.com/api/docs/bots" rel="noopener">오픈AI 크롤러 안내(영어)</a>, <a href="https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler" rel="noopener">앤트로픽 크롤러 안내(영어)</a>, <a href="https://docs.perplexity.ai/docs/resources/perplexity-crawlers" rel="noopener">퍼플렉시티 크롤러 안내(영어)</a>, <a href="https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers?hl=en" rel="noopener">구글 크롤러 목록(영어)</a>. 2026년 12월 31일에 확인했어요.</p>
+    <p class="small sources">참고한 공식 안내: <a href="https://searchadvisor.naver.com/guide/seo-basic-robots" rel="noopener">네이버 robots.txt 안내</a>, <a href="https://developers.openai.com/api/docs/bots" rel="noopener">오픈AI 크롤러 안내(영어)</a>, <a href="https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler" rel="noopener">앤트로픽 크롤러 안내(영어)</a>, <a href="https://docs.perplexity.ai/docs/resources/perplexity-crawlers" rel="noopener">퍼플렉시티 크롤러 안내(영어)</a>, <a href="https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers?hl=en" rel="noopener">구글 크롤러 목록(영어)</a>, <a href="https://developers.google.com/crawling/docs/google-extended" rel="noopener">구글 Google-Extended 안내(영어)</a>, <a href="https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec?hl=en" rel="noopener">구글 robots.txt 해석 규칙(영어)</a>, <a href="https://support.google.com/webmasters/answer/16908024?hl=ko" rel="noopener">구글 검색 생성형 AI 설정</a>, <a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing?hl=ko" rel="noopener">구글 noindex 안내</a>, <a href="https://imweb.me/faq/72601" rel="noopener">아임웹 AI 검색 안내</a>. 2026년 12월 31일에 확인했어요.</p>
     <p class="more">이어서 보기: <a href="learn-schema.html">구조화 데이터</a></p>
   </article>
   </main>
