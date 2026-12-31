@@ -9,7 +9,8 @@ import { createRequire } from "node:module";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site");
-const PAGES = ["index.html", "about.html", "guide/search-basics.html", "guide/ai-answers.html", "guide/register.html"];
+const list = dir => fs.readdirSync(path.join(SITE, dir)).filter(f => f.endsWith(".html")).map(f => path.posix.join(dir, f));
+const PAGES = ["", "guide", "tool"].flatMap(list);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
 
 let server, base, browser, page;
@@ -58,7 +59,10 @@ test("항목마다 문제를 찾아낸다", async () => {
     ["title", GOOD.replace(/<title>.*<\/title>/, ""), "fail"],
     ["title", GOOD.replace(/<title>.*<\/title>/, "<title>홈</title>"), "fail"],
     ["title", GOOD.replace(/<title>.*<\/title>/, "<title>꽃집 꽃집 꽃집 추천 망원동</title>"), "warn"],
+    ["title", GOOD.replace(/<title>.*<\/title>/, `<title>${"가나다라마바사아자차".repeat(4)}</title>`), "pass"],
+    ["title", GOOD.replace(/<title>.*<\/title>/, `<title>${"가나다라마바사아자차".repeat(4)}카</title>`), "warn"],
     ["description", GOOD.replace(/<meta name="description"[^>]*>/, ""), "fail"],
+    ["description", GOOD.replace(/(<meta name="description" content=")[^"]*/, "$1" + "가".repeat(81)), "warn"],
     ["canonical", swap('href="https://example.com/"', 'href="/home"'), "warn"],
     ["canonical", swap("</head>", '<link rel="canonical" href="https://other.example/"></head>'), "fail"],
     ["robots", swap("</head>", '<meta name="robots" content="NOINDEX, follow"></head>'), "fail"],
@@ -132,10 +136,12 @@ test("첫 화면의 항목 이름과 글자가 점검 엔진과 같다", async (
   assert.equal(sign.join(""), "우리가게여기예요어서오세요");
 });
 
-test("우리 페이지도 스스로 점검을 통과한다(매장 연락처 제외)", async () => {
+test("우리 페이지도 스스로 점검을 통과한다(매장 연락처와 도구 페이지의 글 분량 제외)", async () => {
   for (const p of PAGES) {
     const bad = await page.evaluate(h => window.SignCheck.run(h).items.filter(i => i.status !== "pass").map(i => `${i.id}: ${i.found}`), fs.readFileSync(path.join(SITE, p), "utf8"));
-    assert.deepEqual(bad.filter(b => !b.startsWith("contact")), [], p);
+    // 도구 페이지는 입력 칸이 본문이라 글 분량도 뺀다
+    const skip = p.startsWith("tool/") ? /^(contact|text)/ : /^contact/;
+    assert.deepEqual(bad.filter(b => !skip.test(b)), [], p);
   }
 });
 
@@ -156,6 +162,115 @@ test("페이지 안의 링크와 파일이 모두 있고, 좁은 화면과 넓�
     }
   }
   assert.ok(fs.existsSync(path.join(SITE, "share.png")));
+});
+
+test("주소를 넣으면 그 주소로 직접 확인할 곳을 만들고, 누르기 전에는 접속하지 않는다", async () => {
+  await page.goto(base + "tool/lookup.html");
+  requests.length = 0;
+  await page.fill("#address", "https://www.soap.example/shop/?a=1");
+  await page.click("button.main");
+  assert.deepEqual(await page.$$eval(".rows a", as => as.map(a => a.href)), [
+    "https://www.google.com/search?q=site%3Awww.soap.example%2Fshop",
+    "https://search.naver.com/search.naver?query=site%3Awww.soap.example%2Fshop",
+    "https://www.soap.example/robots.txt", "https://www.soap.example/sitemap.xml",
+    "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.soap.example%2Fshop"
+  ]);
+  for (const bad of ["", "비누 가게", "javascript:alert(1)", "localhost", "http://user:pw@soap.example", "192.168.0.1", "soap"]) {
+    await page.fill("#address", bad);
+    await page.click("button.main");
+    assert.match(await page.textContent("#problem"), /알아볼 수 없습니다/, bad);
+    assert.equal(await page.isVisible("#tool-result"), false, bad);
+  }
+  assert.ok(await page.evaluate(() => SignTools.parseAddress("예시가게.kr")?.host.startsWith("xn--")), "한글 주소");
+  assert.deepEqual(requests, []);
+});
+
+test("robots.txt를 표준 규칙대로 읽는다", async () => {
+  const cases = [
+    ["", "Yeti", "/", true],
+    ["User-agent: *\nDisallow: /", "Yeti", "/", false],
+    ["User-agent: *\nDisallow:", "Yeti", "/", true],
+    ["User-agent: *\nDisallow: /\n\nUser-agent: yeti\nAllow: /", "Yeti", "/a", true],
+    ["User-agent: *\nDisallow: /\n\nUser-agent: yeti\nAllow: /", "Googlebot", "/a", false],
+    ["User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /", "ClaudeBot", "/", false],
+    ["User-agent: *\nDisallow: /shop\nAllow: /shop/soap", "Yeti", "/shop/soap/1", true],
+    ["User-agent: *\nDisallow: /a\nAllow: /a", "Yeti", "/a", true],
+    ["User-agent: *\nDisallow: /*.pdf$", "Yeti", "/x/menu.pdf", false],
+    ["User-agent: *\nDisallow: /*.pdf$", "Yeti", "/x/menu.pdf?a", true],
+    ["User-agent: *\nDisallow: /관리", "Yeti", "/%EA%B4%80%EB%A6%AC/x", false],
+    ["User-agent: Googlebot*\nDisallow: /", "Googlebot", "/", false],
+    ["User-agent: Googlebot/2.1\nDisallow: /", "Googlebot", "/", false],
+    ["User-agent: * # 모두\r\nDisallow: / # 닫음", "Yeti", "/", false],
+    ["User-agent: Yeti\nDisallow: /a\n\nUser-agent: *\nDisallow: /\n\nUser-agent: Yeti\nDisallow: /b", "Yeti", "/b", false]
+  ];
+  for (const [text, bot, where, want] of cases)
+    assert.equal(await page.evaluate(([t, b, p]) => SignTools.robotAccess(SignTools.parseRobots(t), b, p).allowed, [text, bot, where]), want, JSON.stringify([text, bot, where]));
+
+  await page.goto(base + "tool/robots.html");
+  await page.click("#robots-sample");
+  assert.deepEqual(await page.$$eval(".rows li", ls => ls.map(l => `${l.querySelector("b").textContent} ${l.querySelector(".state").textContent}`)),
+    ["Googlebot 허용", "Yeti 허용", "OAI-SearchBot 허용", "Claude-SearchBot 허용", "PerplexityBot 허용", "GPTBot 차단", "ClaudeBot 허용", "Google-Extended 허용"]);
+  await page.fill("#robots", "<!doctype html><html>");
+  await page.click("button.main");
+  assert.match(await page.textContent("#problem"), /웹페이지 소스/);
+  assert.equal(await page.isVisible("#tool-result"), false);
+});
+
+test("구조화 데이터는 채운 칸만 담고 태그를 끊지 않으며, 점검도 통과한다", async () => {
+  await page.goto(base + "tool/schema.html");
+  await page.click("button.main");
+  assert.match(await page.textContent("#problem"), /가게 이름/);
+  await page.fill("#s-name", "예시</script><b>꽃집");
+  await page.selectOption("#s-type", "Florist");
+  await page.fill("#s-locality", "마포구");
+  await page.click("fieldset label:first-of-type");
+  await page.fill("#s-opens", "09:00");
+  await page.click("button.main");
+  assert.match(await page.textContent("#problem"), /닫는 시간/);
+  await page.fill("#s-closes", "18:00");
+  await page.click("button.main");
+  assert.match(await page.textContent("#tool-result"), /시와 도, 나머지 주소 칸이 비어/);
+  const code = await page.textContent("#tool-result code");
+  assert.equal(code.match(/<\/script>/g).length, 1);
+  const data = JSON.parse(code.replace(/^<script[^>]*>|<\/script>$/g, ""));
+  assert.equal(data.name, "예시</script><b>꽃집");
+  assert.deepEqual(data.address, { "@type": "PostalAddress", addressCountry: "KR", addressLocality: "마포구" });
+  assert.deepEqual(data.openingHoursSpecification[0].dayOfWeek, ["Monday"]);
+  assert.equal("telephone" in data, false);
+  await page.goto(base);
+  assert.equal(await statusOf(GOOD.replace(/<script.*<\/script>/, () => code), "schema"), "pass");
+});
+
+test("미리 보기, llms.txt, 언어 표시 코드가 동작한다", async () => {
+  await page.goto(base + "tool/preview.html");
+  await page.fill("#p-title", "가".repeat(43));
+  assert.match(await page.textContent("#p-title-count"), /43자입니다\. 3자 줄여/);
+  assert.equal(await page.textContent("#card-title"), "가".repeat(43));
+
+  await page.goto(base + "tool/llms.html");
+  await page.fill("#l-name", "예시 가게");
+  await page.fill("#l-links", "오시는 길 | 주소없음");
+  await page.click("button.main");
+  assert.match(await page.textContent("#problem"), /1번째 줄/);
+  await page.fill("#l-links", "오시는 길 | https://a.example/map | 주차");
+  await page.click("button.main");
+  assert.equal(await page.textContent("#tool-result code"), "# 예시 가게\n\n## 주요 페이지\n\n- [오시는 길](https://a.example/map): 주차\n");
+
+  await page.goto(base + "tool/hreflang.html");
+  await page.fill("[data-lang=ko]", "https://a.example/");
+  await page.fill("[data-lang=en]", "https://a.example/en/?a=1&b=2");
+  await page.click("button.main");
+  assert.equal(await page.textContent("#tool-result code"), '<link rel="alternate" hreflang="ko" href="https://a.example/">\n<link rel="alternate" hreflang="en" href="https://a.example/en/?a=1&amp;b=2">\n<link rel="alternate" hreflang="x-default" href="https://a.example/en/?a=1&amp;b=2">');
+});
+
+test("모든 페이지가 사이트맵과 첫 화면에 있고, 대표 주소가 파일 위치와 같다", async () => {
+  const map = fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8"), home = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+  const urls = PAGES.map(p => "https://moonandcalm.netlify.app/ganpan/" + p.replace(/(index)?\.html$/, ""));
+  assert.deepEqual([...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]).sort(), [...urls].sort());
+  PAGES.forEach((p, i) => {
+    assert.ok(fs.readFileSync(path.join(SITE, p), "utf8").includes(`<link rel="canonical" href="${urls[i]}">`), p);
+    if (p !== "index.html") assert.ok(home.includes(`href="${p}"`), p);
+  });
 });
 
 test("화면 오류가 없다", () => assert.deepEqual(errors, []));

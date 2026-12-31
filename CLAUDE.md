@@ -5,7 +5,7 @@
 ## 소통
 
 - 답변, 작업 보고, 오류 설명, 요약은 **언제나 한국어**로 씁니다. 코드·명령어·파일명은 원문 그대로 두고 설명만 한국어로 씁니다.
-- 앱 화면, 스토어 문구, 전자책 본문처럼 영어권 독자에게 보이는 글은 영어로 씁니다. `seo-site-kr/`은 한국 손님용이라 화면도 한국어입니다. 저장소 안의 안내 문서(README 등)는 한국어로 씁니다.
+- 앱 화면, 스토어 문구, 전자책 본문처럼 영어권 독자에게 보이는 글은 영어로 씁니다. `seo-check-kr/`은 한국 손님용이라 화면도 한국어입니다. 저장소 안의 안내 문서(README 등)는 한국어로 씁니다.
 
 ## 이름과 브랜드
 
@@ -19,7 +19,6 @@
 |---|---|
 | `fortune-en/` | 운세·타로·로또 영문판 앱. 화면은 `app/src/main/assets/www/`, 테스트는 `test/` |
 | `material-estimator-en/` | 도면 자재 산출 영문판 앱. TypeScript 원본은 `web/src/`, 빌드 결과는 `app/src/main/assets/www/app.js`. 소개 페이지는 `intro/`. 공개는 moonandcalm.netlify.app(`netlify/assemble.sh`) |
-| `seo-site-kr/` | 한국어 SEO 서비스 사이트 "약도"(임시 이름). 본문은 `src/pages/`, 빌드 결과는 `www/`(`node tools/build.mjs`), 테스트는 `test/`. 아직 배포하지 않음 |
 | `seo-check-kr/` | 가게 홈페이지 검색 점검 도구 ‘SEO 간판불’(한국어). 사이트는 `site/`, 테스트는 `test/`. 공개는 moonandcalm.netlify.app/ganpan/(`netlify/assemble.sh`) |
 | `estimator-relay/` | 견적 앱 중계 서버(Cloudflare Workers, 아직 배포 안 함). 설계는 `docs/estimator-relay-design.md` |
 | `web-landing/` | GitHub Pages 첫 화면(랜딩), 사주 전자책 무료판 파일(`saju/`), Korea Plus 블로그 이미지(`blog-img/`) |
@@ -33,10 +32,6 @@
 
 ```bash
 cd fortune-en && node --test test/*.test.mjs
-```
-
-```bash
-cd seo-site-kr && node --test test/*.test.mjs
 ```
 
 ```bash

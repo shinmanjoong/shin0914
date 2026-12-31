@@ -1,6 +1,7 @@
 (function () {
   "use strict";
   const { ITEMS, run, inputProblem } = window.SignCheck;
+  const { el, onCopy, codeBox } = window.SignDom;
   const $ = s => document.querySelector(s);
   const STATE = { pass: "통과", warn: "주의", fail: "수정 필요" };
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11,14 +12,17 @@
   const problem = $("#problem");
   const result = $("#result");
   const hero = $(".hero");
+  // 항목을 더 읽거나 바로 만들어 볼 곳
+  const MORE = {
+    title: ["tool/preview.html", "제목과 설명 미리 보기"],
+    description: ["tool/preview.html", "제목과 설명 미리 보기"],
+    robots: ["tool/robots.html", "robots.txt도 검사하기"],
+    text: ["guide/photos.html", "사진 속 정보를 글자로 옮기는 법"],
+    alt: ["guide/photos.html", "사진 설명 쓰는 법"],
+    schema: ["tool/schema.html", "구조화 데이터 만들기"]
+  };
   let last = null;
   let timers = [];
-
-  function el(tag, props = {}, ...children) {
-    const n = Object.assign(document.createElement(tag), props);
-    n.append(...children);
-    return n;
-  }
 
   /** 간판 글자에 결과를 비춘다. 차례로 켜지는 것은 점검 버튼을 눌렀을 때뿐이다. */
   function light(report, target, step) {
@@ -41,33 +45,6 @@
     return `열세 글자 가운데 ${pass}개가 켜졌습니다. 주의 ${warn}개, 수정 필요 ${fail}개입니다.`;
   }
 
-  async function copy(text) {
-    try { await navigator.clipboard.writeText(text); return true; }
-    catch {
-      const t = el("textarea", { value: text });
-      document.body.append(t);
-      t.select();
-      const ok = document.execCommand("copy");
-      t.remove();
-      return ok;
-    }
-  }
-
-  function onCopy(button, getText) {
-    const label = button.textContent;
-    button.addEventListener("click", async () => {
-      button.textContent = await copy(getText()) ? "복사했습니다" : "복사하지 못했습니다";
-      setTimeout(() => { button.textContent = label; }, 1800);
-    });
-    return button;
-  }
-
-  function codeButton(item) {
-    const b = el("button", { type: "button", className: "small", textContent: "복사" });
-    b.setAttribute("aria-label", `${item.name} 예시 코드 복사`);
-    return onCopy(b, () => item.code);
-  }
-
   function row(item) {
     const lamp = el("span", { className: "lamp", textContent: item.letter });
     lamp.dataset.state = item.status;
@@ -77,7 +54,8 @@
       el("span", { className: `state ${item.status}`, textContent: STATE[item.status] }));
     const body = el("div", { className: "advice" }, el("p", { textContent: item.why }));
     if (item.fix) body.append(el("p", { className: "fix", textContent: item.fix }));
-    if (item.code) body.append(el("div", { className: "code" }, el("pre", {}, el("code", { textContent: item.code })), codeButton(item)));
+    if (item.code) body.append(codeBox(item.code, `${item.name} 예시 코드`));
+    if (MORE[item.id]) body.append(el("p", {}, el("a", { href: MORE[item.id][0], textContent: MORE[item.id][1] })));
     const d = el("details", { id: `result-${item.id}`, open: item.status === "fail" }, head, body);
     return el("li", {}, d);
   }
