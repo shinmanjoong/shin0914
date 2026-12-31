@@ -46,7 +46,7 @@ npm test
 ```
 
 `npm run build`가 `app/src/main/assets/www/app.js`를 만들고, Android·iOS·데스크톱·웹이 모두 이 파일을 씁니다.
-`npm test`는 가짜 API 응답으로 화면 전체 흐름을 검사합니다(42개). Playwright와 Chromium이 필요합니다.
+`npm test`는 가짜 API 응답으로 화면 전체 흐름을 검사합니다(43개). Playwright와 Chromium이 필요합니다.
 
 ## 2. Android
 
