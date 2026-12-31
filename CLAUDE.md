@@ -19,7 +19,7 @@
 |---|---|
 | `fortune-en/` | 운세·타로·로또 영문판 앱. 화면은 `app/src/main/assets/www/`, 테스트는 `test/` |
 | `material-estimator-en/` | 도면 자재 산출 영문판 앱. TypeScript 원본은 `web/src/`, 빌드 결과는 `app/src/main/assets/www/app.js`. 소개 페이지는 `intro/`. 공개는 moonandcalm.netlify.app(`netlify/assemble.sh`) |
-| `seo-check-kr/` | 가게 홈페이지 검색 점검 도구 ‘간판불’(가칭, 한국어, 아직 배포 안 함). 사이트는 `site/`, 테스트는 `test/`. 공개 전 할 일은 폴더의 README |
+| `seo-check-kr/` | 가게 홈페이지 검색 점검 도구 ‘SEO 간판불’(한국어, 아직 배포 안 함). 사이트는 `site/`, 테스트는 `test/`. 공개 전 할 일은 폴더의 README |
 | `estimator-relay/` | 견적 앱 중계 서버(Cloudflare Workers, 아직 배포 안 함). 설계는 `docs/estimator-relay-design.md` |
 | `web-landing/` | GitHub Pages 첫 화면(랜딩), 사주 전자책 무료판 파일(`saju/`), Korea Plus 블로그 이미지(`blog-img/`) |
 | `brand/` | Moon & Calm 로고·아바타 |
