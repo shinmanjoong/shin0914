@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>약도 | 가게 홈페이지 검색 노출 점검</title>
+  <meta name="description" content="구글, 네이버, AI 답변에서 손님이 찾아올 수 있는 페이지인지 점검하고 고칠 곳을 쉬운 말로 알려 드려요.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="약도 | 가게 홈페이지 검색 노출 점검">
+  <meta property="og:description" content="검색에서 우리 가게까지, 막힌 길부터 찾아요.">
+  <meta name="theme-color" content="#dde6f5">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/sign.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#check">점검 도구로 건너뛰기</a>
+
+  <header class="wrap bar">
+      <a class="logo" href="#top" aria-label="약도 처음으로"><img src="favicon.svg" alt="" width="34" height="34">약도</a>
+      <nav aria-label="주요 메뉴">
+        <a href="#roads">세 갈래 길</a>
+        <a href="#steps">진행 순서</a>
+        <a href="#faq">자주 묻는 질문</a>
+      </nav>
+      <a class="bar-cta" href="#check">점검하기</a>
+  </header>
+
+  <div class="top" id="top">
+    <section class="hero wrap">
+      <div class="hero-text">
+        <h1><span>검색에서 </span><span>우리 가게까지, </span><span>막힌 길부터 찾아요</span></h1>
+        <p>구글, 네이버, AI 답변에서 손님이 찾아올 수 있는 페이지인지 점검하고, 고칠 곳을 쉬운 말로 알려 드려요.</p>
+        <div class="actions">
+          <a class="btn" href="#check">내 페이지 점검하기</a>
+          <button class="btn quiet" type="button" id="hero-sample">예시 결과 보기</button>
+        </div>
+        <p class="small">무료이고 가입이 없어요. 넣은 내용은 이 브라우저 밖으로 나가지 않아요.</p>
+      </div>
+
+      <svg class="map" viewBox="0 0 720 640" role="img" aria-label="구글 검색, 네이버 검색, AI 답변에서 출발한 세 길이 제목 사거리와 사진관을 지나 우리 가게로 이어지는 약도">
+        <g fill="#c3d2ec">
+          <rect x="236" y="70" width="104" height="74" rx="3"/>
+          <rect x="374" y="38" width="100" height="106" rx="3"/>
+          <rect x="566" y="48" width="120" height="96" rx="3"/>
+          <rect x="566" y="238" width="124" height="112" rx="3"/>
+          <rect x="30" y="250" width="104" height="100" rx="3"/>
+          <rect x="566" y="452" width="124" height="70" rx="3"/>
+          <rect x="30" y="80" width="104" height="120" rx="3"/>
+        </g>
+        <rect x="232" y="454" width="242" height="134" rx="60" fill="#bfe0b4"/>
+        <g fill="none" stroke="#fff" stroke-width="36"><path d="M180 190H2000M520-500V1200"/></g>
+        <g fill="none" stroke="#ffcf33" stroke-width="50"><path d="M180-500V1200M155 400H2000"/></g>
+        <g class="route" fill="none" stroke="#e0342b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <path pathLength="100" d="M180 62V400H356"/>
+          <path pathLength="100" d="M640 190H512V392H372"/>
+          <path pathLength="100" d="M528 548V408H372"/>
+        </g>
+        <path d="M296 300l68-46 68 46v78H296z" fill="#1c2b5a"/>
+        <path d="M344 378v-36h40v36z" fill="#ffcf33"/>
+        <circle cx="364" cy="400" r="15" fill="#e0342b" stroke="#fff" stroke-width="5"/>
+        <g class="map-text" fill="#1c2b5a" text-anchor="middle">
+          <text x="364" y="328" fill="#fff" font-size="27">우리 가게</text>
+          <text x="288" y="115">설명 은행</text>
+          <text x="628" y="302">사진관</text>
+          <text x="628" y="495">글 서점</text>
+          <text x="353" y="530">소식 공원</text>
+          <text x="82" y="308">제목</text><text x="82" y="336">사거리</text>
+        </g>
+        <g class="map-sign" text-anchor="middle">
+          <rect x="108" y="16" width="144" height="48" rx="6" fill="#1c2b5a"/><text x="180" y="49" fill="#fff">구글 검색</text>
+          <rect x="554" y="166" width="160" height="48" rx="6" fill="#1c2b5a"/><text x="634" y="199" fill="#fff">네이버 검색</text>
+          <rect x="454" y="552" width="132" height="48" rx="6" fill="#1c2b5a"/><text x="520" y="585" fill="#fff">AI 답변</text>
+        </g>
+      </svg>
+    </section>
+  </div>
+
+  <main>
+    <section class="wrap check" id="check">
+      <h2>내 페이지 점검</h2>
+      <div class="check-grid">
+        <div class="howto">
+          <p>페이지 소스를 붙여 넣으면 검색 로봇이 읽는 항목 열 가지를 바로 확인해요.</p>
+          <ol>
+            <li>컴퓨터에서 내 홈페이지를 열고 <kbd>Ctrl</kbd> <kbd>U</kbd>를 눌러요. 맥 크롬에서는 <kbd>Option</kbd> <kbd>Command</kbd> <kbd>U</kbd>예요.</li>
+            <li>새로 열린 화면에서 전체를 선택해 복사해요.</li>
+            <li>아래 칸에 붙여 넣고 점검하기를 눌러요.</li>
+          </ol>
+          <p class="small">주소만 넣는 점검은 준비 중이에요. 휴대폰은 소스를 복사하기 어려우니 예시로 먼저 살펴보세요.</p>
+        </div>
+        <form id="form" novalidate>
+          <label for="source">페이지 소스</label>
+          <textarea id="source" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="error" placeholder="&lt;!DOCTYPE html&gt; 로 시작하는 내용을 붙여 넣으세요"></textarea>
+          <p class="error" id="error" role="alert"></p>
+          <div class="actions">
+            <button class="btn" type="submit">점검하기</button>
+            <button class="btn quiet" type="button" id="sample">예시 넣기</button>
+            <label class="file">HTML 파일 열기<input type="file" id="file" accept=".html,.htm,text/html"></label>
+          </div>
+        </form>
+      </div>
+      <div id="result" tabindex="-1" hidden></div>
+      <noscript><p>점검 도구를 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+    </section>
+
+    <section class="roads" id="roads">
+      <div class="wrap">
+        <h2>손님이 오는 길은 세 갈래예요</h2>
+        <p class="intro">검색 결과에 잘 나오게 하는 일을 SEO, AI 답변에 소개되게 하는 일을 GEO라고 불러요. 이름은 달라도 출발점은 같아요. 로봇이 읽을 수 있는 페이지에 손님이 궁금해하는 내용을 정확히 적는 일이에요.</p>
+        <table>
+          <thead><tr><th scope="col">길</th><th scope="col">손님은 이렇게 찾아요</th><th scope="col">먼저 준비할 것</th><th scope="col">직접 확인하는 곳</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">구글 검색</th><td data-label="손님은 이렇게 찾아요">“성수동 수제 비누”를 검색하고 결과를 눌러요</td><td data-label="먼저 준비할 것">페이지마다 다른 제목, 손님이 쓰는 말로 적은 본문</td><td data-label="직접 확인하는 곳">구글 서치 콘솔</td></tr>
+            <tr><th scope="row">네이버 검색</th><td data-label="손님은 이렇게 찾아요">가게 이름이나 동네 이름으로 찾아봐요</td><td data-label="먼저 준비할 것">40자 안쪽 제목, 80자 안쪽 설명, 대표 이미지</td><td data-label="직접 확인하는 곳">네이버 서치어드바이저</td></tr>
+            <tr><th scope="row">AI 답변</th><td data-label="손님은 이렇게 찾아요">“선물용 비누 어디가 좋아?”라고 물어봐요</td><td data-label="먼저 준비할 것">검색에 잡히는 페이지, 그림이 아닌 글자로 적은 가게 정보</td><td data-label="직접 확인하는 곳">손님처럼 직접 물어보기</td></tr>
+          </tbody>
+        </table>
+        <p class="small">참고한 공식 안내: <a href="https://searchadvisor.naver.com/guide/diagnose-site" rel="noopener">네이버 사이트 간단 체크</a>, <a href="https://developers.google.com/search/docs/appearance/ai-features" rel="noopener">구글 AI 기능과 내 웹사이트(영어)</a>. 2026년 12월 31일에 확인했어요.</p>
+      </div>
+    </section>
+
+    <section class="wrap steps" id="steps">
+      <h2>점검에서 시작해 네 걸음</h2>
+      <p class="intro">지금은 앞의 두 걸음을 쓸 수 있어요. 뒤의 두 걸음은 만드는 중이라 아직 눌러 볼 수 없어요.</p>
+      <ol class="road">
+        <li class="open"><h3>점검하기</h3><span class="state">지금 쓸 수 있어요</span><p>제목, 설명, 사진 설명, 검색 차단 여부처럼 손님을 막는 항목을 찾아요.</p></li>
+        <li class="open"><h3>고치기</h3><span class="state">지금 쓸 수 있어요</span><p>고칠 이유와 함께 붙여 넣을 코드 틀을 드려요. 가게에 맞게 내용만 바꾸면 돼요.</p></li>
+        <li><h3>글쓰기</h3><span class="state">준비 중</span><p>손님이 검색하는 말로 글 주제를 고르고 초안을 써요. 사장님이 읽고 확인한 글만 올리도록 만들 거예요.</p></li>
+        <li><h3>지켜보기</h3><span class="state">준비 중</span><p>검색 순위와 AI 답변에 가게 이름이 나오는지 정기적으로 확인해 메일로 알려 드릴 계획이에요.</p></li>
+      </ol>
+    </section>
+
+    <section class="wrap faq" id="faq">
+      <h2>자주 묻는 질문</h2>
+      <div>
+        <details><summary>고치면 검색 1위가 되나요?</summary><p>약속할 수 없어요. 순위는 검색 엔진이 여러 조건을 보고 정해요. 이 점검은 페이지가 검색에서 빠지거나 잘못 소개될 만한 이유를 줄이는 일이에요.</p></details>
+        <details><summary>붙여 넣은 소스는 어디로 가나요?</summary><p>어디로도 보내지 않아요. 점검은 지금 쓰는 브라우저 안에서 끝나고, 창을 닫으면 사라져요. 그래도 로그인한 관리자 화면의 소스는 넣지 마세요.</p></details>
+        <details><summary>이 점검으로 알 수 없는 것도 있나요?</summary><p>있어요. 현재 순위, 방문자 수, 페이지 속도, robots.txt 설정, 다른 사이트에서 걸어 준 링크는 소스만으로 알 수 없어요.</p></details>
+        <details><summary>코드를 몰라도 고칠 수 있나요?</summary><p>제목과 설명은 쇼핑몰이나 홈페이지 관리 화면의 검색 설정에서 바꿀 수 있는 경우가 많아요. 그런 칸이 없다면 점검 결과의 코드를 홈페이지를 만든 분에게 전달하세요.</p></details>
+        <details><summary>요금은 얼마인가요?</summary><p>지금 있는 점검은 무료예요. 준비 중인 기능의 요금은 아직 정하지 않았어요.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p class="logo"><img src="favicon.svg" alt="" width="34" height="34">약도</p>
+      <p>검색에서 우리 가게까지 오는 길을 살피는 도구예요. Moon &amp; Calm이 만들어요.</p>
+      <a href="#check">내 페이지 점검하기</a>
+    </div>
+  </footer>
+  <script src="check.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
