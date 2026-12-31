@@ -25,13 +25,15 @@
 node --test test/*.test.mjs
 ```
 
-## 공개하기 전에
+## 공개와 배포
 
-아직 어디에도 배포하지 않았습니다(`pages.yml`과 `netlify/assemble.sh`에 넣지 않음).
+2026-12-31에 https://moonandcalm.netlify.app/ganpan/ 에 공개했습니다. Moon & Calm 사이트의 한 폴더라서 따로 올리지 않고 사이트 전체를 함께 올립니다.
 
-1. 상표를 [KIPRIS](https://www.kipris.or.kr)에서 직접 확인합니다(자동 조회로는 결과를 볼 수 없었음). 2026-12-31에 웹 검색, Google Play, 한국 App Store에서는 ‘간판불’이라는 같은 이름의 서비스를 찾지 못했고, `ganpanbul.com`은 등록 기록이 없었습니다.
-2. 공개 주소를 정합니다. 지금은 `https://moonandcalm.netlify.app/ganpan/`을 가정해 대표 주소, 공유 정보, `sitemap.xml`에 적어 두었습니다. 다른 주소를 쓰면 `site/` 전체에서 바꿉니다.
-3. `netlify/assemble.sh`에 `site/`를 `/ganpan/`으로 복사하는 줄을 더하고, 본 사이트의 사이트맵에 주소를 추가합니다.
+1. `netlify/assemble.sh <폴더>`로 사이트 전체를 만듭니다. `site/`가 `/ganpan/`으로 들어가고, `site/sitemap.xml`의 주소는 본 사이트맵에 더해집니다.
+2. 공개 중인 사이트와 비교해 간판불 말고 달라지는 것이 없는지 확인한 뒤 Netlify에 배포합니다.
+
+- Netlify가 페이지 안의 링크에서 `.html`을 떼므로 대표 주소, 공유 주소, 사이트맵도 `.html` 없이 적습니다.
+- 상표는 아직 확인하지 못했습니다. [KIPRIS](https://www.kipris.or.kr)에서 ‘간판불’을 직접 찾아봐야 합니다(자동 조회로는 결과를 볼 수 없었음). 2026-12-31에 웹 검색, Google Play, 한국 App Store에서는 같은 이름의 서비스를 찾지 못했고, `ganpanbul.com`은 등록 기록이 없었습니다.
 
 ## 다음 단계 후보
 

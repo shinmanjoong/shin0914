@@ -19,7 +19,7 @@
 |---|---|
 | `fortune-en/` | 운세·타로·로또 영문판 앱. 화면은 `app/src/main/assets/www/`, 테스트는 `test/` |
 | `material-estimator-en/` | 도면 자재 산출 영문판 앱. TypeScript 원본은 `web/src/`, 빌드 결과는 `app/src/main/assets/www/app.js`. 소개 페이지는 `intro/`. 공개는 moonandcalm.netlify.app(`netlify/assemble.sh`) |
-| `seo-check-kr/` | 가게 홈페이지 검색 점검 도구 ‘SEO 간판불’(한국어, 아직 배포 안 함). 사이트는 `site/`, 테스트는 `test/`. 공개 전 할 일은 폴더의 README |
+| `seo-check-kr/` | 가게 홈페이지 검색 점검 도구 ‘SEO 간판불’(한국어). 사이트는 `site/`, 테스트는 `test/`. 공개는 moonandcalm.netlify.app/ganpan/(`netlify/assemble.sh`) |
 | `estimator-relay/` | 견적 앱 중계 서버(Cloudflare Workers, 아직 배포 안 함). 설계는 `docs/estimator-relay-design.md` |
 | `web-landing/` | GitHub Pages 첫 화면(랜딩), 사주 전자책 무료판 파일(`saju/`), Korea Plus 블로그 이미지(`blog-img/`) |
 | `brand/` | Moon & Calm 로고·아바타 |
@@ -52,7 +52,7 @@ cd estimator-relay && npm install && npm run typecheck && npm test
 ## 배포
 
 - `main`에 푸시하면 GitHub Actions가 랜딩·운세 앱을 GitHub Pages에 올립니다(`pages.yml`의 `paths`에 있는 폴더가 바뀔 때만).
-- 견적 앱(`/estimator/`, `/material-takeoff/`)은 GitHub Pages가 아니라 Moon & Calm 사이트(moonandcalm.netlify.app)에 올립니다. `main`에 병합해도 자동으로 올라가지 않습니다. `netlify/assemble.sh <폴더>`로 사이트 본체(`claude/magical-hamilton-mb9vrx` 브랜치의 `moon-and-calm/public`)와 합친 뒤 Netlify에 배포합니다. Pages의 옛 주소는 새 주소로 넘겨 줍니다.
+- 견적 앱(`/estimator/`, `/material-takeoff/`)과 간판불(`/ganpan/`)은 GitHub Pages가 아니라 Moon & Calm 사이트(moonandcalm.netlify.app)에 올립니다. `main`에 병합해도 자동으로 올라가지 않습니다. `netlify/assemble.sh <폴더>`로 사이트 본체(`claude/magical-hamilton-mb9vrx` 브랜치의 `moon-and-calm/public`)와 합친 뒤 Netlify에 배포합니다. Pages의 옛 주소는 새 주소로 넘겨 줍니다.
 - 그래서 `main`에 들어가는 것은 곧 공개됩니다. 공개 전에 링크와 화면을 확인합니다.
 
 ## 작업 규칙
