@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Theme.PhotoColoring" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/night</item>
-        <item name="android:colorPrimary">@color/navy</item>
-        <item name="android:colorAccent">@color/gold</item>
-    </style>
-</resources>
