@@ -12,7 +12,7 @@
   // ANTHROPIC_API_KEY, TURNSTILE_SECRET, TOKEN_SECRET, LEDGER_SALT
   "vars": {
     "RELAY_ENABLED": "true", // "false"면 모든 요청을 즉시 멈춤
-    "ALLOWED_ORIGINS": "https://shinmanjoong.github.io",
+    "ALLOWED_ORIGINS": "https://moonandcalm.netlify.app",
     // 예산(달러). docs/estimator-relay-design.md 5절과 같은 값이어야 합니다.
     "TRIAL_DAY_USD": "4.20",
     "TRIAL_MONTH_USD": "15",

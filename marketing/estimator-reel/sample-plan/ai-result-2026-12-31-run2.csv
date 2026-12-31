@@ -1,0 +1,92 @@
+﻿Material Take-off,"Residential cabin (living room, bedroom, bath) Architectural floor plan with slab edge detail, door/window schedule, wall types and general notes (Sheet A-1)"
+Drawing type,"Architectural floor plan with slab edge detail, door/window schedule, wall types and general notes (Sheet A-1)"
+Structure,"One-story light wood frame (2x6 exterior, 2x4 interior) on 4 in. slab-on-grade with thickened perimeter edge"
+Overall dimensions,"24'-0"" x 20'-0"" to outside face of stud; walls 8'-0"" high; flat 8'-0"" ceilings"
+
+[Base quantities]
+Item,Value,Unit,Calculation
+Gross floor / slab area,480,sq ft,24 ft × 20 ft = 480 sq ft
+Exterior wall perimeter (outside face of stud),88,lin ft,2 × (24 + 20) = 88 lin ft
+Exterior wall plate length (centerline),86.17,lin ft,2 × 24 + 2 × (20 − 2 × 0.458) = 86.17 lin ft
+Exterior wall inside perimeter,84.33,lin ft,88 − 8 × 0.458 ft (5.5 in. stud) = 84.33 lin ft
+Interior partition length,28.48,lin ft,N-S wall 20 − 0.917 = 19.08 ft; E-W wall 23.54 − 14.0 − 0.146 = 9.40 ft; total = 28.48 lin ft
+Exterior wall gross area (outside face),704,sq ft,88 lin ft × 8 ft = 704 sq ft
+Exterior opening area,60,sq ft,D1 3 × 6.67 = 20 + W1 3 × (4 × 3) = 36 + W2 2 × 2 = 4; total = 60 sq ft
+Exterior wall net area (outside face),644,sq ft,704 − 60 = 644 sq ft
+Exterior wall net area (inside face),614.67,sq ft,84.33 × 8 − 60 = 614.67 sq ft
+Interior door opening area (one face),34.44,sq ft,D2 2.67 × 6.67 = 17.78 + D3 2.5 × 6.67 = 16.67; total = 34.44 sq ft
+Living room net floor area,255.64,sq ft,13.40 ft × 19.08 ft = 255.64 sq ft
+Bedroom net floor area,107.08,sq ft,9.40 ft × 11.40 ft = 107.08 sq ft
+Bath net floor area,69.49,sq ft,9.40 ft × 7.40 ft = 69.49 sq ft
+Total net room / ceiling area,432.21,sq ft,255.64 + 107.08 + 69.49 = 432.21 sq ft
+Living room wall finish area (net),441.24,sq ft,Perimeter 64.96 × 8 − ext. openings 44 − D2/D3 34.44 = 441.24 sq ft
+Bedroom wall finish area (net),302.89,sq ft,Perimeter 41.58 × 8 − W1 12 − D2 17.78 = 302.89 sq ft
+Bath wall finish area (net),248,sq ft,Perimeter 33.58 × 8 − W2 4 − D3 16.67 = 248.00 sq ft
+Slab concrete volume (4 in.),160,cu ft,480 sq ft × 0.333 ft = 160 cu ft
+Thickened edge extra concrete volume,56,cu ft,Centerline 84 ft × (1 × 1 − 1 × 0.333) sq ft = 56 cu ft
+Thickened edge trench excavation,2.07,cu yd,84 ft × 0.667 sq ft = 56 cu ft ÷ 27 = 2.07 cu yd
+
+[Materials]
+No,Trade,Material,Spec,Unit,Net qty,Waste (%),Order qty,Confidence,Calculation
+1,Concrete,"Ready-mix concrete, slab-on-grade with thickened edge","3,000 psi, 4 in. slab, 12 in. × 12 in. thickened perimeter edge",cu yd,8,5,8.4,High,(160 + 56) cu ft ÷ 27 = 8.00 cu yd
+2,Concrete,Slab edge form,Dimensional lumber edge form at slab perimeter,lin ft,88,10,96.8,Low,Outside perimeter 2 × (24 + 20) = 88 lin ft
+3,Concrete,Under-slab vapor retarder,"6-mil polyethylene (assumed, not shown)",sq ft,480,10,528,Low,24 × 20 = 480 sq ft
+4,Concrete,Anchor bolts,"1/2 in. dia. J-bolts, max 6 ft o.c., within 12 in. of plate ends (assumed)",pcs,19,0,19,Low,N 5 + W 4 + E 4 + S (2 + 4 either side of D1) = 19 pcs
+5,Framing,Exterior bottom plate,2x6 pressure-treated (assumed for slab contact),lin ft,83.17,10,91.49,Medium,86.17 − D1 3.0 = 83.17 lin ft
+6,Framing,Exterior double top plate,2x6 SPF,lin ft,172.33,10,189.56,High,2 × 86.17 = 172.33 lin ft
+7,Framing,Exterior wall studs,2x6 SPF precut 92-5/8 in. @ 16 in. o.c.,pcs,94,10,104,Medium,Layout (19 + 19 + 16 + 16) = 70 + corners 4 × 2 = 8 + openings 5 × 2 = 10 + partition T's 3 × 2 = 6; total = 94 pcs
+8,Framing,Exterior opening headers,"Double 2x10 built-up (assumed, size not given)",lin ft,38.17,10,41.99,Low,2 plies × (D1 3.42 + W1 3 × 4.42 + W2 2.42) ft = 2 × 19.08 = 38.17 lin ft
+9,Framing,Window rough sills,"2x6 SPF, single (assumed)",lin ft,14.67,10,16.14,Low,W1 3 × 4.17 + W2 2.17 = 14.67 lin ft
+10,Framing,Interior bottom plate,2x4 pressure-treated (assumed for slab contact),lin ft,23.31,10,25.64,Medium,28.48 − D2 2.67 − D3 2.5 = 23.31 lin ft
+11,Framing,Interior double top plate,2x4 SPF,lin ft,56.96,10,62.66,High,2 × 28.48 = 56.96 lin ft
+12,Framing,Interior partition studs,2x4 SPF precut 92-5/8 in. @ 16 in. o.c.,pcs,31,10,35,Medium,Layout (16 + 9) = 25 + doors 2 × 2 = 4 + T-intersection 2; total = 31 pcs
+13,Framing,Interior door headers,"Double 2x4 (assumed, non-bearing)",lin ft,12,10,13.2,Low,2 plies × (D2 3.08 + D3 2.92) ft = 12.00 lin ft
+14,Sheathing,Exterior wall sheathing,"7/16 in. OSB, 4×8 ft sheets",sheets,20.13,10,23,High,Net 644 sq ft ÷ 32 sq ft/sheet = 20.13 sheets
+15,Insulation,Exterior wall batt insulation,R-21 batts for 2x6 @ 16 in. o.c.,sq ft,614.67,5,645.4,High,84.33 × 8 − openings 60 = 614.67 sq ft
+16,Drywall,"Gypsum board, regular (walls + ceilings, living & bedroom)","1/2 in. regular, 4×8 ft sheets",sheets,34.59,10,39,High,"Walls (441.24 + 302.89) + ceilings (255.64 + 107.08) = 1,106.85 sq ft ÷ 32 = 34.59 sheets"
+17,Drywall,"Gypsum board, moisture-resistant (bath walls + ceiling)","1/2 in. moisture-resistant, 4×8 ft sheets",sheets,9.92,10,11,High,Walls 248.00 + ceiling 69.49 = 317.49 sq ft ÷ 32 = 9.92 sheets
+18,Drywall,Joint compound,"Ready-mix all-purpose, 4.5 gal box (~61.7 lb)",boxes,3.19,10,4,Medium,"1,424.34 sq ft × 0.138 lb/sq ft = 196.56 lb ÷ 61.7 = 3.19 boxes"
+19,Drywall,Joint tape,"Paper tape, 500 ft roll",rolls,1.05,10,2,Medium,"1,424.34 sq ft × 0.37 lin ft/sq ft = 527.01 lin ft ÷ 500 = 1.05 rolls"
+20,Drywall,Drywall screws,1-1/4 in. coarse thread,pcs,1424,10,1567,Medium,"1,424.34 sq ft × 1 screw/sq ft = 1,424 pcs"
+21,Doors,D1 exterior door,"3'-0"" × 6'-8"" insulated steel, prehung",pcs,1,0,1,High,Schedule: D1 qty 1
+22,Doors,D2 interior door,"2'-8"" × 6'-8"" hollow core, prehung",pcs,1,0,1,High,Schedule: D2 qty 1
+23,Doors,D3 interior door,"2'-6"" × 6'-8"" hollow core, prehung",pcs,1,0,1,High,Schedule: D3 qty 1
+24,Windows,W1 window,"4'-0"" × 3'-0"" vinyl slider, double glazed",pcs,3,0,3,High,"Schedule: W1 qty 3 (north, west and east walls)"
+25,Windows,W2 window,"2'-0"" × 2'-0"" vinyl awning, obscure glass",pcs,1,0,1,High,"Schedule: W2 qty 1 (bath, east wall)"
+
+[Assumptions]
+-,2x6 actual thickness is 5.5 in. and 2x4 actual thickness is 3.5 in.
+-,"Slab edge is flush with the outside face of stud, per Detail 2."
+-,"Thickened edge is 12 in. deep in total, including the 4 in. slab."
+-,Bottom plates on the slab are pressure-treated.
+-,"Wall framing height is 8'-0""; precut 92-5/8 in. studs are used with three plates."
+-,Rough openings are nominal width + 2 in.; header length is RO + 3 in.
+-,Header sizes are not given; double 2x10 is assumed at exterior openings and double 2x4 at interior doors.
+-,"Stud count adds 2 studs per corner, 2 per opening and 2 per partition intersection."
+-,"Wall gypsum and insulation areas are taken over the full 8 ft height, less openings."
+-,"Joint compound rate is 0.138 lb/sq ft, tape rate is 0.37 lin ft/sq ft, and screws are 1 per sq ft."
+-,Under-slab vapor retarder and anchor bolts are not shown; they are assumed per typical practice.
+-,"Waste allowances: concrete 5%, lumber 10%, OSB 10%, gypsum 10%, insulation 5%, vapor retarder 10%."
+
+[Warnings]
+-,"Sheet is marked SAMPLE DRAWING, NOT FOR CONSTRUCTION OR PERMIT; it describes a fictional building."
+-,"Partition thickness is not dimensioned. Room net areas use a 3.5 in. 2x4 partition at the stated centerlines (14'-0"" from west, 12'-0"" from north)."
+-,The tub surround has no tile backer specified. MR gypsum is not suitable at wet tub walls; cement board is likely required.
+-,"Header sizes, anchor bolts and the vapor retarder are not on the drawing; these quantities are low confidence."
+-,Reinforcement is excluded by Note 8. No rebar or mesh is included.
+-,"Roof framing, roofing, siding, WRB/housewrap, electrical and mechanical work are excluded by Note 8."
+-,"The thickened edge cross-section is read from Detail 2 dimension labels (1'-0"" × 1'-0"")."
+
+[Information needed]
+-,Roof framing plan and ceiling joist / truss layout.
+-,Header and lintel schedule.
+-,"Slab reinforcement and sub-base (gravel, compaction, vapor retarder) specification."
+-,Anchor bolt and hold-down layout.
+-,Floor finish schedule for each room.
+-,"Tub surround and wet-area wall finish details (cement board, tile)."
+-,"Interior and exterior trim, paint and door hardware schedule."
+-,"Exterior wall WRB, siding and window flashing details."
+-,Rough opening sizes from the window/door manufacturer.
+
+Accuracy,"Preliminary take-off from a single plan sheet. Slab, plates, sheathing, insulation, gypsum, doors and windows come directly from written dimensions and are reliable to about ±5%. Stud counts, headers, fasteners and items not shown (anchor bolts, vapor retarder, forms) are approximate, about ±15–25%. Quantities are net; apply the listed waste rates for ordering."
+* Preliminary AI estimate. Have a qualified estimator review it before ordering or contracting.
