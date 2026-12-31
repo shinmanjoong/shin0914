@@ -46,7 +46,7 @@
 >
 > #contractor #estimating #takeoff #drywall #remodeling
 
-- 프로필 링크: https://shinmanjoong.github.io/shin0914/estimator/ (2026-12-30 열리는 것 확인)
+- 프로필 링크: https://moonandcalm.netlify.app/material-takeoff/ (2026-12-31 주소 변경)
 
 ## 촬영 전에 준비할 것
 
