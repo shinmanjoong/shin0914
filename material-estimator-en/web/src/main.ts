@@ -1,4 +1,5 @@
 import {
+  TRADES,
   describeError,
   makeClient,
   orderQuantity,
@@ -8,6 +9,7 @@ import {
 } from "./estimate";
 import { MAX_FILES, MAX_TOTAL_BASE64, prepareFile, type PreparedFile } from "./files";
 import { CONFIDENCE_LABEL, formatNumber, groupByTrade, toCsv } from "./report";
+import { SAMPLE_IMAGE, SAMPLE_ITEM } from "./sample";
 import {
   addHistory,
   deleteHistory,
@@ -30,21 +32,6 @@ declare global {
     __onBack?: () => boolean;
   }
 }
-
-const TRADES = [
-  "Concrete & rebar",
-  "Framing",
-  "Masonry & plaster",
-  "Drywall & interior finishes",
-  "Tile & waterproofing",
-  "Insulation",
-  "Doors & windows",
-  "Roofing",
-  "Siding & exterior",
-  "Plumbing & HVAC",
-  "Electrical",
-  "Decks & sitework",
-];
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -83,7 +70,7 @@ function render() {
   $("action-result").hidden = !onResult;
   $("btn-back").hidden = !onResult;
   $("title").textContent =
-    tab === "history" ? "History" : tab === "settings" ? "Settings" : onResult ? "Take-off Result" : "Plan Material Estimator";
+    tab === "history" ? "History" : tab === "settings" ? "Settings" : onResult ? (current === SAMPLE_ITEM ? "Example Take-off" : "Take-off Result") : "Plan Material Estimator";
   document.querySelectorAll<HTMLButtonElement>(".tab").forEach((b) =>
     b.classList.toggle("active", b.dataset.tab === tab),
   );
@@ -250,18 +237,34 @@ function makeTitle(r: EstimateResult, fs: { name: string }[]): string {
 }
 
 // ---------- result ----------
+const AI_DISCLAIMER = $("res-disclaimer").textContent!;
+const SAMPLE_DISCLAIMER = "This is a fictional building. Do not order or build from these quantities.";
+
+function zoomPlan(on: boolean) {
+  $("plan").classList.toggle("zoom", on);
+  $("btn-plan").setAttribute("aria-pressed", String(on));
+}
+
 function showResult(item: HistoryItem, from: Tab) {
   current = item;
   showingResult = true;
   resultFrom = from;
   tab = "new";
   const r = item.result;
+  const sample = item === SAMPLE_ITEM;
+  const drawings = `${item.fileNames.length} drawing${item.fileNames.length === 1 ? "" : "s"}`;
+  $("sample-note").hidden = !sample;
+  // Loaded only when the example is opened, so normal use never downloads it.
+  if (sample) ($("plan-img") as HTMLImageElement).src = SAMPLE_IMAGE;
+  zoomPlan(false);
+  $("res-disclaimer").textContent = sample ? SAMPLE_DISCLAIMER : AI_DISCLAIMER;
+  $("btn-new").textContent = sample ? "Use my drawing" : "New analysis";
   const lowCount = r.materials.filter((m) => m.confidence === "low").length;
 
   $("res-summary").innerHTML = `
     <div class="sum-head"><div>
       <h2>${esc(item.title)}</h2>
-      <div class="sum-sub">${new Date(item.createdAt).toLocaleString("en-US")} · ${item.fileNames.length} drawing${item.fileNames.length === 1 ? "" : "s"}</div>
+      <div class="sum-sub">${sample ? "Calculated from the dimensions" : new Date(item.createdAt).toLocaleString("en-US")} · ${drawings}</div>
     </div></div>
     ${r.drawing.summary ? `<p class="sum-text">${esc(r.drawing.summary)}</p>` : ""}
     <dl class="kv">
@@ -338,6 +341,10 @@ function selectSeg(name: string) {
 
 function exportCsv() {
   if (!current) return;
+  if (current === SAMPLE_ITEM) {
+    saveTextFile("material_estimate_example.csv", "text/csv", toCsv(current.result, "Sample cabin (example calculated from the dimensions, not an AI analysis)", SAMPLE_DISCLAIMER), "CSV file saved.");
+    return;
+  }
   // File name kept ASCII for compatibility.
   saveTextFile(`material_estimate_${stamp(current.createdAt)}.csv`, "text/csv", toCsv(current.result, current.title), "CSV file saved.");
 }
@@ -406,10 +413,11 @@ async function importBackupFile(file: File | undefined) {
 }
 
 function newAnalysis() {
+  const sample = current === SAMPLE_ITEM;
   showingResult = false;
   current = null;
-  // If the result was opened from History, keep the drawings prepared on the input screen.
-  if (resultFrom === "new") {
+  // If the result was opened from History or is the example, keep the drawings prepared on the input screen.
+  if (resultFrom === "new" && !sample) {
     files = [];
     renderFiles();
   }
@@ -465,6 +473,13 @@ function bind() {
   });
   $("opt-units").addEventListener("change", updateUnitLabels);
   $("btn-run").addEventListener("click", run);
+  // The example needs no key, sends nothing and is not saved to History.
+  $("btn-sample").addEventListener("click", () => {
+    $("toast").hidden = true;
+    showResult(SAMPLE_ITEM, "new");
+    $("title").focus();
+  });
+  $("btn-plan").addEventListener("click", () => zoomPlan(!$("plan").classList.contains("zoom")));
   $("btn-cancel").addEventListener("click", () => abort?.abort());
   $("btn-export").addEventListener("click", exportCsv);
   $("btn-backup-export").addEventListener("click", exportBackup);
@@ -566,5 +581,5 @@ registerServiceWorker();
 updateUnitLabels();
 render();
 if (!loadSettings().apiKey && !loadSettings().baseURL) {
-  toast("First time? Enter your Claude API key in Settings.");
+  toast("First time? See the example, or enter your Claude API key in Settings.");
 }

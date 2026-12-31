@@ -27,6 +27,7 @@
       <div class="card intro" id="intro">
         <b>Snap or upload a drawing to get a material list with quantities.</b>
         <p>Uploading several sheets together (floor plan, framing plan, sections) gives better results. Results are preliminary estimates; have an estimator review them before ordering.</p>
+        <button class="btn" id="btn-sample">See an example</button>
       </div>
 
       <div class="card">
@@ -95,6 +96,12 @@
 
     <!-- result -->
     <section id="view-result" class="view" hidden>
+      <div class="card warn" id="sample-note" hidden>
+        <div class="card-title">Example, not an AI analysis</div>
+        <p class="flush">This shows what a take-off looks like in the app. The quantities were calculated with formulas from the dimensions of the sample drawing below. An AI analysis of the same drawing may differ.</p>
+        <div class="plan" id="plan"><button id="btn-plan" aria-pressed="false" aria-label="Sample drawing, tap to zoom"><img id="plan-img" alt="Floor plan of a 24 by 20 ft sample cabin with dimensions, wall types and a door and window schedule"></button></div>
+        <p class="hint">Tap the drawing to zoom.</p>
+      </div>
       <div class="card summary" id="res-summary"></div>
       <div class="seg" role="tablist">
         <button class="seg-btn active" role="tab" aria-selected="true" data-seg="materials">Materials</button>
@@ -104,7 +111,7 @@
       <div id="seg-materials" class="seg-panel"></div>
       <div id="seg-base" class="seg-panel" hidden></div>
       <div id="seg-notes" class="seg-panel" hidden></div>
-      <p class="disclaimer">These are preliminary quantities calculated by AI from your drawings. Have a qualified estimator review them before ordering or signing a contract.</p>
+      <p class="disclaimer" id="res-disclaimer">These are preliminary quantities calculated by AI from your drawings. Have a qualified estimator review them before ordering or signing a contract.</p>
       <div class="spacer"></div>
     </section>
 

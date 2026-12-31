@@ -718,3 +718,70 @@ test("[sync] exporting with no history explains why", async () => {
   assert.match(await page.locator("#toast").textContent(), /No history/);
   await context.close();
 });
+
+// ---------- example ----------
+test("[example] opens without a key, is labelled as not AI, and is never sent or saved", async () => {
+  const { page, context, errors, requests } = await newPage({ apiKey: "" });
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "structure.png"));
+  await page.waitForSelector(".file-item:not(.loading)");
+  await page.click("#btn-sample");
+  assert.equal(await page.textContent("#title"), "Example Take-off");
+  assert.match(await page.innerText("#sample-note"), /not an AI analysis/);
+  assert.doesNotMatch(await page.innerText("#res-disclaimer"), /AI/);
+  await page.waitForFunction(() => document.getElementById("plan-img").naturalWidth > 0);
+  await page.click("#btn-plan");
+  assert.ok(await page.evaluate(() => document.getElementById("plan").scrollWidth > 1000));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "page itself must not scroll sideways");
+
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
+  assert.equal(download.suggestedFilename(), "material_estimate_example.csv");
+  const csv = fs.readFileSync(await download.path(), "utf8");
+  assert.match(csv, /not an AI analysis/);
+  assert.doesNotMatch(csv, /Preliminary AI estimate/);
+
+  await page.click("#btn-new");
+  assert.equal(await page.locator(".file-item").count(), 1, "the user's own drawing is kept");
+  assert.equal(await page.evaluate(() => localStorage.getItem("me-en.history.v1")), null);
+  assert.equal(requests.length, 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("[example] quantities match the answer key of the sample drawing", async () => {
+  const { page, context } = await newPage();
+  await page.click("#btn-sample");
+  const shown = await page.evaluate(() =>
+    Object.fromEntries([...document.querySelectorAll(".mat")].map((m) => [
+      m.querySelector(".mat-name").textContent,
+      { order: m.querySelector(".mat-qty b").textContent, net: m.querySelector("small").textContent.match(/net ([\d.,]+)/)?.[1] },
+    ])),
+  );
+  const key = fs.readFileSync(path.resolve(here, "../../../marketing/estimator-reel/sample-plan/answer-key.md"), "utf8");
+  const find = (re) => re.exec(key).slice(1);
+  const [board, wet] = find(/일반 (\d+)장 \+ 방습 (\d+)장/);
+  assert.equal(shown["Gypsum board"].order, board);
+  assert.equal(shown["Moisture-resistant gypsum board"].order, wet);
+  assert.equal(shown["OSB wall sheathing"].order, find(/\| (\d+)~\d+장/)[0]);
+  assert.equal(shown["Exterior wall studs"].net, find(/2x6 스터드 \| 최소 (\d+)개/)[0]);
+  assert.equal(shown["Partition studs"].net, find(/2x4 스터드 \| 최소 (\d+)개/)[0]);
+  assert.equal(shown["Exterior wall plates"].net, find(/2x6 깔도리\(plate\) \| (\d+) ft/)[0]);
+  assert.equal(Math.round(shown["Partition plates"].net), Number(find(/2x4 깔도리\(plate\) \| (\d+) ft/)[0]));
+  assert.equal(Number(shown["Ready-mix concrete"].net), Number(find(/\*\*([\d.]+) cu yd/)[0]));
+  assert.equal(shown["Batt insulation"].net, find(/단열재 \| (\d+) sq ft/)[0]);
+  await context.close();
+});
+
+test("[example] a real result after the example shows no example label", async () => {
+  const { page, context } = await newPage();
+  await page.click("#btn-sample");
+  await page.click("#btn-back");
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "structure.png"));
+  await page.waitForFunction(() => !document.getElementById("btn-run").disabled);
+  await page.click("#btn-run");
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.equal(await page.isVisible("#sample-note"), false);
+  assert.equal(await page.textContent("#title"), "Take-off Result");
+  assert.match(await page.innerText("#res-disclaimer"), /calculated by AI/);
+  assert.equal(await page.textContent("#btn-new"), "New analysis");
+  await context.close();
+});

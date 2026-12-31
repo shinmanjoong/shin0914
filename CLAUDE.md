@@ -19,6 +19,7 @@
 |---|---|
 | `fortune-en/` | 운세·타로·로또 영문판 앱. 화면은 `app/src/main/assets/www/`, 테스트는 `test/` |
 | `material-estimator-en/` | 도면 자재 산출 영문판 앱. TypeScript 원본은 `web/src/`, 빌드 결과는 `app/src/main/assets/www/app.js` |
+| `estimator-relay/` | 견적 앱 중계 서버(Cloudflare Workers, 아직 배포 안 함). 설계는 `docs/estimator-relay-design.md` |
 | `web-landing/` | GitHub Pages 첫 화면(랜딩), 사주 전자책 무료판 파일(`saju/`), Korea Plus 블로그 이미지(`blog-img/`) |
 | `brand/` | Moon & Calm 로고·아바타 |
 | `.github/workflows/pages.yml` | 웹 버전 배포 |
@@ -35,7 +36,12 @@ cd fortune-en && node --test test/
 cd material-estimator-en/web && npm install && npm run typecheck && npm run build && npm test
 ```
 
-- 두 테스트 모두 Playwright와 Chromium을 씁니다.
+```bash
+cd estimator-relay && npm install && npm run typecheck && npm test
+```
+
+- 앱 테스트 두 가지는 Playwright와 Chromium을 씁니다.
+- `material-estimator-en/web/src/spec.ts`(프롬프트와 결과 형식)는 중계 서버도 함께 씁니다. 고치면 두 쪽을 모두 시험합니다.
 - `material-estimator-en/app/src/main/assets/www/app.js`는 빌드 결과물입니다. 직접 고치지 말고 `web/src/`를 고친 뒤 `npm run build`로 만듭니다.
 
 ## 배포
