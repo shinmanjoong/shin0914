@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>AI 답변에 가게가 나오려면 | 간판불</title>
+  <meta name="description" content="AI에게 가게를 물어보는 손님이 있습니다. Google과 OpenAI가 공식 문서에 적은 내용을 바탕으로 할 일과 안 해도 되는 일을 나눴습니다.">
+  <link rel="canonical" href="https://moonandcalm.netlify.app/ganpan/guide/ai-answers.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="간판불">
+  <meta property="og:title" content="AI 답변에 가게가 나오려면 | 간판불">
+  <meta property="og:description" content="AI에게 가게를 물어보는 손님이 있습니다. Google과 OpenAI가 공식 문서에 적은 내용을 바탕으로 할 일과 안 해도 되는 일을 나눴습니다.">
+  <meta property="og:url" content="https://moonandcalm.netlify.app/ganpan/guide/ai-answers.html">
+  <meta property="og:image" content="https://moonandcalm.netlify.app/ganpan/share.png">
+  <meta property="og:locale" content="ko_KR">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "AI 답변에 가게가 나오려면",
+  "inLanguage": "ko",
+  "datePublished": "2026-12-31",
+  "author": {
+    "@type": "Organization",
+    "name": "Moon & Calm"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Moon & Calm"
+  }
+}
+  </script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="../">간판불</a>
+  <nav aria-label="주 메뉴">
+    <a href="../#check">점검</a>
+    <a href="../#guides">안내</a>
+    <a href="../about.html">소개</a>
+  </nav>
+</header>
+<main>
+<article class="article">
+<h1>AI 답변에 가게가 나오려면</h1>
+<p class="intro">AI에게 가게를 물어보는 손님이 있습니다. Google과 OpenAI가 공식 문서에 적은 내용을 바탕으로 할 일과 안 해도 되는 일을 나눴습니다.</p>
+<h2>먼저 검색에 나와야 한다</h2>
+<p>Google은 검색에 붙은 AI 기능이 기존 검색 색인과 순위 시스템을 바탕으로 움직인다고 설명합니다. 그래서 AI용 작업을 따로 하기 전에 일반 검색에 나오는지부터 봐야 합니다. Google Search Console에는 사이트를 생성형 AI 기능에 포함할지 정하는 설정도 있으니 켜져 있는지 확인하세요.</p>
+<h2>ChatGPT 검색을 막고 있지 않은지 본다</h2>
+<p>OpenAI는 로봇을 용도별로 나눠 씁니다. 이름이 비슷해 헷갈리기 쉬운데, 검색에 나오는 일과 학습에 쓰이는 일은 따로 정할 수 있습니다.</p>
+<table>
+<thead><tr><th>로봇 이름</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td>OAI-SearchBot</td><td>ChatGPT 검색 답변에 보여 줄 사이트를 모읍니다. 막으면 검색 답변에 나오지 않습니다.</td></tr>
+<tr><td>GPTBot</td><td>모델 학습에 쓸 수 있는 내용을 모읍니다. 막아도 검색 답변과는 상관없습니다.</td></tr>
+</tbody>
+</table>
+<p>검색에는 나오되 학습에는 쓰이지 않기를 바란다면 robots.txt에 이렇게 적습니다.</p>
+<div class="code"><pre><code>User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Disallow: /</code></pre></div>
+<h2>우리 가게만 쓸 수 있는 글을 쓴다</h2>
+<p>‘좋은 케이크 고르는 법’은 누구나 쓸 수 있고 AI도 이미 압니다. ‘우리 케이크를 여름에 한 시간 넘게 들고 가면 생기는 일’은 매일 케이크를 파는 사람만 쓸 수 있습니다. 전화로 자주 받는 질문 다섯 개를 적고, 직접 겪은 대로 답해 보세요.</p>
+<p>영업시간, 가격, 주소가 바뀌면 바로 고치세요. 오래된 정보가 남아 있으면 AI가 틀린 내용을 그대로 전할 수 있습니다. 네이버 플레이스와 Google 비즈니스 프로필도 함께 고칩니다.</p>
+<h2>안 해도 되는 일</h2>
+<p>Google 검색을 기준으로, 아래 작업은 필요하지 않다고 Google이 직접 밝혔습니다.</p>
+<ul>
+<li>llms.txt 같은 AI 전용 파일 만들기</li>
+<li>AI가 읽기 좋게 글을 잘게 쪼개기</li>
+<li>AI만을 위해 글을 다시 쓰기</li>
+<li>AI용 구조화 데이터를 따로 넣기</li>
+<li>여기저기에 가게 이름을 억지로 언급하게 만들기</li>
+</ul>
+<p>구조화 데이터 자체는 일반 검색 결과를 꾸미는 데 도움이 되므로 계속 쓰는 편이 좋습니다. 다만 넣는다고 AI가 추천해 주지는 않습니다.</p>
+<h2>참고한 공식 문서</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide">Google 검색 센터, 생성형 AI 기능 최적화 안내(영문)</a></li>
+<li><a href="https://developers.openai.com/api/docs/bots">OpenAI, 크롤러 안내(영문)</a></li>
+</ul>
+<p class="quiet">2026년 12월 31일에 확인했습니다. AI 서비스의 방침은 자주 바뀝니다.</p>
+<p class="next">이어서: <a href="../#check">우리 가게 홈페이지 점검하기</a></p>
+</article>
+</main>
+<footer class="bottom">
+  <p>간판불은 Moon &amp; Calm이 만들고 운영합니다. 붙여 넣은 내용은 기기 밖으로 나가지 않습니다. <a href="../about.html">자세한 소개</a></p>
+</footer>
+</body>
+</html>
