@@ -167,6 +167,8 @@ Method
 8. Record uncertain readings, inconsistencies between drawings, and areas hidden by watermarks or low resolution in warnings.
 9. List the drawings or information that would improve accuracy in missing_info.
 10. confidence: high when computed purely from drawing dimensions, medium when some assumptions are involved, low when mostly assumed.
+11. trade: use one of these names whenever it fits: ${TRADES.join("; ")}. Sheathing belongs to Framing. Use another short name only when none fits.
+12. building_use and drawing_type: a few words each, such as "Single-family house" and "Floor plan". Put details in summary.
 
 Write every sentence in English, short and specific. Round numbers to two decimal places.
 If an image is not a drawing, leave materials empty and explain why in warnings.`;

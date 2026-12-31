@@ -9,7 +9,7 @@ import {
 } from "./estimate";
 import { MAX_FILES, MAX_TOTAL_BASE64, prepareFile, type PreparedFile } from "./files";
 import { CONFIDENCE_LABEL, formatNumber, groupByTrade, toCsv } from "./report";
-import { SAMPLE_IMAGE, SAMPLE_ITEM } from "./sample";
+import { SAMPLE_DATE, SAMPLE_IMAGE, SAMPLE_ITEM } from "./sample";
 import {
   addHistory,
   deleteHistory,
@@ -232,13 +232,15 @@ async function run() {
 }
 
 function makeTitle(r: EstimateResult, fs: { name: string }[]): string {
-  const parts = [r.drawing.building_use, r.drawing.drawing_type].filter((s) => s && !/^(unknown|n\/a)$/i.test(s));
+  // The model sometimes writes whole sentences here; the title keeps only the words before the first detail.
+  const short = (s: string) => s.split(/[(,;:]|\.\s| with /)[0].trim().slice(0, 40).trim();
+  const parts = [r.drawing.building_use, r.drawing.drawing_type].map(short).filter((s) => s && !/^(unknown|n\/a)$/i.test(s));
   return parts.join(" ") || fs[0]?.name || "Drawing analysis";
 }
 
 // ---------- result ----------
 const AI_DISCLAIMER = $("res-disclaimer").textContent!;
-const SAMPLE_DISCLAIMER = "This is a fictional building. Do not order or build from these quantities.";
+const SAMPLE_DISCLAIMER = "These quantities were calculated by AI for a fictional building. Do not order or build from them.";
 
 function zoomPlan(on: boolean) {
   $("plan").classList.toggle("zoom", on);
@@ -264,13 +266,13 @@ function showResult(item: HistoryItem, from: Tab) {
   $("res-summary").innerHTML = `
     <div class="sum-head"><div>
       <h2>${esc(item.title)}</h2>
-      <div class="sum-sub">${sample ? "Calculated from the dimensions" : new Date(item.createdAt).toLocaleString("en-US")} · ${drawings}</div>
+      <div class="sum-sub">${sample ? SAMPLE_DATE : new Date(item.createdAt).toLocaleString("en-US")} · ${drawings}</div>
     </div></div>
     ${r.drawing.summary ? `<p class="sum-text">${esc(r.drawing.summary)}</p>` : ""}
     <dl class="kv">
       <dt>Drawing</dt><dd>${esc(r.drawing.drawing_type)}</dd>
       <dt>Structure</dt><dd>${esc(r.drawing.structure_type)}</dd>
-      <dt>Scale</dt><dd>${esc(r.drawing.scale)}</dd>
+      ${r.drawing.scale ? `<dt>Scale</dt><dd>${esc(r.drawing.scale)}</dd>` : ""}
       <dt>Dimensions</dt><dd>${esc(r.drawing.overall_dimensions)}</dd>
     </dl>
     <div class="stats">
@@ -342,7 +344,7 @@ function selectSeg(name: string) {
 function exportCsv() {
   if (!current) return;
   if (current === SAMPLE_ITEM) {
-    saveTextFile("material_estimate_example.csv", "text/csv", toCsv(current.result, "Sample cabin (example calculated from the dimensions, not an AI analysis)", SAMPLE_DISCLAIMER), "CSV file saved.");
+    saveTextFile("material_estimate_example.csv", "text/csv", toCsv(current.result, `Sample cabin (example, analyzed by AI on ${SAMPLE_DATE})`, SAMPLE_DISCLAIMER), "CSV file saved.");
     return;
   }
   // File name kept ASCII for compatibility.

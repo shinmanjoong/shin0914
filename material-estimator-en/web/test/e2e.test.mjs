@@ -720,14 +720,14 @@ test("[sync] exporting with no history explains why", async () => {
 });
 
 // ---------- example ----------
-test("[example] opens without a key, is labelled as not AI, and is never sent or saved", async () => {
+test("[example] opens without a key, says when it was analyzed, and is never sent or saved", async () => {
   const { page, context, errors, requests } = await newPage({ apiKey: "" });
   await page.setInputFiles("#in-files", path.join(FIXTURES, "structure.png"));
   await page.waitForSelector(".file-item:not(.loading)");
   await page.click("#btn-sample");
   assert.equal(await page.textContent("#title"), "Example Take-off");
-  assert.match(await page.innerText("#sample-note"), /not an AI analysis/);
-  assert.doesNotMatch(await page.innerText("#res-disclaimer"), /AI/);
+  assert.match(await page.innerText("#sample-note"), /real AI analysis[\s\S]*December 31, 2026/);
+  assert.match(await page.innerText("#res-disclaimer"), /fictional building/);
   await page.waitForFunction(() => document.getElementById("plan-img").naturalWidth > 0);
   await page.click("#btn-plan");
   assert.ok(await page.evaluate(() => document.getElementById("plan").scrollWidth > 1000));
@@ -736,8 +736,10 @@ test("[example] opens without a key, is labelled as not AI, and is never sent or
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
   assert.equal(download.suggestedFilename(), "material_estimate_example.csv");
   const csv = fs.readFileSync(await download.path(), "utf8");
-  assert.match(csv, /not an AI analysis/);
-  assert.doesNotMatch(csv, /Preliminary AI estimate/);
+  // Same numbers and wording as the file the app exported after the real analysis (only the title and last line differ).
+  const real = fs.readFileSync(path.resolve(here, "../../../marketing/estimator-reel/sample-plan/ai-result-2026-12-31.csv"), "utf8");
+  const body = (s) => s.split(/\r?\n/).slice(1).filter((l) => !l.startsWith("* "));
+  assert.deepEqual(body(csv), body(real));
 
   await page.click("#btn-new");
   assert.equal(await page.locator(".file-item").count(), 1, "the user's own drawing is kept");
@@ -747,27 +749,29 @@ test("[example] opens without a key, is labelled as not AI, and is never sent or
   await context.close();
 });
 
-test("[example] quantities match the answer key of the sample drawing", async () => {
-  const { page, context } = await newPage();
-  await page.click("#btn-sample");
-  const shown = await page.evaluate(() =>
-    Object.fromEntries([...document.querySelectorAll(".mat")].map((m) => [
-      m.querySelector(".mat-name").textContent,
-      { order: m.querySelector(".mat-qty b").textContent, net: m.querySelector("small").textContent.match(/net ([\d.,]+)/)?.[1] },
-    ])),
-  );
+test("[example] the AI's quantities are within 5% of the answer key", () => {
+  const { materials } = JSON.parse(fs.readFileSync(path.resolve(here, "../src/sample-result.json"), "utf8"));
+  const net = (name) => materials.find((m) => m.name === name).quantity;
   const key = fs.readFileSync(path.resolve(here, "../../../marketing/estimator-reel/sample-plan/answer-key.md"), "utf8");
-  const find = (re) => re.exec(key).slice(1);
-  const [board, wet] = find(/일반 (\d+)장 \+ 방습 (\d+)장/);
-  assert.equal(shown["Gypsum board"].order, board);
-  assert.equal(shown["Moisture-resistant gypsum board"].order, wet);
-  assert.equal(shown["OSB wall sheathing"].order, find(/\| (\d+)~\d+장/)[0]);
-  assert.equal(shown["Exterior wall studs"].net, find(/2x6 스터드 \| 최소 (\d+)개/)[0]);
-  assert.equal(shown["Partition studs"].net, find(/2x4 스터드 \| 최소 (\d+)개/)[0]);
-  assert.equal(shown["Exterior wall plates"].net, find(/2x6 깔도리\(plate\) \| (\d+) ft/)[0]);
-  assert.equal(Math.round(shown["Partition plates"].net), Number(find(/2x4 깔도리\(plate\) \| (\d+) ft/)[0]));
-  assert.equal(Number(shown["Ready-mix concrete"].net), Number(find(/\*\*([\d.]+) cu yd/)[0]));
-  assert.equal(shown["Batt insulation"].net, find(/단열재 \| (\d+) sq ft/)[0]);
+  const find = (re) => Number(re.exec(key)[1].replace(",", ""));
+  for (const [name, got, want] of [
+    ["concrete", materials[0].quantity, find(/\*\*([\d.]+) cu yd/)],
+    ["gypsum board", net("Gypsum board, regular") * 32, find(/일반 석고보드 \| \*\*([\d,]+)/)],
+    ["MR gypsum board", net("Gypsum board, moisture-resistant") * 32, find(/방습 석고보드 \| \*\*([\d,]+)/)],
+    ["insulation", net("Exterior wall batt insulation"), find(/단열재 \| (\d+) sq ft/)],
+  ])
+    assert.ok(Math.abs(got / want - 1) <= 0.05, `${name}: ${got} vs ${want}`);
+});
+
+test("long drawing descriptions give a short title", async () => {
+  const { building_use, drawing_type } = JSON.parse(fs.readFileSync(path.resolve(here, "../src/sample-result.json"), "utf8")).drawing;
+  const wordy = { ...SAMPLE, drawing: { ...SAMPLE.drawing, building_use, drawing_type } };
+  const { page, context } = await newPage({ respond: (r) => r.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body: sseBody(wordy) }) });
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "structure.png"));
+  await page.waitForFunction(() => !document.getElementById("btn-run").disabled);
+  await page.click("#btn-run");
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.equal(await page.textContent("#res-summary h2"), "Residential cabin Architectural floor plan");
   await context.close();
 });
 

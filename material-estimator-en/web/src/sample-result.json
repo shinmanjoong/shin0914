@@ -1,0 +1,425 @@
+{
+ "drawing": {
+  "drawing_type": "Architectural floor plan (1/2\" = 1'-0\") with slab edge detail (1\" = 1'-0\"), door/window schedule, wall types and general notes. Sheet A-1.",
+  "building_use": "Residential cabin, one bedroom and one bath (fictional sample building)",
+  "structure_type": "Light wood frame: 2x6 SPF exterior walls and 2x4 SPF partitions on a 4\" slab-on-grade with a thickened edge",
+  "scale": "",
+  "overall_dimensions": "24'-0\" x 20'-0\" to outside face of stud; one storey; 8'-0\" walls; flat 8'-0\" ceiling",
+  "summary": ""
+ },
+ "base_quantities": [
+  {
+   "item": "Gross floor area (outside face of stud)",
+   "value": 480,
+   "unit": "sq ft",
+   "basis": "24 ft × 20 ft = 480 sq ft"
+  },
+  {
+   "item": "Exterior wall perimeter, outside face",
+   "value": 88,
+   "unit": "lin ft",
+   "basis": "2 × (24 + 20) = 88 ft"
+  },
+  {
+   "item": "Exterior wall centerline length",
+   "value": 86.17,
+   "unit": "lin ft",
+   "basis": "88 − 4 × 0.458 ft (2x6 = 5.5\") = 86.17 ft"
+  },
+  {
+   "item": "Exterior wall inside-face perimeter",
+   "value": 84.33,
+   "unit": "lin ft",
+   "basis": "2 × (23.08 + 19.08) = 84.33 ft"
+  },
+  {
+   "item": "Interior partition length (centerline)",
+   "value": 28.48,
+   "unit": "lin ft",
+   "basis": "N-S partition at 14' from west: 20 − 0.92 = 19.08 ft; E-W partition at 12' from north: 23.54 − 14 − 0.15 = 9.40 ft; total 28.48 ft"
+  },
+  {
+   "item": "Wall height",
+   "value": 8,
+   "unit": "ft",
+   "basis": "General Note 3: all walls 8'-0\" high"
+  },
+  {
+   "item": "Exterior wall gross area (outside face)",
+   "value": 704,
+   "unit": "sq ft",
+   "basis": "88 ft × 8 ft = 704 sq ft"
+  },
+  {
+   "item": "Exterior opening area",
+   "value": 60,
+   "unit": "sq ft",
+   "basis": "D1 3 × 6.67 = 20 + W1 3 × (4 × 3) = 36 + W2 2 × 2 = 4; total 60 sq ft"
+  },
+  {
+   "item": "Exterior wall net area (outside face)",
+   "value": 644,
+   "unit": "sq ft",
+   "basis": "704 − 60 = 644 sq ft"
+  },
+  {
+   "item": "Exterior wall net area (inside face)",
+   "value": 614.67,
+   "unit": "sq ft",
+   "basis": "84.33 ft × 8 ft − 60 = 614.67 sq ft"
+  },
+  {
+   "item": "Interior door opening area",
+   "value": 34.44,
+   "unit": "sq ft",
+   "basis": "D2 2.67 × 6.67 = 17.78 + D3 2.5 × 6.67 = 16.67; total 34.44 sq ft"
+  },
+  {
+   "item": "Interior partition net area (both sides)",
+   "value": 386.79,
+   "unit": "sq ft",
+   "basis": "28.48 ft × 8 ft × 2 − 34.44 × 2 = 386.79 sq ft"
+  },
+  {
+   "item": "Living room net area",
+   "value": 255.64,
+   "unit": "sq ft",
+   "basis": "13.40 ft × 19.08 ft = 255.64 sq ft"
+  },
+  {
+   "item": "Bedroom net area",
+   "value": 107.08,
+   "unit": "sq ft",
+   "basis": "9.40 ft × 11.40 ft = 107.08 sq ft"
+  },
+  {
+   "item": "Bath net area",
+   "value": 69.49,
+   "unit": "sq ft",
+   "basis": "9.40 ft × 7.40 ft = 69.49 sq ft"
+  },
+  {
+   "item": "Total net ceiling area",
+   "value": 432.21,
+   "unit": "sq ft",
+   "basis": "255.64 + 107.08 + 69.49 = 432.21 sq ft"
+  },
+  {
+   "item": "Bath wall net area (MR board)",
+   "value": 248,
+   "unit": "sq ft",
+   "basis": "Perimeter 2 × (9.40 + 7.40) = 33.58 ft × 8 ft − W2 4 − D3 16.67 = 248.0 sq ft"
+  },
+  {
+   "item": "Slab concrete volume",
+   "value": 8,
+   "unit": "cu yd",
+   "basis": "Slab 480 × 0.333 = 160 cu ft + edge 84 ft × 1 ft × 0.667 ft = 56 cu ft; 216 cu ft ÷ 27 = 8.0 cu yd"
+  }
+ ],
+ "materials": [
+  {
+   "trade": "Concrete",
+   "name": "Ready-mix concrete, slab-on-grade with thickened edge",
+   "spec": "3,000 psi; 4\" slab; 12\" W × 12\" D thickened edge",
+   "unit": "cu yd",
+   "quantity": 8,
+   "waste_rate": 5,
+   "basis": "(480 × 0.333 + 84 × 1 × 0.667) ÷ 27 = 216 ÷ 27 = 8.0 cu yd",
+   "confidence": "high"
+  },
+  {
+   "trade": "Concrete",
+   "name": "Slab edge form",
+   "spec": "12\" high perimeter edge form (2x12 or equal)",
+   "unit": "lin ft",
+   "quantity": 88,
+   "waste_rate": 10,
+   "basis": "Outside perimeter 2 × (24 + 20) = 88 lin ft",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Concrete",
+   "name": "Under-slab vapor retarder",
+   "spec": "6-mil polyethylene (assumed, not shown)",
+   "unit": "sq ft",
+   "quantity": 480,
+   "waste_rate": 10,
+   "basis": "Slab area 24 × 20 = 480 sq ft (laps covered by waste)",
+   "confidence": "low"
+  },
+  {
+   "trade": "Framing",
+   "name": "Exterior wall studs",
+   "spec": "2x6 SPF, 92-5/8\" precut, @ 16\" O.C.",
+   "unit": "pcs",
+   "quantity": 104,
+   "waste_rate": 10,
+   "basis": "Commons N/S 2 × (24 × 0.75 + 1) = 38 + E/W 2 × (20 × 0.75 + 1) = 32; corners 4 × 2 = 8; partition backing 3 × 2 = 6; king/jack 5 openings × 4 = 20; total 104 pcs",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Framing",
+   "name": "Exterior wall bottom plate",
+   "spec": "2x6 pressure-treated (assumed for slab contact)",
+   "unit": "lin ft",
+   "quantity": 86.17,
+   "waste_rate": 10,
+   "basis": "Single plate × centerline 86.17 ft = 86.17 lin ft",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Framing",
+   "name": "Exterior wall top plates",
+   "spec": "2x6 SPF, double top plate",
+   "unit": "lin ft",
+   "quantity": 172.33,
+   "waste_rate": 10,
+   "basis": "2 × 86.17 ft = 172.33 lin ft",
+   "confidence": "high"
+  },
+  {
+   "trade": "Framing",
+   "name": "Exterior opening headers",
+   "spec": "2-ply 2x8 SPF with spacer (assumed; size not given)",
+   "unit": "lin ft",
+   "quantity": 39,
+   "waste_rate": 10,
+   "basis": "(D1 3.5 + W1 3 × 4.5 + W2 2.5) = 19.5 ft × 2 plies = 39 lin ft",
+   "confidence": "low"
+  },
+  {
+   "trade": "Framing",
+   "name": "Rough window sills",
+   "spec": "2x6 SPF, single flat sill",
+   "unit": "lin ft",
+   "quantity": 14,
+   "waste_rate": 10,
+   "basis": "W1 3 × 4 + W2 1 × 2 = 14 lin ft",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Framing",
+   "name": "Interior partition studs",
+   "spec": "2x4 SPF, 92-5/8\" precut, @ 16\" O.C.",
+   "unit": "pcs",
+   "quantity": 35,
+   "waste_rate": 10,
+   "basis": "Commons (19.08 / 1.33 + 1 = 16) + (9.40 / 1.33 + 1 = 9) = 25; king/jack 2 doors × 4 = 8; T-backing 2; total 35 pcs",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Framing",
+   "name": "Interior partition bottom plate",
+   "spec": "2x4 pressure-treated (assumed for slab contact)",
+   "unit": "lin ft",
+   "quantity": 28.48,
+   "waste_rate": 10,
+   "basis": "Single plate × 28.48 ft = 28.48 lin ft",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Framing",
+   "name": "Interior partition top plates",
+   "spec": "2x4 SPF, double top plate",
+   "unit": "lin ft",
+   "quantity": 56.96,
+   "waste_rate": 10,
+   "basis": "2 × 28.48 ft = 56.96 lin ft",
+   "confidence": "high"
+  },
+  {
+   "trade": "Framing",
+   "name": "Interior door headers",
+   "spec": "2-ply 2x6 SPF (assumed, non-bearing)",
+   "unit": "lin ft",
+   "quantity": 12.33,
+   "waste_rate": 10,
+   "basis": "(D2 2.67 + 0.5 = 3.17) + (D3 2.5 + 0.5 = 3.0) = 6.17 ft × 2 plies = 12.33 lin ft",
+   "confidence": "low"
+  },
+  {
+   "trade": "Sheathing",
+   "name": "Exterior wall sheathing",
+   "spec": "7/16\" OSB, 4x8 ft sheets",
+   "unit": "sheets",
+   "quantity": 20.13,
+   "waste_rate": 10,
+   "basis": "Net outside area 644 sq ft ÷ 32 sq ft = 20.13 sheets",
+   "confidence": "high"
+  },
+  {
+   "trade": "Insulation",
+   "name": "Exterior wall batt insulation",
+   "spec": "R-21 fiberglass batts for 2x6 @ 16\" O.C. (15\" × 93\")",
+   "unit": "sq ft",
+   "quantity": 614.67,
+   "waste_rate": 5,
+   "basis": "84.33 ft × 8 ft − openings 60 sq ft = 614.67 sq ft",
+   "confidence": "high"
+  },
+  {
+   "trade": "Drywall",
+   "name": "Gypsum board, regular",
+   "spec": "1/2\" regular gypsum board, 4x8 ft sheets (walls and ceilings outside the bath)",
+   "unit": "sheets",
+   "quantity": 34.88,
+   "waste_rate": 10,
+   "basis": "Ext walls 614.67 − 130.33 bath = 484.33; partitions 386.79 − 117.67 bath = 269.12; ceilings 255.64 + 107.08 = 362.72; total 1,116.17 sq ft ÷ 32 = 34.88 sheets",
+   "confidence": "high"
+  },
+  {
+   "trade": "Drywall",
+   "name": "Gypsum board, moisture-resistant",
+   "spec": "1/2\" MR gypsum board, 4x8 ft sheets (bath walls and ceiling)",
+   "unit": "sheets",
+   "quantity": 9.92,
+   "waste_rate": 10,
+   "basis": "Bath walls 248.0 + bath ceiling 69.49 = 317.49 sq ft ÷ 32 = 9.92 sheets",
+   "confidence": "high"
+  },
+  {
+   "trade": "Drywall",
+   "name": "Joint compound",
+   "spec": "All-purpose ready-mix, 4.5 gal box (~61.7 lb)",
+   "unit": "boxes",
+   "quantity": 3.21,
+   "waste_rate": 10,
+   "basis": "1,433.67 sq ft × 0.138 lb/sq ft = 197.85 lb ÷ 61.7 lb = 3.21 boxes",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Drywall",
+   "name": "Joint tape",
+   "spec": "Paper tape, 500 ft rolls",
+   "unit": "rolls",
+   "quantity": 1.06,
+   "waste_rate": 10,
+   "basis": "1,433.67 sq ft × 0.37 lin ft/sq ft = 530.46 lin ft ÷ 500 = 1.06 rolls",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Drywall",
+   "name": "Drywall screws",
+   "spec": "1-1/4\" coarse thread",
+   "unit": "pcs",
+   "quantity": 1434,
+   "waste_rate": 10,
+   "basis": "1,433.67 sq ft × 1 screw/sq ft = 1,434 pcs",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Doors",
+   "name": "Exterior door D1",
+   "spec": "3'-0\" x 6'-8\" insulated steel, pre-hung",
+   "unit": "pcs",
+   "quantity": 1,
+   "waste_rate": 0,
+   "basis": "Schedule D1 qty 1",
+   "confidence": "high"
+  },
+  {
+   "trade": "Doors",
+   "name": "Interior door D2",
+   "spec": "2'-8\" x 6'-8\" hollow core",
+   "unit": "pcs",
+   "quantity": 1,
+   "waste_rate": 0,
+   "basis": "Schedule D2 qty 1",
+   "confidence": "high"
+  },
+  {
+   "trade": "Doors",
+   "name": "Interior door D3",
+   "spec": "2'-6\" x 6'-8\" hollow core",
+   "unit": "pcs",
+   "quantity": 1,
+   "waste_rate": 0,
+   "basis": "Schedule D3 qty 1",
+   "confidence": "high"
+  },
+  {
+   "trade": "Windows",
+   "name": "Window W1",
+   "spec": "4'-0\" x 3'-0\" vinyl slider, double glazed",
+   "unit": "pcs",
+   "quantity": 3,
+   "waste_rate": 0,
+   "basis": "Schedule W1 qty 3 (2 in Living, 1 in Bedroom)",
+   "confidence": "high"
+  },
+  {
+   "trade": "Windows",
+   "name": "Window W2",
+   "spec": "2'-0\" x 2'-0\" vinyl awning, obscure glass",
+   "unit": "pcs",
+   "quantity": 1,
+   "waste_rate": 0,
+   "basis": "Schedule W2 qty 1 (Bath)",
+   "confidence": "high"
+  },
+  {
+   "trade": "Plumbing fixtures",
+   "name": "Bathtub",
+   "spec": "Standard tub, approx. 5 ft (size not specified)",
+   "unit": "pcs",
+   "quantity": 1,
+   "waste_rate": 0,
+   "basis": "Symbol count on plan: TUB × 1",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Plumbing fixtures",
+   "name": "Water closet",
+   "spec": "Floor-mount toilet (model not specified)",
+   "unit": "pcs",
+   "quantity": 1,
+   "waste_rate": 0,
+   "basis": "Symbol count on plan: WC × 1",
+   "confidence": "medium"
+  },
+  {
+   "trade": "Plumbing fixtures",
+   "name": "Lavatory",
+   "spec": "Wall-hung or vanity lavatory (type not specified)",
+   "unit": "pcs",
+   "quantity": 1,
+   "waste_rate": 0,
+   "basis": "Symbol count on plan: LAV × 1",
+   "confidence": "medium"
+  }
+ ],
+ "assumptions": [
+  "The 8'-0\" wall height includes 1 bottom plate and 2 top plates; studs are 92-5/8\" precut.",
+  "The slab edge aligns with the outside face of stud, per Detail 2.",
+  "The thickened edge is 12\" deep overall from top of slab, so it adds 8\" below the 4\" slab.",
+  "Opening sizes are taken as nominal schedule sizes; rough openings are about 1/2\" larger.",
+  "Header sizes are assumed: 2-ply 2x8 at exterior openings and 2-ply 2x6 at interior doors.",
+  "Bottom plates on the slab are assumed pressure-treated per typical code, although wall types specify SPF.",
+  "A 6-mil poly vapor retarder is assumed under the slab; it is not shown on the drawing.",
+  "Gypsum board quantities deduct full opening areas; drywall returns at window jambs are not added.",
+  "Window cripples, blocking and fire blocking are covered by the 10% framing waste.",
+  "Drywall accessory rates use typical industry factors per sq ft of board."
+ ],
+ "warnings": [
+  "The sheet is marked SAMPLE DRAWING - NOT FOR CONSTRUCTION OR PERMIT. It shows a fictional building.",
+  "Dimension strings check: 7+7+10 = 24, 7+17 = 24, 6+6+4+4 = 20 and 10+10 = 20. All are consistent.",
+  "The text layer shows some dimensions in fragments (e.g. '2 0'-0\"'). The values were confirmed against the drawing image.",
+  "MR gypsum board is specified at the bath. A tub surround normally needs cement backer board, which is not shown.",
+  "No ceiling or roof framing is shown, and roof work is excluded. Ceiling board quantities assume a framed flat ceiling by others.",
+  "Reinforcement is excluded by Note 8, so no rebar or mesh is included.",
+  "Anchor bolts and wall-to-slab connections are not shown and are not included.",
+  "Window sill heights are not given, so cripple studs were not counted individually."
+ ],
+ "missing_info": [
+  "Roof or ceiling framing plan and roof details (trusses or joists, ceiling insulation, roofing).",
+  "Exterior wall section with siding, house wrap, trim and air barrier details.",
+  "Structural notes for headers, anchor bolts, hold-downs and slab reinforcement.",
+  "Sub-base requirements (gravel thickness, compaction, vapor retarder) and frost depth for the thickened edge.",
+  "Finish schedule for flooring, paint, baseboard, casing and door hardware.",
+  "Window sill or head heights from elevations.",
+  "Bath details: tub surround, backer board, waterproofing and fixture models.",
+  "Plumbing, electrical and mechanical drawings."
+ ],
+ "accuracy_note": "Preliminary take-off with an expected accuracy of about ±5% for concrete, sheathing, gypsum board, insulation, doors and windows, which come from written dimensions. Framing piece counts are about ±10%. Items marked low confidence rely on assumptions and must be verified against structural and missing drawings before ordering."
+}
