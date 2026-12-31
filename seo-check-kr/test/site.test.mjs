@@ -109,12 +109,15 @@ test("붙여 넣은 페이지는 실행되지 않고 네트워크도 쓰지 않�
 });
 
 test("예시를 누르면 간판과 결과가 함께 바뀐다", async () => {
+  await page.click("#again");
+  assert.equal(await page.locator("#result").isVisible(), false);
   await page.click("#sample");
   await page.waitForFunction(() => document.querySelectorAll(".sign a[data-state]").length === 13);
   const lit = await page.locator('.sign a[data-state="pass"]').count();
   assert.match(await page.textContent("#result-count"), new RegExp(`가운데 ${lit}개가 켜졌습니다`));
   assert.ok(lit > 2 && lit < 11, `예시에는 켜진 글자와 꺼진 글자가 섞여 있어야 한다: ${lit}`);
   assert.equal(await page.locator("#result-list li").count(), 13);
+  assert.ok(await page.locator("#result-sample").isVisible(), "지어낸 예시라고 밝혀야 한다");
   await page.click(".sign li:nth-child(4) a");
   assert.equal(await page.locator("#result-robots").getAttribute("open"), "");
 });
@@ -136,8 +139,7 @@ test("우리 페이지도 스스로 점검을 통과한다(매장 연락처 제�
   }
 });
 
-test("페이지 안의 링크와 파일이 모두 있고, 좁은 화면에서 옆으로 넘치지 않는다", async () => {
-  await page.setViewportSize({ width: 320, height: 700 });
+test("페이지 안의 링크와 파일이 모두 있고, 좁은 화면과 넓은 화면에서 옆으로 넘치지 않는다", async () => {
   for (const p of PAGES) {
     await page.goto(base + p);
     const urls = await page.$$eval("a[href],link[rel=stylesheet],link[rel=icon],script[src]", ns => ns.map(n => n.href || n.src));
@@ -147,8 +149,11 @@ test("페이지 안의 링크와 파일이 모두 있고, 좁은 화면에서 �
       assert.ok(fs.existsSync(file), `${p} → ${u}`);
       if (hash) assert.ok(fs.readFileSync(file, "utf8").includes(`id="${hash.slice(1)}"`), `${p} → ${u}`);
     }
-    const [w, sw] = await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth]);
-    assert.ok(sw <= w, `${p}: ${sw} > ${w}`);
+    for (const width of [320, 900, 1280]) {
+      await page.setViewportSize({ width, height: 700 });
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(sw <= width, `${p}: ${sw} > ${width}`);
+    }
   }
   assert.ok(fs.existsSync(path.join(SITE, "share.png")));
 });

@@ -1,8 +1,8 @@
-Copyright 2018 The Do Hyeon Project Authors
+Copyright 2024 The Wanted Sans Project Authors (https://github.com/wanteddev/wanted-sans)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------

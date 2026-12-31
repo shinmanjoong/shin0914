@@ -10,6 +10,7 @@
   const input = $("#html");
   const problem = $("#problem");
   const result = $("#result");
+  const hero = $(".hero");
   let last = null;
   let timers = [];
 
@@ -24,6 +25,8 @@
     timers.forEach(clearTimeout);
     timers = [];
     letters.forEach(a => delete a.dataset.state);
+    // 켜진 글자가 많을수록 벽에 번지는 빛도 밝아진다
+    hero.style.setProperty("--lit", report.counts.pass / report.items.length);
     report.items.forEach((item, i) => {
       const a = letters[i];
       a.href = `#${target}-${item.id}`;
@@ -38,24 +41,31 @@
     return `열세 글자 가운데 ${pass}개가 켜졌습니다. 주의 ${warn}개, 수정 필요 ${fail}개입니다.`;
   }
 
-  function copyButton(getText, label) {
-    const b = el("button", { type: "button", className: "small", textContent: "복사" });
-    b.setAttribute("aria-label", label);
-    b.addEventListener("click", async () => {
-      const text = getText();
-      let ok = true;
-      try { await navigator.clipboard.writeText(text); }
-      catch {
-        const t = el("textarea", { value: text });
-        document.body.append(t);
-        t.select();
-        ok = document.execCommand("copy");
-        t.remove();
-      }
-      b.textContent = ok ? "복사됨" : "실패";
-      setTimeout(() => { b.textContent = "복사"; }, 1800);
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const t = el("textarea", { value: text });
+      document.body.append(t);
+      t.select();
+      const ok = document.execCommand("copy");
+      t.remove();
+      return ok;
+    }
+  }
+
+  function onCopy(button, getText) {
+    const label = button.textContent;
+    button.addEventListener("click", async () => {
+      button.textContent = await copy(getText()) ? "복사했습니다" : "복사하지 못했습니다";
+      setTimeout(() => { button.textContent = label; }, 1800);
     });
-    return b;
+    return button;
+  }
+
+  function codeButton(item) {
+    const b = el("button", { type: "button", className: "small", textContent: "복사" });
+    b.setAttribute("aria-label", `${item.name} 예시 코드 복사`);
+    return onCopy(b, () => item.code);
   }
 
   function row(item) {
@@ -67,7 +77,7 @@
       el("span", { className: `state ${item.status}`, textContent: STATE[item.status] }));
     const body = el("div", { className: "advice" }, el("p", { textContent: item.why }));
     if (item.fix) body.append(el("p", { className: "fix", textContent: item.fix }));
-    if (item.code) body.append(el("div", { className: "code" }, el("pre", {}, el("code", { textContent: item.code })), copyButton(() => item.code, `${item.name} 예시 코드 복사`)));
+    if (item.code) body.append(el("div", { className: "code" }, el("pre", {}, el("code", { textContent: item.code })), codeButton(item)));
     const d = el("details", { id: `result-${item.id}`, open: item.status === "fail" }, head, body);
     return el("li", {}, d);
   }
@@ -84,17 +94,22 @@
     return lines.join("\n").trim() + "\n";
   }
 
-  function show(report) {
+  /** 점검 창과 점검 결과를 바꿔 보여 준다. */
+  function showResult(on) {
+    $("#ask").hidden = on;
+    $("#done").hidden = !on;
+    result.hidden = !on;
+  }
+
+  function show(report, isSample) {
     last = report;
-    $("#result-page").textContent = report.title ? `“${report.title}”` : "제목이 없는 페이지";
+    $("#result-title").textContent = report.title || "제목이 없는 페이지";
     $("#result-count").textContent = countLine(report.counts);
     $("#result-partial").hidden = !report.partial;
-    const list = $("#result-list");
-    list.replaceChildren();
+    $("#result-sample").hidden = !isSample;
     const order = { fail: 0, warn: 1, pass: 2 };
-    [...report.items].sort((a, b) => order[a.status] - order[b.status]).forEach(i => list.append(row(i)));
-    result.hidden = false;
-    caption.textContent = `${report.title ? `“${report.title}”` : "붙여 넣은 페이지"}의 간판입니다. ${countLine(report.counts)}`;
+    $("#result-list").replaceChildren(...[...report.items].sort((a, b) => order[a.status] - order[b.status]).map(row));
+    showResult(true);
     light(report, "result", 90);
   }
 
@@ -103,9 +118,9 @@
     problem.textContent = message;
     input.toggleAttribute("aria-invalid", !!message);
     if (message) return input.focus();
-    show(run(input.value));
+    show(run(input.value), input.value === window.SAMPLE_HTML);
     // 불이 켜지는 모습을 먼저 보여 준다. 결과는 바로 아래에 이어진다.
-    $(".wall").scrollIntoView({ behavior: still ? "auto" : "smooth" });
+    hero.scrollIntoView({ behavior: still ? "auto" : "smooth" });
     $("#result-title").focus({ preventScroll: true });
   }
 
@@ -125,13 +140,19 @@
     const d = document.getElementById(a.getAttribute("href").slice(1));
     if (d && d.tagName === "DETAILS") d.open = true;
   }));
-  $("#report").append(copyButton(() => reportText(last), "제작 업체에 보낼 글 복사"));
+  onCopy($("#report"), () => reportText(last));
+  $("#again").addEventListener("click", () => {
+    input.value = "";
+    showResult(false);
+    lightSelf();
+    input.focus();
+  });
 
   // 처음에는 이 페이지 자신을 점검한 결과로 간판을 켠다
   const own = run(document.documentElement.outerHTML);
-  light(own, "item", 0);
-  const off = own.items.filter(i => i.status !== "pass").map(i => i.name);
-  caption.textContent = off.length
-    ? `지금은 이 페이지를 스스로 점검한 결과입니다. ${off.join(", ")} 항목이 덜 켜졌습니다. 간판불은 매장이 없는 사이트라 주소와 전화번호가 없습니다.`
-    : "지금은 이 페이지를 스스로 점검한 결과입니다. 열세 글자가 모두 켜졌습니다.";
+  function lightSelf() { light(own, "item", 0); }
+  lightSelf();
+  const off = own.items.filter(i => i.status !== "pass").map(i => `‘${i.letter}’(${i.name})`);
+  caption.textContent = "글자 하나가 점검 항목 하나입니다. 지금은 이 사이트를 점검한 결과입니다." +
+    (off.length ? ` 매장이 없는 사이트라 ${off.join(", ")}만 덜 켜졌습니다.` : "");
 })();
