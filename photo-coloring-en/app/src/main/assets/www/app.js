@@ -193,8 +193,8 @@
   function doSave() {
     if (!art) return;
     if (android && android.saveImage) {
-      const code = android.saveImage(pageDataUrl(), fileName());
-      return toast(t({ saved: "savedApp", chooser: "chooser", error: "saveError" }[code] || "savedApp"));
+      const key = { saved: "savedApp", chooser: "chooser", error: "saveError" }[android.saveImage(pageDataUrl(), fileName())];
+      return key ? toast(t(key)) : undefined; // "" means the app refused (not its own page)
     }
     $("out").toBlob((blob) => {
       if (!blob) return toast(t("imageError"));
@@ -249,7 +249,6 @@
   /** Shows the screen in the chosen language; the language menu appears only when the edition offers more than one. */
   function setLanguage(lang) {
     I18N.lang = lang;
-    settings.lang = I18N.lang;
     I18N.apply(document);
     $("books").hidden = !t("books");
     $("lang").value = I18N.lang;
@@ -264,6 +263,7 @@
     setLanguage(I18N.pick(langs, settings.lang, navigator.languages || [navigator.language]));
     sel.addEventListener("change", () => {
       setLanguage(sel.value);
+      settings.lang = I18N.lang; // only a language picked from the menu is remembered
       saveSettings();
     });
   }

@@ -157,7 +157,7 @@ test("app: inside the Android app, save/print/share go to the native bridge", as
   assert.deepEqual(calls.map((c) => c[0]), ["save", "print", "share"]);
   for (const c of calls) assert.equal(c[1], "data:image/png;base64,");
   assert.equal(calls[1][2], "Coloring page");
-  assert.match(await page.textContent("#toast"), /Saved to Pictures/);
+  assert.match(await page.textContent("#toast"), /Moon and Calm album/);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -198,7 +198,7 @@ test("Vietnam edition: Vietnamese first, switch to English and Korean", async ()
   assert.equal(await page.getAttribute("html", "lang"), "en", "an English device starts in English");
   await page.selectOption("#lang", "vi");
   assert.equal(await page.textContent("h1"), "Tranh tô màu từ ảnh");
-  assert.equal(await page.textContent(".drop-title"), "Chọn một bức ảnh");
+  assert.equal(await page.textContent(".drop-title"), "Chọn ảnh");
   await pickPhoto(page);
   assert.deepEqual(await page.evaluate(() => [out.width, out.height]), [1654, 2338]);
   assert.equal(await page.textContent("#save"), "Lưu ảnh");
@@ -220,7 +220,29 @@ test("Vietnam edition: a Vietnamese device starts in Vietnamese; Android message
   assert.equal(await page.getAttribute("html", "lang"), "vi");
   await pickPhoto(page);
   await page.click("#save");
-  assert.equal(await page.textContent("#toast"), "Đã lưu vào Ảnh › Moon and Calm.");
+  assert.equal(await page.textContent("#toast"), "Đã lưu vào album Moon and Calm (thư mục Pictures).");
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("app: the app refusing to save shows no false 'saved' message", async () => {
+  const { page, errors, context } = await openPage(() => {
+    window.MoonCalmAndroid = { saveImage: () => "", printImage: () => {}, shareImage: () => {} };
+  });
+  await pickPhoto(page);
+  await page.click("#save");
+  assert.equal(await page.textContent("#toast"), "");
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("Vietnam edition: the device language is followed until a language is picked", async () => {
+  const { page, errors, context } = await openPage(null, { at: "vn/", locale: "vi-VN" });
+  await pickPhoto(page);
+  await page.click('[data-paper="letter"]'); // saves settings
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("photo-coloring.settings.v1.vn")).lang), undefined, "a guessed language is not saved");
+  await page.selectOption("#lang", "en");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("photo-coloring.settings.v1.vn")).lang), "en");
   assert.deepEqual(errors, []);
   await context.close();
 });

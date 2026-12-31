@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="webview_missing">이 기기에서 Android System WebView를 찾을 수 없습니다.</string>
-    <string name="webview_old">Android System WebView가 너무 오래되었습니다(설치된 버전 %1$s, %2$d 이상 필요).</string>
+    <string name="webview_old">Android System WebView 버전이 너무 낮습니다(현재 %1$s, %2$d 이상 필요).</string>
     <string name="update_required">업데이트가 필요합니다</string>
     <string name="update_how">Play 스토어에서 \"Android System WebView\"(또는 Chrome)를 업데이트한 뒤 앱을 다시 열어 주세요.</string>
     <string name="open_play_store">Play 스토어 열기</string>

@@ -23,7 +23,7 @@ android {
     flavorDimensions = ['edition']
     productFlavors {
         global { dimension 'edition' }
-        kr { dimension 'edition'; applicationIdSuffix '.kr' }
+        kr { dimension 'edition'; applicationIdSuffix '.kr'; resourceConfigurations += ['ko'] } // Korean only
         vn { dimension 'edition'; applicationIdSuffix '.vn' }
     }
 
