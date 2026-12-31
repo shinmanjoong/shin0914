@@ -46,6 +46,15 @@ main { max-width: 720px; margin: 0 auto; padding: 12px; }
 .intro { background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; }
 .intro p { margin: 6px 0 0; font-size: 13px; opacity: .9; }
 
+.intro .btn { margin-top: 12px; border-color: transparent; }
+.plan { display: block; width: 100%; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; overflow: auto; }
+.plan button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.plan button:focus-visible { outline: 2px solid var(--navy-2); outline-offset: -2px; }
+.plan img { display: block; width: 100%; }
+.plan.zoom { max-height: 60vh; }
+.plan.zoom button { width: auto; cursor: zoom-out; }
+.plan.zoom img { width: 1500px; max-width: none; }
+
 .pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pick-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;

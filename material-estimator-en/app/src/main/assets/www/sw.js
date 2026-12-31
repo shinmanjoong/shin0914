@@ -1,6 +1,6 @@
 /* Offline cache for the website (PWA) version. Bump VERSION when files change. */
-const VERSION = "material-estimator-en-v4";
-const FILES = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
+const VERSION = "material-estimator-en-v5";
+const FILES = ["./", "index.html", "styles.css", "app.js", "sample-plan.png", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

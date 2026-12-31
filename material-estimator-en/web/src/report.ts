@@ -12,8 +12,10 @@ function row(cells: (string | number)[]): string {
   return cells.map(csvCell).join(",");
 }
 
+const AI_NOTE = "Preliminary AI estimate. Have a qualified estimator review it before ordering or contracting.";
+
 /** CSV that opens directly in Excel (with UTF-8 BOM) */
-export function toCsv(r: EstimateResult, title: string): string {
+export function toCsv(r: EstimateResult, title: string, note = AI_NOTE): string {
   const lines: string[] = [];
   lines.push(row(["Material Take-off", title]));
   lines.push(row(["Drawing type", r.drawing.drawing_type]));
@@ -54,8 +56,8 @@ export function toCsv(r: EstimateResult, title: string): string {
   section("Warnings", r.warnings);
   section("Information needed", r.missing_info);
   lines.push("");
-  lines.push(row(["Accuracy", r.accuracy_note]));
-  lines.push(row(["* Preliminary AI estimate. Have a qualified estimator review it before ordering or contracting."]));
+  if (r.accuracy_note) lines.push(row(["Accuracy", r.accuracy_note]));
+  lines.push(row([`* ${note}`]));
   return "﻿" + lines.join("\r\n");
 }
 
