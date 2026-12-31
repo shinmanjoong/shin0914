@@ -2,8 +2,8 @@
 #   https://<owner>.github.io/<repo>/            landing page
 #   https://<owner>.github.io/<repo>/fortune/    Fortune · Tarot · Lotto
 #   https://<owner>.github.io/<repo>/estimator/  Plan Material Estimator
-#   https://<owner>.github.io/<repo>/coloring/   Photo Coloring Pages (app)
-#   https://<owner>.github.io/<repo>/photo-coloring/  its introduction page (in web-landing/)
+#   /coloring/ and /photo-coloring/ only redirect: Photo Coloring Pages lives on
+#   https://moonandcalm.netlify.app (photo-coloring-en/netlify/assemble.sh)
 # One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Publish web apps
 
@@ -13,7 +13,6 @@ on:
     paths:
       - "fortune-en/app/src/main/assets/www/**"
       - "material-estimator-en/app/src/main/assets/www/**"
-      - "photo-coloring-en/app/src/main/assets/www/**"
       - "web-landing/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -41,7 +40,12 @@ jobs:
           cp -r web-landing/. _site/
           cp -r fortune-en/app/src/main/assets/www _site/fortune
           cp -r material-estimator-en/app/src/main/assets/www _site/estimator
-          cp -r photo-coloring-en/app/src/main/assets/www _site/coloring
+          for p in coloring photo-coloring; do
+            mkdir -p _site/$p
+            url=https://moonandcalm.netlify.app/$p/
+            printf '<!DOCTYPE html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="%s"><meta http-equiv="refresh" content="0; url=%s"><p>This page moved to <a href="%s">%s</a>.</p>\n' $url $url $url $url > _site/$p/index.html
+          done
+          printf 'self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(self.registration.unregister()));\n' > _site/coloring/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
