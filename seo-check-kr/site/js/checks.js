@@ -82,7 +82,7 @@
       const repeated = words.find(w => words.filter(x => x === w).length >= 3);
       if (repeated) return out(WARN, found, `‘${cut(repeated, 20)}’이(가) 세 번 넘게 나옵니다. 같은 단어를 되풀이하면 오히려 불리할 수 있으니 한 번만 쓰세요.`, code);
       if (t.length < 6) return out(WARN, found, "너무 짧습니다. 동네나 대표 상품을 덧붙이세요.", code);
-      if (t.length > 45) return out(WARN, found, "길어서 검색 결과에서 뒷부분이 잘릴 수 있습니다. 중요한 말을 앞에 두고 45자 안으로 줄이세요.", code);
+      if (t.length > 40) return out(WARN, found, "길어서 검색 결과에서 뒷부분이 잘릴 수 있습니다. 중요한 말을 앞에 두세요. 네이버는 40자 안쪽을 권합니다.", code);
       return out(PASS, found);
     },
 
@@ -93,7 +93,7 @@
       const found = `“${cut(d, 110)}” (${d.length}자)`;
       if (d === c.title) return out(WARN, found, "제목과 똑같습니다. 제목에 없는 정보, 예를 들어 위치나 대표 상품을 쓰세요.", code);
       if (d.length < 30) return out(WARN, found, "조금 짧습니다. 위치, 대표 상품, 영업 방식 가운데 하나를 더 쓰세요.", code);
-      if (d.length > 160) return out(WARN, found, "길어서 뒷부분이 잘릴 수 있습니다. 한두 문장으로 줄이세요.", code);
+      if (d.length > 80) return out(WARN, found, "길어서 뒷부분이 잘릴 수 있습니다. 중요한 말을 앞에 두세요. 네이버는 80자 안쪽을 권하고, Google은 글자 수를 정해 두지 않았습니다.", code);
       return out(PASS, found);
     },
 
@@ -116,7 +116,7 @@
       if (blocked) return out(FAIL, `${blocked[0]}: ${blocked[1]}`, "검색에서 빼 달라는 표시입니다. 일부러 숨긴 페이지가 아니라면 이 줄을 지우세요. 홈페이지 제작 도구의 ‘검색 노출 차단’ 설정에서 끄는 경우도 있습니다.");
       const nofollow = rules.find(([, v]) => /\bnofollow\b/.test(v));
       if (nofollow) return out(WARN, `${nofollow[0]}: ${nofollow[1]}`, "이 페이지의 링크를 따라가지 말라는 표시입니다. 이유가 없다면 nofollow를 지우세요.");
-      return out(PASS, "이 페이지에는 검색을 막는 표시가 없습니다. robots.txt 파일은 여기서 확인할 수 없으니 따로 보세요.");
+      return out(PASS, "이 페이지에는 검색을 막는 표시가 없습니다. robots.txt 파일은 robots.txt 검사기에서 따로 보세요.");
     },
 
     headings(c) {
@@ -186,12 +186,12 @@
     },
 
     schema(c) {
-      const code = `<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "LocalBusiness",\n  "name": "가게 이름",\n  "telephone": "02-000-0000",\n  "address": {\n    "@type": "PostalAddress",\n    "addressLocality": "시·구",\n    "streetAddress": "도로명과 번호",\n    "addressCountry": "KR"\n  },\n  "openingHours": "Tu-Su 10:00-20:00"\n}\n</script>`;
+      const code = `<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "LocalBusiness",\n  "name": "가게 이름",\n  "telephone": "+82-2-000-0000",\n  "address": {\n    "@type": "PostalAddress",\n    "addressLocality": "시·구",\n    "streetAddress": "도로명과 번호",\n    "addressCountry": "KR"\n  },\n  "openingHours": "Tu-Su 10:00-20:00"\n}\n</script>`;
       if (c.ld.broken) return out(FAIL, `읽을 수 없는 구조화 데이터가 ${c.ld.broken}개 있습니다.`, "쉼표나 따옴표가 빠졌을 가능성이 큽니다. 아래 모양과 비교해 고치세요.", code);
       const micro = [...c.doc.querySelectorAll('[itemscope][itemtype*="schema.org"]')].map(n => n.getAttribute("itemtype").split("/").pop());
       const types = [...new Set(c.ld.nodes.flatMap(n => [].concat(n["@type"])).concat(micro))].map(String);
-      if (!types.length) return out(WARN, "구조화 데이터가 없습니다.", "화면에 실제로 적혀 있는 정보만 옮겨 적으세요. 없는 평점이나 후기를 넣으면 안 됩니다.", code);
-      return out(PASS, `들어 있는 종류: ${cut(types.join(", "), 90)}`);
+      if (!types.length) return out(WARN, "구조화 데이터가 없습니다.", "화면에 실제로 적혀 있는 정보만 옮겨 적으세요. Google은 가게 정보에 이름과 주소를 꼭 넣으라고 안내합니다. 없는 평점이나 후기를 넣으면 안 됩니다.", code);
+      return out(PASS, `들어 있는 종류: ${cut(types.join(", "), 90)}. 빠진 칸이 있는지는 Google 리치 결과 테스트에서 확인하세요.`);
     },
 
     contact(c) {

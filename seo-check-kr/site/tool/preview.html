@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>제목과 설명 미리 보기 | SEO 간판불</title>
+  <meta name="description" content="페이지 제목과 설명을 적으면 검색 결과에서 어떻게 보일지, 네이버가 권하는 길이를 넘는지 바로 보여 드립니다.">
+  <link rel="canonical" href="https://moonandcalm.netlify.app/ganpan/tool/preview">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SEO 간판불">
+  <meta property="og:title" content="제목과 설명 미리 보기 | SEO 간판불">
+  <meta property="og:description" content="페이지 제목과 설명을 적으면 검색 결과에서 어떻게 보일지, 네이버가 권하는 길이를 넘는지 바로 보여 드립니다.">
+  <meta property="og:url" content="https://moonandcalm.netlify.app/ganpan/tool/preview">
+  <meta property="og:image" content="https://moonandcalm.netlify.app/ganpan/share.png">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "제목과 설명 미리 보기",
+  "url": "https://moonandcalm.netlify.app/ganpan/tool/preview",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ko",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Moon & Calm"
+  }
+}
+  </script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="../">SEO 간판불</a>
+  <nav aria-label="주 메뉴">
+    <a href="../#check">점검</a>
+    <a href="../#tools">도구</a>
+    <a href="../#guides">안내</a>
+    <a href="../about.html">소개</a>
+  </nav>
+</header>
+<main>
+<article class="article">
+<h1>제목과 설명 미리 보기</h1>
+<p class="intro">적는 대로 아래 카드가 바뀝니다. 마음에 드는 문장이 나올 때까지 고쳐 보세요.</p>
+<form id="preview-form" class="tool" novalidate>
+<label>제목<input id="p-title" type="text" placeholder="가게 이름 | 동네와 대표 상품" aria-describedby="p-title-count"></label>
+<p class="count" id="p-title-count"></p>
+<label>설명<textarea id="p-desc" class="prose" aria-describedby="p-desc-count" placeholder="무엇을 파는 어떤 가게인지 한두 문장"></textarea></label>
+<p class="count" id="p-desc-count"></p>
+</form>
+<figure class="card">
+<div><span class="host">우리 가게 주소</span><b id="card-title"></b><span id="card-desc"></span></div>
+<figcaption>모양을 짐작하기 위한 그림입니다. 실제 모습은 검색엔진이 정합니다.</figcaption>
+</figure>
+<h2>길이 기준</h2>
+<p>제목 40자, 설명 80자는 네이버가 권하는 길이입니다. 넘었다고 검색에서 빠지지는 않습니다. Google은 글자 수를 정해 두지 않고 화면 폭에 맞춰 자릅니다. 띄어쓰기도 한 글자로 셉니다.</p>
+<p>무엇을 적을지 막막하다면 <a href="../guide/titles.html">제목과 설명 쓰는 법</a>의 예시를 보세요.</p>
+<h2>참고한 공식 문서</h2>
+<ul>
+<li><a href="https://searchadvisor.naver.com/guide/diagnose-site">네이버 서치어드바이저, 사이트 간단 체크</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/title-link?hl=ko">Google 검색 센터, 제목 링크</a></li>
+</ul>
+<p class="quiet">2026년 12월 31일에 확인했습니다.</p>
+<p class="next">이어서: <a href="schema.html">구조화 데이터 만들기</a></p>
+</article>
+</main>
+<footer class="bottom">
+  <p>SEO 간판불은 Moon &amp; Calm이 만들고 운영합니다. 붙여 넣은 내용은 기기 밖으로 나가지 않습니다. <a href="../about.html">자세한 소개</a></p>
+</footer>
+<script src="../js/dom.js"></script>
+<script src="../js/tools.js"></script>
+<script src="../js/tools-ui.js"></script>
+</body>
+</html>

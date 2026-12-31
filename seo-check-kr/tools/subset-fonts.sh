@@ -8,6 +8,6 @@ SRC=${1:?WantedSansVariable.ttf 경로를 지정하세요}
 SITE=$(cd "$(dirname "$0")/../site" && pwd)
 CHARS=$(mktemp)
 trap 'rm -f "$CHARS"' EXIT
-cat "$SITE"/*.html "$SITE"/guide/*.html "$SITE"/js/*.js > "$CHARS"
+cat "$SITE"/*.html "$SITE"/guide/*.html "$SITE"/tool/*.html "$SITE"/js/*.js > "$CHARS"
 pyftsubset "$SRC" --text-file="$CHARS" --unicodes="U+20-7E,U+2026" --flavor=woff2 --layout-features='kern,liga,calt,ccmp,locl,mark,mkmk' --output-file="$SITE/fonts/wanted-sans.woff2"
 ls -l "$SITE/fonts"
