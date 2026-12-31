@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Material Takeoff from Floor Plans (PDF or Photo) · Moon &amp; Calm</title>
+  <meta name="description" content="Upload a floor plan PDF or photo and get a preliminary material takeoff: concrete, lumber, sheathing, drywall, insulation, doors and windows, with the math shown.">
+  <link rel="canonical" href="https://moonandcalm.netlify.app/material-takeoff/">
+  <meta property="og:title" content="AI material takeoff from a floor plan PDF or photo">
+  <meta property="og:description" content="Get a preliminary material list with quantities, waste and the calculation behind every line. See a real example.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://moonandcalm.netlify.app/material-takeoff/">
+  <meta property="og:image" content="https://moonandcalm.netlify.app/estimator/sample-plan.png">
+  <link rel="icon" href="../estimator/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="./"><img src="../estimator/icons/icon.svg" alt="" width="36" height="36"><span>Plan Material Estimator <small>by Moon &amp; Calm</small></span></a>
+    <a class="btn small" href="../estimator/">Open the app</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>AI material takeoff from your floor plan</h1>
+        <p class="lead">Upload a PDF or a photo of a construction drawing and get a preliminary material list: quantities, waste allowance and the calculation behind every line.</p>
+        <a class="btn" href="../estimator/">Open the app</a>
+        <p class="note">Tap “See an example” in the app to view a full result without a key. Analyzing your own drawings needs your own Claude API key.</p>
+      </div>
+      <figure class="plan">
+        <img src="../estimator/sample-plan.png" alt="Floor plan of a 24 by 20 ft sample cabin with dimensions, wall types and a door and window schedule">
+        <figcaption>The sample drawing used below. It is a fictional building made for testing.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>A real result from that drawing</h2>
+      <p>The app returned these order quantities for the sample cabin on December 31, 2026. They include the waste allowance.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Material</th><th scope="col">Spec</th><th scope="col">Order quantity</th></tr></thead>
+          <tbody>
+            <tr><td>Ready-mix concrete</td><td>4″ slab with thickened edge</td><td>8.4 cu yd</td></tr>
+            <tr><td>Exterior wall studs</td><td>2x6 precut at 16″ O.C.</td><td>115</td></tr>
+            <tr><td>Partition studs</td><td>2x4 precut at 16″ O.C.</td><td>39</td></tr>
+            <tr><td>Wall sheathing</td><td>7/16″ OSB, 4x8 sheets</td><td>23 sheets</td></tr>
+            <tr><td>Batt insulation</td><td>R-21 for 2x6 walls</td><td>645.4 sq ft</td></tr>
+            <tr><td>Drywall, regular</td><td>1/2″, 4x8 sheets</td><td>39 sheets</td></tr>
+            <tr><td>Drywall, moisture-resistant</td><td>1/2″, 4x8 sheets</td><td>11 sheets</td></tr>
+            <tr><td>Doors and windows</td><td>From the schedule</td><td>3 doors, 4 windows</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="callout"><b>Results vary from run to run.</b> We ran the same drawing twice. Concrete, sheathing, drywall and insulation came out the same. The second run gave 104 exterior studs instead of 115, and it left out the tub, toilet and sink. Check every list against the drawing.</p>
+    </section>
+
+    <section>
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><b>Add your drawings</b>PDF, scan or phone photo, up to 10 files. Floor plan, framing plan and sections together work better than one sheet.</li>
+        <li><b>Set the basics</b>Choose feet or metric, the trades you need, the structure type and whether to add waste.</li>
+        <li><b>Check and export</b>Open any line to see its calculation and confidence level, then export the list as a CSV for Excel or Google Sheets.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>What it can and can’t do</h2>
+      <div class="two">
+        <div class="card"><h3>Useful for</h3><ul>
+          <li>A first pass at quantities before you price a small job</li>
+          <li>A second look at a list you made by hand</li>
+          <li>Finding out what the drawing doesn’t tell you: missing details are listed as questions</li>
+        </ul></div>
+        <div class="card"><h3>Not a replacement for</h3><ul>
+          <li>A qualified estimator’s review before you order or sign a contract</li>
+          <li>Measured takeoff software that traces each line on the sheet</li>
+          <li>Prices: the app counts materials, it does not cost them</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Questions</h2>
+      <details><summary>Is it free?</summary><p>The app is free and has no sign-up. Analysis runs on Anthropic’s Claude API with your own API key, and Anthropic bills you for that usage.</p></details>
+      <details><summary>Can it read a phone photo of a drawing?</summary><p>Yes, it accepts JPG and PNG photos as well as PDFs. We have not measured its accuracy on photos yet. Keep the whole sheet in frame, in focus and evenly lit, and check the dimensions it read.</p></details>
+      <details><summary>Which trades does it cover?</summary><p>Concrete, framing, insulation, drywall, doors and windows and more. You can limit the list to the trades you pick. It only counts what your drawings show or clearly require, and marks its assumptions.</p></details>
+      <details><summary>Where do my drawings go?</summary><p>From your browser to Anthropic’s Claude API, using your key. We do not receive or store them. Your key and your past results stay in your browser on your device.</p></details>
+      <details><summary>Does it work in feet and inches?</summary><p>Yes. Choose imperial (ft, sq ft, cu yd, lb) or metric (m, m², m³, kg) before you run it.</p></details>
+    </section>
+
+    <section class="end">
+      <h2>See the full example</h2>
+      <p>All 27 lines, with calculations, assumptions, warnings and open questions.</p>
+      <a class="btn" href="../estimator/">Open the app</a>
+    </section>
+  </main>
+
+  <footer>© Moon &amp; Calm · <a href="../">More from Moon &amp; Calm</a></footer>
+</body>
+</html>
