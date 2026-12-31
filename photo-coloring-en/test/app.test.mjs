@@ -12,6 +12,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const WWW = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../app/src/main/assets/www");
 const LineArt = require(path.join(WWW, "lineart.js"));
+const CleanArt = require(path.join(WWW, "cleanart.js"));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 /** White picture with a black square in the middle. */
@@ -49,6 +50,65 @@ test("line art: heavier line weight adds ink", () => {
   const w = 400, h = 300, px = squareImage(w, h);
   const thin = LineArt.toLineArt(px, w, h, { detail: 3, thickness: 1, cleanup: 2 }).inkRatio;
   const bold = LineArt.toLineArt(px, w, h, { detail: 3, thickness: 3, cleanup: 2 }).inkRatio;
+  assert.ok(bold > thin * 1.3, `thin ${thin} bold ${bold}`);
+});
+
+/** Number of separate ink marks (8-connected) in a gray page. */
+function inkPieces(gray, w, h) {
+  const seen = new Uint8Array(w * h), stack = [];
+  let n = 0;
+  for (let s = 0; s < w * h; s++) {
+    if (gray[s] >= 128 || seen[s]) continue;
+    n++; seen[s] = 1; stack.push(s);
+    while (stack.length) {
+      const i = stack.pop(), x = i % w, y = (i / w) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy, j = yy * w + xx;
+        if (xx >= 0 && yy >= 0 && xx < w && yy < h && !seen[j] && gray[j] < 128) { seen[j] = 1; stack.push(j); }
+      }
+    }
+  }
+  return n;
+}
+
+/** A grainy photo: noisy grey background with a noisy darker disc, like fur or grass. */
+function grainyImage(w, h) {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const px = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const inDisc = (x - w / 2) ** 2 + (y - h / 2) ** 2 < (h / 3) ** 2;
+    const v = (inDisc ? 90 : 190) + (rnd() - 0.5) * 80, i = (y * w + x) * 4;
+    px[i] = v; px[i + 1] = inDisc ? v * 0.8 : v; px[i + 2] = inDisc ? v * 0.6 : v; px[i + 3] = 255;
+  }
+  return px;
+}
+
+test("clean outlines: one closed outline around a shape, blank stays blank, bad sizes refused", () => {
+  const w = 400, h = 300;
+  const { gray, inkRatio } = CleanArt.toCleanArt(squareImage(w, h), w, h, LineArt.PRESETS.classic);
+  assert.equal(gray.length, w * h);
+  assert.ok(inkRatio > 0.005 && inkRatio < 0.2, `ink ratio ${inkRatio}`);
+  assert.equal(gray[20 * w + 20], 255, "corner stays white");
+  assert.equal(gray[150 * w + 200], 255, "inside of the square is left to colour");
+  assert.equal(inkPieces(gray, w, h), 1, "the outline is one unbroken line");
+  assert.equal(CleanArt.toCleanArt(new Uint8ClampedArray(50 * 40 * 4).fill(255), 50, 40, {}).inkRatio, 0);
+  assert.equal(CleanArt.toCleanArt(new Uint8ClampedArray(50 * 40 * 4), 50, 40, {}).inkRatio, 0, "transparent = paper");
+  assert.throws(() => CleanArt.toCleanArt(new Uint8ClampedArray(10), 10, 10, {}));
+});
+
+test("clean outlines: a grainy photo gives a few joined lines, not specks", () => {
+  const w = 480, h = 360, px = grainyImage(w, h);
+  const clean = inkPieces(CleanArt.toCleanArt(px, w, h, LineArt.PRESETS.classic).gray, w, h);
+  const sketch = inkPieces(LineArt.toLineArt(px, w, h, LineArt.PRESETS.classic).gray, w, h);
+  assert.ok(clean <= 3, `clean outlines: ${clean} pieces`);
+  assert.ok(sketch > clean * 5, `sketch ${sketch} vs clean ${clean}`);
+});
+
+test("clean outlines: heavier line weight adds ink", () => {
+  const w = 400, h = 300, px = squareImage(w, h);
+  const thin = CleanArt.toCleanArt(px, w, h, { detail: 3, thickness: 1, cleanup: 2 }).inkRatio;
+  const bold = CleanArt.toCleanArt(px, w, h, { detail: 3, thickness: 3, cleanup: 2 }).inkRatio;
   assert.ok(bold > thin * 1.3, `thin ${thin} bold ${bold}`);
 });
 
@@ -107,6 +167,10 @@ test("app: pick a photo, change settings, save, go back", async () => {
   assert.equal(await page.isVisible("#edit"), true);
   assert.deepEqual(await page.evaluate(() => [out.width, out.height]), [1700, 2200], "US Letter portrait at 200 dpi");
   assert.equal(await page.getAttribute('[data-preset="classic"]', "aria-checked"), "true");
+  assert.equal(await page.getAttribute('[data-method="clean"]', "aria-checked"), "true", "clean outlines by default");
+  await page.click('[data-method="sketch"]');
+  await page.waitForFunction(() => document.getElementById("busy").hidden);
+  assert.equal(await page.getAttribute('[data-method="sketch"]', "aria-checked"), "true");
 
   await page.click('[data-paper="a4"]');
   assert.deepEqual(await page.evaluate(() => [out.width, out.height]), [1654, 2338]);
@@ -123,6 +187,7 @@ test("app: pick a photo, change settings, save, go back", async () => {
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("photo-coloring.settings.v1")));
   assert.equal(saved.paper, "a4");
   assert.equal(saved.preset, "simple");
+  assert.equal(saved.method, "sketch");
 
   assert.equal(await page.evaluate(() => window.__onBack()), true);
   assert.equal(await page.isVisible("#pick"), true);

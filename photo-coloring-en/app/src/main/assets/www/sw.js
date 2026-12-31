@@ -1,9 +1,9 @@
 /* Offline cache for the website (PWA) version. Bump VERSION when files change. */
-const VERSION = "photo-coloring-v3";
+const VERSION = "photo-coloring-v4";
 // Three editions share one site (/coloring/, /coloring-kr/, /coloring-vn/): each keeps its own cache.
 const SCOPE = self.registration.scope;
 const CACHE = `${VERSION} ${SCOPE}`;
-const FILES = ["./", "index.html", "styles.css", "edition.js", "i18n.js", "lineart.js", "app.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
+const FILES = ["./", "index.html", "styles.css", "edition.js", "i18n.js", "lineart.js", "cleanart.js", "app.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

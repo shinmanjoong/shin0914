@@ -13,7 +13,7 @@
   const inShell = location.hostname === "appassets.androidplatform.net" || !!android;
 
   const settings = Object.assign(
-    { preset: "classic", paper: EDITION.paper || guessPaper(), title: "" },
+    { preset: "classic", method: "clean", paper: EDITION.paper || guessPaper(), title: "" },
     LineArt.PRESETS.classic,
     readSettings(),
   );
@@ -99,7 +99,8 @@
     requestAnimationFrame(() => setTimeout(() => {
       if (seq !== renderSeq) return;
       const { data } = photo;
-      const { gray } = LineArt.toLineArt(data.data, data.width, data.height, settings);
+      const draw = settings.method === "sketch" ? LineArt.toLineArt : CleanArt.toCleanArt;
+      const { gray } = draw(data.data, data.width, data.height, settings);
       const c = document.createElement("canvas");
       c.width = data.width;
       c.height = data.height;
@@ -240,6 +241,7 @@
   function syncControls() {
     document.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.preset === settings.preset)));
     document.querySelectorAll("[data-paper]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.paper === settings.paper)));
+    document.querySelectorAll("[data-method]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.method === settings.method)));
     $("detail").value = settings.detail;
     $("thickness").value = settings.thickness;
     $("cleanup").value = settings.cleanup;
@@ -306,6 +308,12 @@
         scheduleRender();
       });
     }
+    document.querySelectorAll("[data-method]").forEach((b) => b.addEventListener("click", () => {
+      settings.method = b.dataset.method;
+      syncControls();
+      saveSettings();
+      scheduleRender(0);
+    }));
     document.querySelectorAll("[data-paper]").forEach((b) => b.addEventListener("click", () => {
       settings.paper = b.dataset.paper;
       syncControls();
