@@ -18,6 +18,7 @@
 | 폴더 | 내용 |
 |---|---|
 | `fortune-en/` | 운세·타로·로또 영문판 앱. 화면은 `app/src/main/assets/www/`, 테스트는 `test/` |
+| `photo-coloring-en/` | 사진 → 색칠 도안 앱. 화면은 `app/src/main/assets/www/`(웹·Android 공용), 테스트는 `test/`. 소개 페이지는 `web-landing/photo-coloring/` |
 | `material-estimator-en/` | 도면 자재 산출 영문판 앱. TypeScript 원본은 `web/src/`, 빌드 결과는 `app/src/main/assets/www/app.js` |
 | `estimator-relay/` | 견적 앱 중계 서버(Cloudflare Workers, 아직 배포 안 함). 설계는 `docs/estimator-relay-design.md` |
 | `web-landing/` | GitHub Pages 첫 화면(랜딩), 사주 전자책 무료판 파일(`saju/`), Korea Plus 블로그 이미지(`blog-img/`) |
@@ -29,7 +30,11 @@
 변경한 앱의 테스트를 돌리고, 화면을 바꿨으면 브라우저로 직접 열어 깨지지 않았는지 봅니다.
 
 ```bash
-cd fortune-en && node --test test/
+cd fortune-en && node --test test/*.test.mjs
+```
+
+```bash
+cd photo-coloring-en && node --test test/*.test.mjs
 ```
 
 ```bash
@@ -46,7 +51,7 @@ cd estimator-relay && npm install && npm run typecheck && npm test
 
 ## 배포
 
-- `main`에 푸시하면 GitHub Actions가 랜딩·운세 앱·견적 앱을 GitHub Pages에 올립니다(`pages.yml`의 `paths`에 있는 폴더가 바뀔 때만).
+- `main`에 푸시하면 GitHub Actions가 랜딩·운세 앱·견적 앱·사진 컬러링 앱을 GitHub Pages에 올립니다(`pages.yml`의 `paths`에 있는 폴더가 바뀔 때만).
 - 그래서 `main`에 들어가는 것은 곧 공개됩니다. 공개 전에 링크와 화면을 확인합니다.
 
 ## 작업 규칙
