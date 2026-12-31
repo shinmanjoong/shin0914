@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Day Master reel</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#120d2e;color:#f3effc;font-family:"Inter Display",Inter,sans-serif}
+#bg{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 26%,var(--glow),transparent 72%),linear-gradient(#1a1345,#120d2e 70%)}
+#stars i{position:absolute;border-radius:50%;background:#ffeecb}
+#ep{position:absolute;top:190px;left:0;right:0;text-align:center;font-size:34px;letter-spacing:7px;font-weight:600;color:#c9c0e8}
+#art{overflow:visible;position:absolute;left:290px;top:270px;width:500px;height:500px}
+.s{position:absolute;left:90px;right:90px;top:800px;height:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
+h1{font-size:100px;line-height:1.1;font-weight:800;letter-spacing:-2.5px;text-wrap:balance}
+h1.k{font-size:112px}h1.q{font-size:88px;color:#f5c451}
+b{color:#f5c451;font-weight:800}
+p{font-size:46px;line-height:1.3;color:#c9c0e8;font-weight:500}
+.id{display:flex;align-items:center;gap:40px;margin:22px 0 18px}
+.z{font:500 230px/1 "WenQuanYi Zen Hei","Noto Serif CJK KR",serif;color:#f5c451}
+.n{font-size:150px;font-weight:800;letter-spacing:-5px}
+.im{font-size:80px;font-weight:800;letter-spacing:-2px}
+.pill{margin-top:48px;background:#f5c451;color:#1a1345;font-size:50px;font-weight:800;padding:30px 56px;border-radius:60px}
+#brand{position:absolute;left:0;right:0;top:1450px;text-align:center;font-size:36px;letter-spacing:9px;color:#b1a8d6;font-weight:600}
+</style>
+<div id="bg"></div><div id="stars"></div><div id="ep"></div><svg id="art" viewBox="0 0 400 400"></svg>
+<div class="s"><h1 class="k" id="hook"></h1></div>
+<div class="s"><p>In Korean saju, this is</p><div class="id"><span class="z" id="z"></span><span class="n" id="n"></span></div><div class="im" id="im"></div><p id="ty" style="margin-top:14px"></p></div>
+<div class="s"><h1 id="a"></h1></div>
+<div class="s"><h1 id="b"></h1></div>
+<div class="s"><h1 class="q" id="q"></h1></div>
+<div class="s"><h1>Is this your<br><b>Day Master?</b></h1><p style="margin-top:26px;font-size:52px">It comes from the day you were born.</p><div class="pill">Free guide · Link in bio</div></div>
+<div id="brand">MOON &amp; CALM</div>
+<script src="series.js"></script>
+<script>
+// 그림: 모두 직접 그린 SVG. .sway 흔들림, .pulse 숨쉬기, .fall 비, .wave 물결
+const leaf=(x,y,r,s=1,c='#7cc99a')=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0C14-22 40-24 56 0 40 24 14 22 0 0Z" fill="${c}"/>`;
+const flower=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${[0,72,144,216,288].map(a=>`<ellipse rx="11" ry="17" cy="-17" transform="rotate(${a})" fill="#f7b6c8"/>`).join('')}<circle r="9" fill="#f5c451"/></g>`;
+const tier=(y,w,h,c)=>`<path d="M200 ${y}L${200+w} ${y+h}Q200 ${y+h+24} ${200-w} ${y+h}Z" fill="${c}"/>`;
+const wave=(y,a,c,o=1)=>{let d=`M-200 ${y}`;for(let x=-200;x<600;x+=100)d+=`q25 ${-a} 50 0t50 0`;return`<g clip-path="url(#disc)"><path class="wave" data-v="${a}" d="${d}V420H-200Z" fill="${c}" opacity="${o}"/></g>`};
+const disc='<defs><clipPath id="disc"><circle cx="200" cy="200" r="175"/></clipPath></defs>';
+const ART=[
+ `<rect x="186" y="290" width="28" height="80" rx="6" fill="#8a5a3c"/><g class="sway">${tier(190,120,120,'#2f7d57')}${tier(120,98,112,'#3c9668')}${tier(55,74,104,'#51b07e')}${tier(12,46,82,'#74cb9b')}</g><ellipse cx="200" cy="374" rx="110" ry="10" fill="#0d0924" opacity=".5"/>`,
+ `<path d="M120 385C120 320 260 330 260 260S130 215 140 150 250 100 235 25" fill="none" stroke="#3c9668" stroke-width="13" stroke-linecap="round"/><g class="sway">${leaf(178,326,-160,1.1)}${leaf(250,290,20,1.1,'#51b07e')}${leaf(238,228,-30,1.1)}${leaf(168,206,170,1.1,'#51b07e')}${leaf(150,126,-170,1)}${leaf(215,98,25,1,'#51b07e')}${leaf(238,50,-10,.8)}${flower(135,350,1.2)}${flower(150,172,1.4)}${flower(262,254,1.3)}${flower(236,52,1.4)}</g>`,
+ `<g class="spin">${[...Array(12)].map((_,i)=>`<path d="M200 14l15 58h-30z" transform="rotate(${i*30} 200 200)" fill="${i%2?'#f59e4b':'#f5c451'}"/>`).join('')}</g><circle class="pulse" cx="200" cy="200" r="104" fill="#f5c451"/><circle cx="200" cy="200" r="82" fill="#ffe08a"/>`,
+ `<circle class="pulse" cx="200" cy="130" r="118" fill="#f5a04b" opacity=".22"/><rect x="152" y="220" width="96" height="140" rx="10" fill="#fbf1d9"/><path d="M152 232q16 40 24 0t24 0 24 0 24 0v-6q0-6-8-6h-80q-8 0-8 6z" fill="#e9d9b4"/><path d="M200 222v-26" stroke="#3a2c1c" stroke-width="7" stroke-linecap="round"/><g class="flame"><path d="M200 50C245 110 246 145 240 165A41 41 0 01160 165C152 140 172 110 200 50Z" fill="#f58a3c"/><path d="M200 105C222 140 224 158 219 172A20 20 0 01181 172C176 156 186 136 200 105Z" fill="#ffe08a"/></g><path d="M100 362h200q-10 26-40 26H140q-30 0-40-26z" fill="#c9973a"/>`,
+ `<circle cx="295" cy="95" r="38" fill="#fbe6ad"/><path d="M10 350L120 170 200 270 230 230 390 350Z" fill="#5b4f96"/><path d="M50 350L205 62 360 350Z" fill="#8375c4"/><path d="M205 62L360 350H235L215 240 228 170Z" fill="#6a5cad"/><path d="M205 62L252 150 228 138 208 164 184 136 158 150Z" fill="#f3effc"/><path d="M10 350h380v14q0 10-10 10H20q-10 0-10-10z" fill="#3b3178"/>`,
+ `${disc}<g clip-path="url(#disc)"><rect width="400" height="400" fill="#33297a"/><circle cx="200" cy="190" r="62" fill="#f5c451"/><path d="M0 205Q200 170 400 205V400H0Z" fill="#8a5a3c"/>${[-3,-2,-1,0,1,2,3].map(i=>`<path d="M${200+i*16} 190L${200+i*78} 400" stroke="#6b4229" stroke-width="12"/>`).join('')}</g><g class="sway">${[[90,300],[163,315],[237,315],[310,300],[140,248],[260,248],[200,244]].map(([x,y],i)=>`<path d="M${x} ${y}v-30" stroke="#51b07e" stroke-width="7" stroke-linecap="round"/>${leaf(x,y-28,-35,.62)}${leaf(x,y-28,-145,.62,'#51b07e')}`).join('')}</g>`,
+ `<g transform="rotate(38 200 200)"><path d="M200 5L226 48V262H174V48Z" fill="#dfe6f5"/><path d="M200 5L226 48V262H200Z" fill="#a9b6d3"/><rect x="128" y="260" width="144" height="24" rx="12" fill="#f5c451"/><rect x="185" y="284" width="30" height="78" rx="8" fill="#6b3f2a"/><path d="M185 304h30M185 324h30M185 344h30" stroke="#c9973a" stroke-width="5"/><circle cx="200" cy="374" r="19" fill="#f5c451"/></g><path class="tw" d="M300 40l9 27 27 9-27 9-9 27-9-27-27-9 27-9z" fill="#fff"/>`,
+ `<g><path d="M110 110H290L360 185 200 360 40 185Z" fill="#8fd3e8"/><path d="M110 110L145 185H40Z" fill="#b9e8f4"/><path d="M290 110L255 185H360Z" fill="#6fb9d6"/><path d="M110 110H290L255 185H145Z" fill="#dcf6fb"/><path d="M145 185H255L200 360Z" fill="#a8e0ef"/><path d="M255 185H360L200 360Z" fill="#5aa3c6"/></g><path class="tw" d="M322 48l10 30 30 10-30 10-10 30-10-30-30-10 30-10z" fill="#fff"/><path class="tw" d="M75 60l6 18 18 6-18 6-6 18-6-18-18-6 18-6z" fill="#f5c451"/>`,
+ `${disc}<circle cx="200" cy="200" r="175" fill="#2b3f8f"/><circle cx="262" cy="118" r="34" fill="#fbe6ad"/>${wave(195,34,'#3f74c9')}${wave(245,42,'#3160b0')}${wave(300,34,'#234a92')}`,
+ `<g class="fall">${[[120,235],[170,262],[222,235],[275,262],[145,312],[198,318],[250,312]].map(([x,y])=>`<path d="M${x} ${y}c12 20 15 27 15 34a15 15 0 01-30 0c0-7 3-14 15-34z" fill="#8fc7f0"/>`).join('')}</g><path d="M110 205a55 55 0 01-5-110 78 78 0 01148-22 66 66 0 0142 132z" fill="#d9e3f7"/><path d="M110 205a55 55 0 01-52-40q120 34 285-18a66 66 0 01-48 58z" fill="#aebfe2"/>`];
+const GLOW={Wood:'#2c6b55',Fire:'#8c4326',Earth:'#7a5a2a',Metal:'#56618f',Water:'#27508c'};
+const D=+(new URLSearchParams(location.search).get('d')||0),E=SERIES[D],$=i=>document.getElementById(i),B=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+document.body.style.setProperty('--glow',GLOW[E.type.split(' ')[1]]);
+$('ep').textContent=`DAY MASTER ${D+1} / 10`;$('art').innerHTML=ART[D];$('hook').innerHTML=B(E.hook);$('z').textContent=E.hanja;$('n').textContent=E.rom;$('im').textContent=E.name;$('ty').textContent=E.type;$('a').innerHTML=B(E.a);$('b').innerHTML=B(E.b);$('q').textContent=`“${E.quote}”`;
+const T=[[0,3],[3,6.5],[6.5,9.7],[9.7,12.7],[12.7,16],[16,20]],S=[...document.querySelectorAll('.s')],cl=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-cl(x))**3;
+let r=7+D;const rnd=()=>(r=r*16807%2147483647)/2147483647;rnd();
+const st=[...Array(60)].map(()=>{const i=document.createElement('i'),z=2+rnd()*4;i.style.cssText=`left:${rnd()*1080}px;top:${rnd()*1920}px;width:${z}px;height:${z}px`;$('stars').append(i);return[i,rnd()*6,.6+rnd()]});
+const each=(c,f)=>document.querySelectorAll(c).forEach(f);
+window.seek=t=>{
+ S.forEach((s,i)=>{const[a,b]=T[i],last=i==T.length-1,In=i?ease((t-a)/.35):1,out=last?1:cl((b-t)/.18);s.style.opacity=t>=a&&(t<b||last)?In*out:0;s.style.transform=`translateY(${(1-In)*50}px)`});
+ st.forEach(([e,p,v])=>e.style.opacity=.2+.3*(1+Math.sin(t*v*1.6+p))/2);
+ const pop=t>3?Math.sin(Math.PI*cl((t-3)/.5))*.08:0;$('art').style.transform=`translateY(${Math.sin(t*1.1)*7}px) scale(${1+pop})`;
+ each('.sway',e=>e.setAttribute('transform',`rotate(${Math.sin(t*1.3)*1.6} 200 370)`));
+ each('.pulse',e=>{const k=1+Math.sin(t*2)*.04,y=e.getAttribute('cy');e.setAttribute('transform',`translate(200 ${y}) scale(${k}) translate(-200 ${-y})`)});
+ each('.spin',e=>e.setAttribute('transform',`rotate(${t*6} 200 200)`));
+ each('.flame',e=>e.setAttribute('transform',`translate(200 205) skewX(${Math.sin(t*3.1)*4}) scale(1 ${1+Math.sin(t*5)*.04}) translate(-200 -205)`));
+ each('.tw',(e,i)=>e.style.opacity=.35+.65*(1+Math.sin(t*3+i*2))/2);
+ each('.wave',(e,i)=>e.setAttribute('transform',`translate(${((t*(22+i*12))%100)*(i%2?-1:1)} ${Math.sin(t+i)*5})`));
+ each('.fall path',(e,i)=>{const k=(t*.55+i*.37)%1;e.setAttribute('transform',`translate(0 ${k*70-20})`);e.style.opacity=Math.min(1,k*5,(1-k)*4)});
+};
+seek(0);
+</script></html>
