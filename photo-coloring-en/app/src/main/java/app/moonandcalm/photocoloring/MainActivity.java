@@ -137,12 +137,12 @@ public class MainActivity extends ComponentActivity {
         } catch (RuntimeException e) {
             pkg = null;
         }
-        if (pkg == null) return "Android System WebView was not found on this device.";
+        if (pkg == null) return getString(R.string.webview_missing);
         String version = pkg.versionName == null ? "" : pkg.versionName;
         try {
             int major = Integer.parseInt(version.split("\\.")[0]);
             if (major < MIN_WEBVIEW_MAJOR) {
-                return "Android System WebView is too old (installed " + version + ", needs " + MIN_WEBVIEW_MAJOR + " or later).";
+                return getString(R.string.webview_old, version, MIN_WEBVIEW_MAJOR);
             }
         } catch (NumberFormatException ignored) {
             // Do not block if the version cannot be read.
@@ -152,10 +152,10 @@ public class MainActivity extends ComponentActivity {
 
     private void showWebViewProblem(String reason) {
         new AlertDialog.Builder(this)
-                .setTitle("Update required")
-                .setMessage(reason + "\n\nUpdate \"Android System WebView\" (or Chrome) from the Play Store, then reopen the app.")
+                .setTitle(R.string.update_required)
+                .setMessage(reason + "\n\n" + getString(R.string.update_how))
                 .setCancelable(false)
-                .setPositiveButton("Open Play Store", (d, w) -> {
+                .setPositiveButton(R.string.open_play_store, (d, w) -> {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.webview")));
                     } catch (ActivityNotFoundException e) {
@@ -167,7 +167,7 @@ public class MainActivity extends ComponentActivity {
                     }
                     finish();
                 })
-                .setNegativeButton("Close", (d, w) -> finish())
+                .setNegativeButton(R.string.close, (d, w) -> finish())
                 .show();
     }
 
@@ -246,8 +246,8 @@ public class MainActivity extends ComponentActivity {
             public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
                 new AlertDialog.Builder(MainActivity.this)
                         .setMessage(message)
-                        .setPositiveButton("OK", (d, w) -> result.confirm())
-                        .setNegativeButton("Cancel", (d, w) -> result.cancel())
+                        .setPositiveButton(android.R.string.ok, (d, w) -> result.confirm())
+                        .setNegativeButton(android.R.string.cancel, (d, w) -> result.cancel())
                         .setOnCancelListener(d -> result.cancel())
                         .show();
                 return true;
@@ -257,7 +257,7 @@ public class MainActivity extends ComponentActivity {
             public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
                 new AlertDialog.Builder(MainActivity.this)
                         .setMessage(message)
-                        .setPositiveButton("OK", (d, w) -> result.confirm())
+                        .setPositiveButton(android.R.string.ok, (d, w) -> result.confirm())
                         .setOnCancelListener(d -> result.confirm())
                         .show();
                 return true;
@@ -308,17 +308,20 @@ public class MainActivity extends ComponentActivity {
         }
     }
 
-    /** Called from the page's JavaScript. Methods run on a background thread. */
+    /**
+     * Called from the page's JavaScript. Methods run on a background thread.
+     * saveImage returns a code (saved, chooser, error); the page shows the message in its own language.
+     */
     private final class Bridge {
         @JavascriptInterface
         public String saveImage(String dataUrl, String name) {
             if (!onOwnPage) return "";
             byte[] png = decodePng(dataUrl);
-            if (png == null) return "Sorry, the page could not be saved.";
+            if (png == null) return "error";
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                 // Saving to the gallery needs a storage permission before Android 10; use the share sheet instead.
-                runOnUiThread(() -> openShareSheet(png, name, "Save coloring page"));
-                return "Choose where to save your page.";
+                runOnUiThread(() -> openShareSheet(png, name, getString(R.string.save_page)));
+                return "chooser";
             }
             ContentResolver resolver = getContentResolver();
             ContentValues values = new ContentValues();
@@ -327,25 +330,25 @@ public class MainActivity extends ComponentActivity {
             values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Moon and Calm");
             values.put(MediaStore.Images.Media.IS_PENDING, 1);
             Uri item = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
-            if (item == null) return "Sorry, the page could not be saved.";
+            if (item == null) return "error";
             try (OutputStream out = resolver.openOutputStream(item)) {
                 if (out == null) throw new IOException("no stream");
                 out.write(png);
             } catch (IOException e) {
                 resolver.delete(item, null, null);
-                return "Sorry, the page could not be saved.";
+                return "error";
             }
             values.clear();
             values.put(MediaStore.Images.Media.IS_PENDING, 0);
             resolver.update(item, values, null, null);
-            return "Saved to Pictures › Moon and Calm.";
+            return "saved";
         }
 
         @JavascriptInterface
         public void shareImage(String dataUrl, String name) {
             if (!onOwnPage) return;
             byte[] png = decodePng(dataUrl);
-            if (png != null) runOnUiThread(() -> openShareSheet(png, name, "Share coloring page"));
+            if (png != null) runOnUiThread(() -> openShareSheet(png, name, getString(R.string.share_page)));
         }
 
         @JavascriptInterface
@@ -355,7 +358,7 @@ public class MainActivity extends ComponentActivity {
             if (png == null) return;
             Bitmap bitmap = BitmapFactory.decodeByteArray(png, 0, png.length);
             if (bitmap == null) return;
-            String job = jobName == null || jobName.trim().isEmpty() ? "Coloring page" : jobName.trim();
+            String job = jobName == null || jobName.trim().isEmpty() ? getString(R.string.coloring_page) : jobName.trim();
             runOnUiThread(() -> {
                 if (!PrintHelper.systemSupportsPrint()) return;
                 PrintHelper helper = new PrintHelper(MainActivity.this);
