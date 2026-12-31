@@ -51,6 +51,10 @@ cd estimator-relay && npm install && npm run typecheck && npm test
 
 ## 작업 규칙
 
+- 이 저장소는 **공개**입니다. 사주 전자책 유료 본편 원고와 파일은 비공개 저장소 `shinmanjoong/saju-ebook`에만 둡니다(`ebook/`은 `.gitignore`로 제외). API 키, `.jks`/`.keystore` 서명 키, `node_modules/`, 빌드 폴더도 커밋하지 않습니다.
+- `.claude/hooks/guard-public-repo.sh`가 Claude의 `git commit`·`git push` 직전에 유료 원고, 서명 키, API 키 형식을 검사해 막습니다. 막히면 우회하지 말고 사용자에게 알립니다.
+- Claude 세션의 작업 브랜치에서 커밋하고, `main`에는 PR로 합칩니다. PR은 사용자가 요청할 때만 만듭니다.
+- 커밋 메시지에 모델 이름을 넣지 않습니다.
 - 외부 상품 페이지(Gumroad 등)로 가는 링크는 그 페이지가 실제로 열리는 것을 확인한 뒤에 `main`에 병합합니다. 404인 상태로 병합하면 공개 사이트에 깨진 링크가 걸립니다.
 - 후기, 판매 실적, 경력, 수상 같은 사실은 지어내지 않습니다. 사용자가 말한 범위를 넘겨 부풀리지 않습니다.
 - 가격·규칙처럼 바뀌는 정보(로또 규칙, 상품 가격 등)는 확인한 날짜를 함께 적습니다.
