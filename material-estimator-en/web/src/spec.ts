@@ -169,6 +169,7 @@ Method
 10. confidence: high when computed purely from drawing dimensions, medium when some assumptions are involved, low when mostly assumed.
 11. trade: use one of these names whenever it fits: ${TRADES.join("; ")}. Sheathing belongs to Framing. Use another short name only when none fits.
 12. building_use and drawing_type: a few words each, such as "Single-family house" and "Floor plan". Put details in summary.
+13. Before answering, check the drawing again: every door, window, plumbing fixture and appliance that is drawn, labelled or scheduled must be in materials, even when its model or size is not given. If you leave out anything that is drawn, name it in warnings and say why.
 
 Write every sentence in English, short and specific. Round numbers to two decimal places.
 If an image is not a drawing, leave materials empty and explain why in warnings.`;
