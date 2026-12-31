@@ -1,0 +1,25 @@
+<!--
+title: llms.txt 만들기 | 약도
+desc: 사이트 이름과 주요 페이지를 넣으면 llms.txt 형식으로 만들어요. 구글 검색에는 쓰이지 않아요.
+nav: tools
+scripts: ui.js tools-core.js tools-ui.js
+-->
+  <div class="page-top">
+    <div class="wrap">
+      <p class="back"><a href="tools.html">무료 도구</a></p>
+      <h1>llms.txt 만들기</h1>
+      <p class="lead">먼저 알아 두세요. 구글은 검색과 AI 답변에 이 파일을 쓰지 않는다고 밝혔어요. 급한 일은 아니에요.</p>
+    </div>
+  </div>
+  <section class="wrap band"><h2 class="hide">llms.txt 만들기</h2>
+    <form id="llms-form" class="tool" novalidate>
+      <label>사이트 이름<input id="l-name" type="text"></label>
+      <label>한 줄 소개<input id="l-summary" type="text"></label>
+      <label>주요 페이지<textarea id="l-links" rows="6" spellcheck="false" placeholder="오시는 길 | https://example.com/map | 주차와 대중교통"></textarea></label>
+      <p class="small">한 줄에 한 페이지씩 이름 | 주소 | 설명 순서로 적어요. 설명은 빼도 돼요.</p>
+      <p class="error" id="tool-error" role="alert"></p>
+      <button class="btn" type="submit">내용 만들기</button>
+    </form>
+    <div id="tool-result" class="tool-result" tabindex="-1" hidden></div>
+  </section>
+  <section class="tint"><div class="wrap"><h2>만들 필요가 있을까요?</h2><p class="intro">llms.txt는 AI에게 사이트를 소개하자는 제안 형식이에요. 있어도 해가 되지는 않지만 노출을 약속하지 않아요. 아임웹처럼 자동으로 만들어 주는 서비스도 있으니 내주소/llms.txt를 먼저 열어 보세요. 제목과 설명, 검색 등록을 마친 뒤에 해도 늦지 않아요.</p><p class="small sources">참고한 공식 안내: <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide?hl=en" rel="noopener">구글 AI 검색 최적화 안내(영어)</a>, <a href="https://llmstxt.org/" rel="noopener">llms.txt 제안 문서(영어)</a>. 2026년 12월 31일에 확인했어요.</p></div></section>

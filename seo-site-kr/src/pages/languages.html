@@ -1,0 +1,39 @@
+<!--
+title: 여러 언어로 손님 맞기 | 약도
+desc: 외국인 손님에게 보일 페이지를 만들 때 지킬 것과 언어 표시 코드(hreflang)를 만드는 도구예요.
+nav: languages
+scripts: ui.js tools-core.js tools-ui.js
+-->
+  <div class="page-top">
+    <div class="wrap">
+      <h1>외국인 손님은 다른 말로 찾아요</h1>
+      <p class="lead">한국어 페이지를 그대로 옮기기보다, 그 나라 손님이 검색하는 말로 제목부터 다시 적어야 해요.</p>
+    </div>
+  </div>
+  <section class="wrap band">
+    <h2>같은 꽃집, 다른 제목</h2>
+    <p class="intro">지어낸 꽃집으로 적어 본 예시예요. 실제로 쓰기 전에는 그 언어를 잘 아는 사람에게 확인받으세요.</p>
+    <table>
+      <thead><tr><th scope="col">언어</th><th scope="col">제목 예시</th><th scope="col">바꾼 이유</th></tr></thead>
+      <tbody><tr><th scope="row">한국어</th><td data-label="제목 예시" lang="ko">망원동 부케 맞춤 꽃집 | 예시 꽃집</td><td data-label="바꾼 이유">동네 이름과 상품을 붙여서 찾아요.</td></tr><tr><th scope="row">영어</th><td data-label="제목 예시" lang="en">Wedding Bouquets in Mangwon, Seoul | Example Florist</td><td data-label="바꾼 이유">외국 손님은 동네보다 도시 이름을 먼저 떠올려요. Seoul을 함께 적어요.</td></tr><tr><th scope="row">일본어</th><td data-label="제목 예시" lang="ja">ソウル・望遠洞の花屋 ウェディングブーケのご予約 | Example Florist</td><td data-label="바꾼 이유">한자 지명과 예약이라는 말을 함께 적어요.</td></tr><tr><th scope="row">중국어 간체</th><td data-label="제목 예시" lang="zh-Hans">首尔望远洞花店 婚礼捧花预订 | Example Florist</td><td data-label="바꾼 이유">도시, 동네, 상품, 예약 순서로 짧게 적어요.</td></tr></tbody>
+    </table>
+  </section>
+  <section class="tint"><div class="wrap pair">
+    <div><h2>먼저 지킬 것</h2><ul><li>언어마다 주소를 따로 두세요. 한 주소에서 글자만 바꾸면 검색 엔진이 다른 언어를 찾기 어려워요.</li><li>제목과 설명, 사진 설명까지 그 언어로 적으세요.</li><li>해외 배송, 외국 카드 결제, 외국어 상담이 안 된다면 그 사실도 적으세요.</li><li>자동 번역을 읽어 보지 않고 많이 올리지 마세요.</li></ul></div>
+    <div><h2>약도가 돕는 범위</h2><p>지금은 언어 표시 코드를 만드는 도구와 이 안내를 쓸 수 있어요. 여러 언어로 글을 써 주는 기능은 준비 중이고, 어떤 언어부터 시작할지 정하지 않았어요.</p></div>
+  </div></section>
+  <section class="wrap band" id="hreflang">
+    <h2>언어 표시 코드 만들기</h2>
+    <p class="intro">같은 내용의 언어별 주소를 적으면 구글에 서로의 관계를 알려 주는 hreflang 코드를 만들어요. 없는 언어는 비워 두세요.</p>
+    <form id="lang-form" class="tool" novalidate>
+      <label>한국어 주소<input type="url" data-lang="ko" placeholder="https://example.com/"></label>
+      <label>영어 주소<input type="url" data-lang="en" placeholder="https://example.com/en/"></label>
+      <label>일본어 주소<input type="url" data-lang="ja" placeholder="https://example.com/ja/"></label>
+      <label>중국어 간체 주소<input type="url" data-lang="zh-Hans" placeholder="https://example.com/zh/"></label>
+      <label>다른 언어 손님에게 보일 페이지<select id="fallback"><option value="en">영어</option><option value="ko">한국어</option></select></label>
+      <p class="error" id="tool-error" role="alert"></p>
+      <button class="btn" type="submit">코드 만들기</button>
+    </form>
+    <div id="tool-result" class="tool-result" tabindex="-1" hidden></div>
+    <p class="small sources">참고한 공식 안내: <a href="https://developers.google.com/search/docs/specialty/international/localized-versions?hl=ko" rel="noopener">구글 언어별 페이지 안내</a>. 2026년 12월 31일에 확인했어요.</p>
+  </section>

@@ -11,7 +11,7 @@ from fontTools import subset
 WWW = pathlib.Path(__file__).resolve().parent.parent / "www"
 SOURCES = {"DoHyeon-Regular.ttf": "sign", "IBMPlexSansKR-Regular.ttf": "body-400", "IBMPlexSansKR-SemiBold.ttf": "body-600"}
 
-text = "".join((WWW / f).read_text("utf-8") for f in ("index.html", "check.js", "site.js"))
+text = "".join(f.read_text("utf-8") for f in sorted(WWW.glob("*.html")) + sorted(WWW.glob("*.js")))
 chars = "".join(sorted({c for c in text if c.isprintable()} | {chr(i) for i in range(0x20, 0x7F)}))
 for name, out in SOURCES.items():
     options = subset.Options(flavor="woff2", layout_features=["*"])

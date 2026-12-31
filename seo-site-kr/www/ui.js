@@ -1,9 +1,7 @@
+// 여러 페이지가 함께 쓰는 화면 조각: 점검 결과, 코드 상자, 예시 페이지
 (function () {
   "use strict";
-  const $ = (id) => document.getElementById(id);
-  const source = $("source"), error = $("error"), result = $("result");
   const LEVEL = { block: "막힘", fix: "고치기", look: "살펴보기", ok: "좋아요" };
-  const MAX_FILE = 5 * 1024 * 1024;
 
   // 지어낸 가게의 예시 페이지. 실제 가게가 아니다.
   const SAMPLE = `<!DOCTYPE html>
@@ -31,6 +29,7 @@
     return n;
   }
 
+  /** 코드와 복사 버튼 */
   function fixBox(code) {
     const box = el("div", "fix");
     const pre = el("pre");
@@ -61,23 +60,24 @@
     return li;
   }
 
-  function show(report, isSample) {
+  /** 점검 결과를 box 안에 그린다. */
+  function showReport(box, report, isSample) {
     const todo = report.items.filter((i) => i.level !== "ok");
     const ok = report.items.filter((i) => i.level === "ok");
-    result.replaceChildren();
-    result.append(el("h3", "", (isSample ? "예시 결과: " : "") + (todo.length ? `손볼 곳이 ${todo.length}가지 있어요` : "확인한 항목에서는 손볼 곳이 없어요")));
+    box.replaceChildren();
+    box.append(el("h3", "", (isSample ? "예시 결과: " : "") + (todo.length ? `손볼 곳이 ${todo.length}가지 있어요` : "확인한 항목에서는 손볼 곳이 없어요")));
 
     const { title, desc, host } = report.preview;
     const fig = el("figure", "preview");
     const card = el("div", "preview-card");
     card.append(el("span", "p-host", host || "내 사이트 주소"), el("span", "p-title", title || "(제목 없음)"), el("span", "p-desc", desc || "(설명이 없어 검색 엔진이 본문에서 골라요)"));
     fig.append(el("figcaption", "", "검색 결과에 이렇게 보일 수 있어요. 실제 모습은 검색 엔진이 정해요."), card);
-    result.append(fig);
+    box.append(fig);
 
     if (todo.length) {
       const ul = el("ul", "items");
       ul.append(...todo.map(row));
-      result.append(ul);
+      box.append(ul);
     }
     if (ok.length) {
       const d = el("details", "passed");
@@ -85,29 +85,9 @@
       ul.append(...ok.map(row));
       d.append(el("summary", "", `잘된 곳 ${ok.length}가지 보기`), ul);
       d.open = !todo.length;
-      result.append(d);
+      box.append(d);
     }
-    result.hidden = false;
-    result.focus({ preventScroll: true });
-    result.scrollIntoView({ block: "start" });
   }
 
-  function run() {
-    const msg = PageCheck.problem(source.value);
-    error.textContent = msg;
-    source.setAttribute("aria-invalid", String(!!msg));
-    if (msg) { result.hidden = true; source.focus(); return; }
-    show(PageCheck.analyze(source.value), source.value === SAMPLE);
-  }
-
-  $("form").addEventListener("submit", (e) => { e.preventDefault(); run(); });
-  for (const id of ["sample", "hero-sample"]) $(id).addEventListener("click", () => { source.value = SAMPLE; run(); });
-  $("file").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    if (file.size > MAX_FILE) { error.textContent = "파일이 5MB보다 커요. HTML 파일이 맞는지 확인하세요."; return; }
-    source.value = PageCheck.decode(await file.arrayBuffer());
-    run();
-  });
+  window.UI = { el, fixBox, showReport, SAMPLE };
 })();

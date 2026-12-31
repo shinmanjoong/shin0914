@@ -84,7 +84,7 @@
   function problem(text) {
     const t = text.trim();
     if (!t) return "페이지 소스를 붙여 넣은 뒤 눌러 주세요.";
-    if (/^(https?:\/\/|www\.)\S+$/i.test(t) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t)) return "주소만으로는 아직 점검할 수 없어요. 그 페이지를 열고 Ctrl+U를 눌러 나온 내용을 붙여 넣으세요.";
+    if (/^(https?:\/\/|www\.)\S+$/i.test(t) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t)) return "주소만으로는 페이지 내용을 읽을 수 없어요. 그 페이지를 열고 Ctrl+U를 눌러 나온 내용을 붙여 넣으세요.";
     if (!/<(!doctype|html|head|title|meta|body)\b/i.test(t)) return "페이지 소스로 보이지 않아요. <html>이나 <head>가 들어 있는 전체 내용을 복사했는지 확인하세요.";
     return "";
   }
