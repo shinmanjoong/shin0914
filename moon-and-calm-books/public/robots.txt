@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://moonandcalm-books.netlify.app/sitemap.xml
