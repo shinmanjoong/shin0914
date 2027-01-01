@@ -147,7 +147,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--navy-2); ou
 .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
 .badge.high { background: #e3f5ec; color: var(--ok); }
 .badge.medium { background: #fff4dc; color: var(--warn); }
-.badge.low { background: #fde8e8; color: var(--bad); }
 .basis-btn { margin-left: auto; background: none; border: 0; color: var(--navy-2); font: inherit; font-size: 13px; padding: 2px 0; }
 .basis { margin-top: 8px; padding: 8px 10px; background: #f5f7fb; border-radius: 8px; font-size: 13px; color: #3a4556; word-break: keep-all; }
 
@@ -202,7 +201,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--navy-2); ou
 button.stat { font: inherit; border: 1.5px solid transparent; cursor: pointer; }
 button.stat.high b { color: var(--ok); }
 button.stat.medium b { color: #9a6200; }
-button.stat.low b { color: var(--bad); }
 button.stat[aria-pressed=true] { border-color: var(--navy); background: #fff; }
 .badge.medium { color: #8a5800; }
 .guide { margin-top: 14px; padding: 12px 14px; background: #f5f7fb; border-radius: 10px; font-size: 14px; }
@@ -213,11 +211,10 @@ button.stat[aria-pressed=true] { border-color: var(--navy); background: #fff; }
 .need-list button span:last-child { flex: none; color: #55606f; }
 .need-list button[aria-pressed=true] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
 .why { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 14px; color: #3a4556; background: #fff8e8; }
-.why.low { background: #fdf0ef; }
 .why b { color: var(--text); margin-right: 4px; }
 .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--navy); color: #fff; font-weight: 600; }
 .filter-bar .btn { flex: none; padding: 8px 14px; }
-/* 경고처럼 보이지 않게 차분한 색으로 */
-button.stat.low b { color: var(--navy-2); }
-.badge.low { background: #e6eefa; color: var(--navy-2); }
-.why.low { background: #eff4fc; }
+/* 상세도 추천: 말은 부드럽게, 주의는 색으로. 오류 표시(--bad)보다 옅은 붉은색 */
+button.stat.low b { color: #b23a1e; }
+.badge.low { background: #fde6e0; color: #a83518; }
+.why.low { background: #fdf1ee; border-left: 3px solid #d9694c; }
