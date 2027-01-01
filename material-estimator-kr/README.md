@@ -20,4 +20,6 @@
 cd material-estimator-kr/web && npm install && npm run typecheck && npm run build && npm test
 ```
 
+`test-data/`에 공개 표준설계도로 만든 시험용 정답표가 있습니다.
+
 지시문과 결과 형식은 `web/src/estimate.ts`에 있습니다. 영문판의 `spec.ts`와 따로 관리하므로, 한쪽의 지시문을 고치면 다른 쪽에도 필요한지 확인합니다.
