@@ -748,3 +748,14 @@ test("지시문이 공종 이름과 빠뜨림 확인을 담고, 저장이 안 �
   for (const t of await page.locator("[data-trade]").evaluateAll((els) => els.map((e) => e.dataset.trade))) assert.ok(sys.includes(t), t);
   await context.close();
 });
+
+test("철골조(H형강)를 고르면 그대로 요청에 담는다", async () => {
+  const { page, context, requests } = await newPage();
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "floorplan.jpg"));
+  await ready(page);
+  await page.selectOption("#opt-structure", "hsteel");
+  await page.click("#btn-run");
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.match(requests[0].body.messages[0].content.at(-1).text, /구조 방식: 철골조\(H형강 기둥·보\)/);
+  await context.close();
+});
