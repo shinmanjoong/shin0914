@@ -197,3 +197,4 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--navy-2); ou
 .pages label { flex: none; font-size: 13px; font-weight: 600; color: #3a4556; }
 .pages input { flex: 1; min-width: 0; padding: 9px 10px; }
 .pages .btn { flex: none; padding: 9px 14px; }
+.one-page { padding: 10px 12px; border-left: 4px solid var(--amber); background: #fff8e8; color: #3a4556; border-radius: 8px; }

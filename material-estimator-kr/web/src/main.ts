@@ -105,6 +105,8 @@ function renderFiles() {
   if (pending) list.insertAdjacentHTML("beforeend", `<li class="file-item loading"><div class="fi-name">파일 준비 중… (${pending})</div></li>`);
   $("file-count").textContent = files.length ? `${files.length}개` : "";
   $("file-hint").hidden = files.length > 0;
+  const pages = files.reduce((n, f) => n + (f.pdf ? f.pdf.used?.length ?? f.pdf.pageCount : 1), 0);
+  $("one-page").hidden = pages !== 1 || pending > 0;
   ($("btn-run") as HTMLButtonElement).disabled = files.length === 0 || pending > 0 || files.some((f) => !f.data);
 }
 
@@ -196,6 +198,7 @@ function readOptions(): EstimateOptions {
 
 // ---------- 분석 실행 ----------
 const duration = (s: number) => (s < 60 ? `${s}초` : `${Math.floor(s / 60)}분 ${s % 60}초`);
+const MAX_FLOOR_HEIGHT = 15; // 창고·공장까지 넉넉히 허용
 const STEPS = ["치수와 범례를 읽고 있습니다", "기본 수량을 계산하고 있습니다", "자재 목록을 만들고 있습니다"];
 
 async function run() {
@@ -211,13 +214,19 @@ async function run() {
     return;
   }
   const options = readOptions();
+  // 층고 칸에 면적을 적는 일이 실제로 있었습니다. 돈이 드는 분석을 시작하기 전에 알려 줍니다.
+  if (Number(options.floorHeight) > MAX_FLOOR_HEIGHT) {
+    toast(`층고가 ${options.floorHeight}m로 적혀 있습니다. 면적이 아니라 한 층의 높이(보통 3m 안팎)를 적거나 비워 두세요.`, true);
+    $("opt-height").focus();
+    return;
+  }
   const started = Date.now();
   $("overlay").hidden = false;
   // 화면 낭독기·키보드 사용자가 진행 창 안(취소 버튼)에서 시작하도록 초점을 옮깁니다.
   $("btn-cancel").focus();
   $("ov-step").textContent = STEPS[0];
   $("ov-time").textContent = "0초";
-  // 분석은 1~3분 걸립니다. 그사이 화면이 꺼지면 연결이 끊길 수 있어 켜 둡니다.
+  // 분석은 4~5분 걸립니다. 그사이 화면이 꺼지면 연결이 끊길 수 있어 켜 둡니다.
   window.AndroidBridge?.keepScreenOn?.(true);
   const timer = window.setInterval(() => {
     const s = Math.round((Date.now() - started) / 1000);

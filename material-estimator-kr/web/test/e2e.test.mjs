@@ -759,3 +759,30 @@ test("철골조(H형강)를 고르면 그대로 요청에 담는다", async () =
   assert.match(requests[0].body.messages[0].content.at(-1).text, /구조 방식: 철골조\(H형강 기둥·보\)/);
   await context.close();
 });
+
+test("층고에 면적을 적으면 분석하지 않고 알려 준다", async () => {
+  const { page, context, requests } = await newPage();
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "floorplan.jpg"));
+  await ready(page);
+  await page.fill("#opt-height", "77.94");
+  await page.click("#btn-run");
+  assert.match(await page.locator("#toast").textContent(), /77\.94m.*면적이 아니라/);
+  assert.equal(requests.length, 0);
+  await page.fill("#opt-height", "3");
+  await page.click("#btn-run");
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.equal(requests.length, 1);
+  await context.close();
+});
+
+test("도면이 한 장뿐이면 함께 올릴 도면을 안내한다", async () => {
+  const { page, context } = await newPage();
+  assert.equal(await page.locator("#one-page").isVisible(), false);
+  await page.setInputFiles("#in-files", { name: "a.pdf", mimeType: "application/pdf", buffer: await makePdf(1) });
+  await ready(page);
+  assert.equal(await page.locator("#one-page").isVisible(), true);
+  await page.setInputFiles("#in-files", { name: "b.pdf", mimeType: "application/pdf", buffer: await makePdf(3) });
+  await page.waitForFunction(() => document.querySelectorAll(".file-item:not(.loading)").length === 2);
+  assert.equal(await page.locator("#one-page").isVisible(), false);
+  await context.close();
+});

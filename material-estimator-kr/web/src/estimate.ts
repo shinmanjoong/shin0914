@@ -254,7 +254,7 @@ export async function runEstimate(
   const stream = client.beta.messages.stream(
     {
       model: MODEL,
-      max_tokens: 64000,
+      max_tokens: 128000, // 한 층만 해도 3만 토큰 안팎이라, 여러 층을 한 번에 분석해도 끊기지 않게 넉넉히 둡니다
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default", // 안전 분류기가 거절하면 서버가 권장 모델로 다시 실행
       thinking: { type: "adaptive" },
