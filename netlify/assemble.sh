@@ -2,6 +2,7 @@
 # Moon & Calm 통합 사이트(moonandcalm.netlify.app)에 올릴 폴더를 만든다.
 #   사이트 본체: moon-and-calm/public (원본 브랜치: claude/magical-hamilton-mb9vrx)
 #   /estimator/        견적 앱 (material-estimator-en/app/src/main/assets/www)
+#   /estimator-kr/     견적 앱 한국어 시험판 (material-estimator-kr/site). 검색에 나오지 않게 하므로 사이트맵에 넣지 않는다
 #   /material-takeoff/ 견적 앱 소개 페이지 (material-estimator-en/intro)
 #   /ganpan/           SEO 간판불 (seo-check-kr/site)
 # 사진 컬러링 앱(/coloring/, /coloring-kr/, /coloring-vn/, /photo-coloring/)은 2026-12-31에 없앴다.
@@ -15,6 +16,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 git -C "$ROOT" fetch -q origin "$BRANCH"
 git -C "$ROOT" archive FETCH_HEAD moon-and-calm/public | tar -x -C "$OUT" --strip-components=2
 cp -r "$ROOT/material-estimator-en/app/src/main/assets/www" "$OUT/estimator"
+cp -r "$ROOT/material-estimator-kr/site" "$OUT/estimator-kr"
 cp -r "$ROOT/material-estimator-en/intro" "$OUT/material-takeoff"
 cp -r "$ROOT/seo-check-kr/site" "$OUT/ganpan"
 rm "$OUT/ganpan/sitemap.xml" # 주소는 아래에서 본 사이트맵에 넣는다

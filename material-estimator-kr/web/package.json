@@ -1,0 +1,20 @@
+{
+  "name": "material-estimator-kr-web",
+  "version": "1.0.0",
+  "description": "도면 자재 산출 (한국어 웹)",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "build": "esbuild src/main.ts --bundle --minify --format=iife --target=es2020 --outfile=../site/app.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}
