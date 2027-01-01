@@ -115,10 +115,11 @@ export function describeError(err: unknown): string {
     return "Too many requests. Please wait a moment and try again.";
   if (err instanceof Anthropic.ContentTooLargeError)
     return "The drawing files are too large. Upload fewer files or split the PDF.";
+  // A low balance also arrives as a 400, so catch it before blaming the file.
+  if (err instanceof Anthropic.PaymentRequiredError || (err instanceof Anthropic.BadRequestError && /credit balance/i.test(err.message)))
+    return "Your API credit balance is too low. Check billing at console.anthropic.com.";
   if (err instanceof Anthropic.BadRequestError)
     return `Bad request: ${err.message}. A file may be too large or in an unsupported format.`;
-  if (err instanceof Anthropic.PaymentRequiredError)
-    return "Your API credit balance is too low. Check billing at console.anthropic.com.";
   // Timeouts (504) are a subtype of server errors, so check them first.
   if (
     err instanceof Anthropic.APIConnectionTimeoutError ||

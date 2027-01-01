@@ -399,10 +399,11 @@ export function describeError(err: unknown): string {
     return "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
   if (err instanceof Anthropic.ContentTooLargeError)
     return "도면 파일 용량이 너무 큽니다. 파일 수를 줄이거나 PDF 를 나눠서 올려 주세요.";
+  // 잔액 부족은 402가 아니라 400으로도 옵니다. 파일 문제로 잘못 안내하지 않게 먼저 가려냅니다.
+  if (err instanceof Anthropic.PaymentRequiredError || (err instanceof Anthropic.BadRequestError && /credit balance/i.test(err.message)))
+    return "API 잔액이 부족해 분석을 시작하지 못했습니다. console.anthropic.com의 결제(Billing)에서 충전한 뒤 다시 눌러 주세요. 올린 도면은 그대로 있습니다.";
   if (err instanceof Anthropic.BadRequestError)
     return `요청 형식 오류: ${err.message}. 파일이 너무 크거나 지원하지 않는 형식일 수 있습니다.`;
-  if (err instanceof Anthropic.PaymentRequiredError)
-    return "API 크레딧이 부족합니다. console.anthropic.com 에서 결제 정보를 확인해 주세요.";
   // 시간 초과(504)는 서버 오류의 하위 종류라 먼저 확인합니다.
   if (
     err instanceof Anthropic.APIConnectionTimeoutError ||

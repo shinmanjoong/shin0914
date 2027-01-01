@@ -786,3 +786,23 @@ test("도면이 한 장뿐이면 함께 올릴 도면을 안내한다", async ()
   assert.equal(await page.locator("#one-page").isVisible(), false);
   await context.close();
 });
+
+test("잔액이 부족하면 파일이 아니라 충전을 안내한다", async () => {
+  const { page, context } = await newPage({
+    respond: (r) =>
+      r.fulfill({
+        status: 400,
+        contentType: "application/json",
+        body: JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits." } }),
+      }),
+  });
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "floorplan.jpg"));
+  await page.waitForFunction(() => document.querySelector(".file-item:not(.loading)"));
+  await page.click("#btn-run");
+  await page.waitForFunction(() => document.querySelector("#toast.error:not([hidden])"));
+  const msg = await page.locator("#toast").textContent();
+  assert.match(msg, /잔액이 부족/);
+  assert.ok(!msg.includes("파일이 너무 크"), msg);
+  assert.equal(await page.locator(".file-item").count(), 1);
+  await context.close();
+});

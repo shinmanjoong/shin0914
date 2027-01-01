@@ -789,3 +789,23 @@ test("[example] a real result after the example shows no example label", async (
   assert.equal(await page.textContent("#btn-new"), "New analysis");
   await context.close();
 });
+
+test("a low credit balance (HTTP 400) points to billing, not the file", async () => {
+  const { page, context } = await newPage({
+    respond: (r) =>
+      r.fulfill({
+        status: 400,
+        contentType: "application/json",
+        body: JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits." } }),
+      }),
+  });
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "floorplan.jpg"));
+  await page.waitForFunction(() => document.querySelector(".file-item:not(.loading)"));
+  await page.click("#btn-run");
+  await page.waitForFunction(() => document.querySelector("#toast.error:not([hidden])"));
+  const msg = await page.locator("#toast").textContent();
+  assert.match(msg, /credit balance is too low\. Check billing/);
+  assert.ok(!msg.includes("too large"), msg);
+  assert.equal(await page.locator(".file-item").count(), 1);
+  await context.close();
+});
