@@ -80,7 +80,8 @@ const str = { type: "string" } as const;
 const num = { type: "number" } as const;
 const strList = { type: "array", items: str } as const;
 
-/** 구조화 출력(JSON) 스키마 — 응답은 반드시 이 형태로 돌아옵니다. */
+/** 구조화 출력(JSON) 스키마 — 응답은 반드시 이 형태로 돌아옵니다.
+ *  모델은 적힌 순서대로 씁니다. 계산식(basis)을 수량보다 앞에 두어, 계산한 뒤에 숫자를 적게 합니다. */
 export const RESULT_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -119,8 +120,8 @@ export const RESULT_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["item", "value", "unit", "basis"],
-        properties: { item: str, value: num, unit: str, basis: str },
+        required: ["item", "unit", "basis", "value"],
+        properties: { item: str, unit: str, basis: str, value: num },
       },
     },
     materials: {
@@ -133,9 +134,9 @@ export const RESULT_SCHEMA = {
           "name",
           "spec",
           "unit",
+          "basis",
           "quantity",
           "waste_rate",
-          "basis",
           "confidence",
         ],
         properties: {
@@ -143,9 +144,9 @@ export const RESULT_SCHEMA = {
           name: str,
           spec: str,
           unit: str,
+          basis: str,
           quantity: num,
           waste_rate: num,
-          basis: str,
           confidence: { type: "string", enum: ["high", "medium", "low"] },
         },
       },
@@ -178,6 +179,7 @@ const SYSTEM_PROMPT = `당신은 한국 건설 현장 경력이 많은 적산(�
 14. 구조 방식을 정하기 전에 기둥 기호, 벽체 상세, 구조도와 일람표를 먼저 확인합니다. 기둥 자리에 H 모양 단면이 있으면 철골조, 채워진 사각 기둥이나 벽이면 철근콘크리트로 봅니다. 무엇을 보고 판단했는지 summary 에 적고, 근거가 없을 때만 가정으로 둡니다. 뼈대와 벽체는 구조가 다를 수 있으므로(예: H형강 기둥에 목조 스터드 벽) 벽체는 벽 일람과 상세를 따로 보고 정합니다.
 15. 욕실은 하나씩 따로 보면서 변기, 세면기, 샤워기, 욕조가 각각 그려져 있는지 확인합니다. 샤워기(벽의 수전과 호스, 바닥 트렌치)와 욕조(바닥을 차지하는 긴 통)를 구분합니다. 하부 선반이나 점선을 욕조로 보지 않습니다. 확실하지 않으면 욕조를 넣지 말고 warnings 에 적습니다.
 16. 마감 면적은 마감표에 있는 실만 넣습니다. 계단실처럼 마감표에 없는 실은 다른 실의 마감으로 채우지 말고 warnings 에 적습니다.
+17. basis 를 먼저 계산하고, 그 결과와 똑같은 수를 quantity(또는 value)에 적습니다. 틀린 수를 적어 두고 warnings 에서 정정하지 않습니다.
 
 모든 문장은 한국어로, 짧고 구체적으로 씁니다. 숫자는 소수점 둘째 자리까지 반올림합니다.
 도면이 아닌 이미지가 들어오면 materials 를 비우고 warnings 에 그 이유를 적습니다.`;

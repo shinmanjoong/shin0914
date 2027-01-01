@@ -806,3 +806,17 @@ test("잔액이 부족하면 파일이 아니라 충전을 안내한다", async 
   assert.equal(await page.locator(".file-item").count(), 1);
   await context.close();
 });
+
+test("계산식을 수량보다 먼저 받는다(숫자를 먼저 적으면 틀려도 고칠 수 없다)", async () => {
+  const { page, context, requests } = await newPage();
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "floorplan.jpg"));
+  await ready(page);
+  await page.click("#btn-run");
+  await page.waitForSelector("#view-result:not([hidden])");
+  const { base_quantities, materials } = requests[0].body.output_config.format.schema.properties;
+  for (const [{ items }, num] of [[base_quantities, "value"], [materials, "quantity"]]) {
+    for (const keys of [Object.keys(items.properties), items.required]) assert.ok(keys.indexOf("basis") < keys.indexOf(num), num);
+    assert.deepEqual([...items.required].sort(), Object.keys(items.properties).sort());
+  }
+  await context.close();
+});
