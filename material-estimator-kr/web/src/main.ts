@@ -6,6 +6,7 @@ import {
   runEstimate,
   type EstimateOptions,
   type EstimateResult,
+  type Material,
 } from "./estimate";
 import { MAX_FILES, MAX_TOTAL_BASE64, applyPages, prepareFile, sendName, type PreparedFile } from "./files";
 import { pagesLabel } from "./pdf";
@@ -284,7 +285,7 @@ function showResult(item: HistoryItem, from: Tab) {
   resultFrom = from;
   tab = "new";
   const r = item.result;
-  const lowCount = r.materials.filter((m) => m.confidence === "low").length;
+  const count = (c: Confidence) => r.materials.filter((m) => m.confidence === c).length;
 
   $("res-summary").innerHTML = `
     <div class="sum-head"><div>
@@ -299,10 +300,15 @@ function showResult(item: HistoryItem, from: Tab) {
       <dt>치수</dt><dd>${esc(r.drawing.overall_dimensions)}</dd>
     </dl>
     <div class="stats">
-      <div class="stat"><b>${r.materials.length}</b><span>자재 항목</span></div>
-      <div class="stat"><b>${groupByTrade(r.materials).length}</b><span>공종</span></div>
-      <div class="stat"><b>${lowCount}</b><span>낮은 신뢰도</span></div>
+      ${(["high", "medium", "low"] as const)
+        .map(
+          (c) =>
+            `<button type="button" class="stat ${c}" data-filter="${c}" aria-pressed="false"><b>${count(c)}</b><span>${CONFIDENCE_LABEL[c]}</span></button>`,
+        )
+        .join("")}
     </div>
+    <p class="hint">자재 ${r.materials.length}개, 공종 ${groupByTrade(r.materials).length}개. 숫자를 누르면 그 항목만 볼 수 있습니다.</p>
+    ${statusGuide(r)}
     ${item.usage ? `<p class="hint" id="res-usage">분석 ${duration(item.usage.seconds)} · 사용량 입력 ${formatNumber(item.usage.inputTokens)} / 출력 ${formatNumber(item.usage.outputTokens)} 토큰</p>` : ""}`;
 
   $("seg-materials").innerHTML = r.materials.length
@@ -312,16 +318,17 @@ function showResult(item: HistoryItem, from: Tab) {
         <div class="trade-head">${esc(trade)} <span>${ms.length}개</span></div>
         ${ms
           .map(
-            (m) => `<div class="mat">
+            (m) => `<div class="mat" data-conf="${esc(m.confidence)}" data-needed="${esc(m.needed ?? "")}">
             <div class="mat-top">
               <div><div class="mat-name">${esc(m.name)}</div><div class="mat-spec">${esc(m.spec)}</div></div>
               <div class="mat-qty"><b>${formatNumber(orderQuantity(m))}</b> ${esc(m.unit)}
                 <small>${m.waste_rate > 0 ? `정미 ${formatNumber(m.quantity)} + 할증 ${formatNumber(m.waste_rate)}%` : "할증 없음"}</small></div>
             </div>
             <div class="mat-foot">
-              <span class="badge ${esc(m.confidence)}">신뢰도 ${esc(CONFIDENCE_LABEL[m.confidence] ?? m.confidence)}</span>
+              <span class="badge ${esc(m.confidence)}">${esc(CONFIDENCE_LABEL[m.confidence] ?? m.confidence)}</span>
               <button class="basis-btn" data-basis>산출 근거</button>
             </div>
+            ${whyHtml(m)}
             <div class="basis" hidden>${esc(m.basis)}</div>
           </div>`,
           )
@@ -352,9 +359,76 @@ function showResult(item: HistoryItem, from: Tab) {
     list("정확도를 높이려면", r.missing_info, "need") +
     (r.accuracy_note ? `<div class="card"><div class="card-title">예상 정확도</div><p class="flush">${esc(r.accuracy_note)}</p></div>` : "");
 
+  setFilter(null);
   selectSeg("materials");
   render();
   window.scrollTo(0, 0);
+}
+
+// ---------- 확인 상태: 왜 확정이 아닌지, 무엇이 있으면 확정되는지 ----------
+type Confidence = Material["confidence"];
+
+/** 자재마다 바로 보이는 이유. 눌러야 나오면 못 찾으므로 접지 않습니다. */
+function whyHtml(m: Material): string {
+  if (m.confidence === "high") return "";
+  // 이유를 받기 전에 만든 기록
+  const reason = m.reason || "이 결과는 이유를 기록하기 전에 만들었습니다. 산출 근거와 ‘가정·주의’ 탭을 확인해 주세요.";
+  return `<div class="why ${esc(m.confidence)}"><b>이유</b> ${esc(reason)}${m.needed ? `<br><b>확정하려면</b> ${esc(m.needed)}` : ""}</div>`;
+}
+
+/** 필요한 것별로 묶어, 무엇을 더 준비하면 몇 개가 확정되는지 보여 줍니다. */
+function statusGuide(r: EstimateResult): string {
+  const open = r.materials.filter((m) => m.confidence !== "high");
+  if (!open.length) return "";
+  const groups = new Map<string, { all: number; low: number }>();
+  for (const m of open) {
+    if (!m.needed) continue;
+    const g = groups.get(m.needed) ?? { all: 0, low: 0 };
+    g.all++;
+    if (m.confidence === "low") g.low++;
+    groups.set(m.needed, g);
+  }
+  const rows = [...groups].sort(([, a], [, b]) => b.low - a.low || b.all - a.all);
+  return `<div class="guide" id="status-guide">
+      <b>이 표시는 이런 뜻입니다</b>
+      <ul>
+        <li><span class="badge high">${CONFIDENCE_LABEL.high}</span> 도면에 적힌 치수와 일람표만으로 계산</li>
+        <li><span class="badge medium">${CONFIDENCE_LABEL.medium}</span> 도면 치수로 계산했지만 빠진 값을 일부 가정</li>
+        <li><span class="badge low">${CONFIDENCE_LABEL.low}</span> 올린 도면에 정보가 없어 일반적인 값으로 가정. 발주 전에 꼭 확인</li>
+      </ul>
+      ${
+        rows.length
+          ? `<b>이것이 있으면 확정할 수 있습니다</b>
+      <div class="need-list">${rows
+        .map(
+          ([name, g]) =>
+            `<button type="button" data-need="${esc(name)}" aria-pressed="false"><span>${esc(name)}</span><span>${g.all}개 항목${g.low ? ` (확인 필요 ${g.low})` : ""}</span></button>`,
+        )
+        .join("")}</div>`
+          : ""
+      }
+    </div>`;
+}
+
+let filter: { key: "conf" | "needed"; value: string } | null = null;
+
+/** 자재 목록을 확인 상태나 필요한 도면으로 거릅니다. 같은 것을 다시 누르면 풀립니다. */
+function setFilter(next: typeof filter) {
+  filter = next;
+  document.querySelectorAll<HTMLElement>("#seg-materials .mat").forEach((el) => (el.hidden = !!next && el.dataset[next.key] !== next.value));
+  document.querySelectorAll<HTMLElement>("#seg-materials .trade-group").forEach((g) => (g.hidden = !g.querySelector(".mat:not([hidden])")));
+  document.querySelectorAll<HTMLElement>("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(next?.key === "conf" && b.dataset.filter === next.value)));
+  document.querySelectorAll<HTMLElement>("[data-need]").forEach((b) => b.setAttribute("aria-pressed", String(next?.key === "needed" && b.dataset.need === next.value)));
+  const shown = document.querySelectorAll("#seg-materials .mat:not([hidden])").length;
+  $("filter-bar").hidden = !next;
+  if (next) $("filter-label").textContent = `${next.key === "conf" ? CONFIDENCE_LABEL[next.value] : `${next.value} 필요 항목`} ${shown}개만 보는 중`;
+}
+
+function toggleFilter(key: "conf" | "needed", value: string) {
+  const off = filter?.key === key && filter.value === value;
+  setFilter(off ? null : { key, value });
+  selectSeg("materials");
+  if (!off) $("filter-bar").scrollIntoView({ block: "center" });
 }
 
 function selectSeg(name: string) {
@@ -473,6 +547,12 @@ function bind() {
   document.querySelectorAll<HTMLButtonElement>(".seg-btn").forEach((b) =>
     b.addEventListener("click", () => selectSeg(b.dataset.seg!)),
   );
+  $("res-summary").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-filter], [data-need]");
+    if (b?.dataset.filter) toggleFilter("conf", b.dataset.filter);
+    else if (b?.dataset.need) toggleFilter("needed", b.dataset.need);
+  });
+  $("btn-filter-off").addEventListener("click", () => setFilter(null));
   $("seg-materials").addEventListener("click", (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-basis]");
     const basis = btn?.closest(".mat")?.querySelector<HTMLElement>(".basis");

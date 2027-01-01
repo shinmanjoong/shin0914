@@ -26,7 +26,7 @@ export function toCsv(r: EstimateResult, title: string, usage?: Usage): string {
   lines.push("");
   lines.push(row(["[자재 목록]"]));
   lines.push(
-    row(["No", "공종", "자재명", "규격", "단위", "정미 수량", "할증률(%)", "소요 수량", "신뢰도", "산출 근거"]),
+    row(["No", "공종", "자재명", "규격", "단위", "정미 수량", "할증률(%)", "소요 수량", "확인 상태", "산출 근거", "가정한 이유", "확정에 필요한 것"]),
   );
   r.materials.forEach((m, i) =>
     lines.push(
@@ -41,6 +41,8 @@ export function toCsv(r: EstimateResult, title: string, usage?: Usage): string {
         orderQuantity(m),
         CONFIDENCE_LABEL[m.confidence] ?? m.confidence,
         m.basis,
+        m.reason ?? "",
+        m.needed ?? "",
       ]),
     ),
   );
@@ -63,7 +65,7 @@ export function toCsv(r: EstimateResult, title: string, usage?: Usage): string {
   return "﻿" + lines.join("\r\n");
 }
 
-export const CONFIDENCE_LABEL: Record<string, string> = { high: "높음", medium: "보통", low: "낮음" };
+export const CONFIDENCE_LABEL: Record<string, string> = { high: "도면 확인", medium: "일부 가정", low: "확인 필요" };
 
 /** 공종별로 묶기(입력 순서 유지) */
 export function groupByTrade<T extends { trade: string }>(items: T[]): [string, T[]][] {

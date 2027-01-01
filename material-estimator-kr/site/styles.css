@@ -198,3 +198,22 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--navy-2); ou
 .pages input { flex: 1; min-width: 0; padding: 9px 10px; }
 .pages .btn { flex: none; padding: 9px 14px; }
 .one-page { padding: 10px 12px; border-left: 4px solid var(--amber); background: #fff8e8; color: #3a4556; border-radius: 8px; }
+/* 확인 상태와 이유 */
+button.stat { font: inherit; border: 1.5px solid transparent; cursor: pointer; }
+button.stat.high b { color: var(--ok); }
+button.stat.medium b { color: #9a6200; }
+button.stat.low b { color: var(--bad); }
+button.stat[aria-pressed=true] { border-color: var(--navy); background: #fff; }
+.badge.medium { color: #8a5800; }
+.guide { margin-top: 14px; padding: 12px 14px; background: #f5f7fb; border-radius: 10px; font-size: 14px; }
+.guide ul { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; gap: 8px; }
+.guide .badge { display: inline-block; margin-right: 4px; }
+.need-list { display: grid; gap: 6px; margin-top: 8px; }
+.need-list button { display: flex; justify-content: space-between; gap: 12px; font: inherit; text-align: left; padding: 10px 12px; border: 1px solid #cfd6e1; border-radius: 10px; background: #fff; color: var(--text); cursor: pointer; }
+.need-list button span:last-child { flex: none; color: #55606f; }
+.need-list button[aria-pressed=true] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.why { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 14px; color: #3a4556; background: #fff8e8; }
+.why.low { background: #fdf0ef; }
+.why b { color: var(--text); margin-right: 4px; }
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--navy); color: #fff; font-weight: 600; }
+.filter-bar .btn { flex: none; padding: 8px 14px; }

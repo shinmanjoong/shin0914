@@ -33,6 +33,26 @@ export const TRADES = [
   "데크·외부",
 ];
 
+/** 가정을 확정으로 바꾸는 데 필요한 것. 화면에서 같은 것끼리 묶어 보여 주므로 정해진 이름만 씁니다. */
+export const NEEDED = [
+  "기초 상세도",
+  "구조 상세도",
+  "부분 단면 상세도",
+  "지붕 평면도·상세도",
+  "창호 일람표",
+  "재료마감표",
+  "평면도",
+  "단면도",
+  "입면도",
+  "계단 상세도",
+  "욕실 상세도",
+  "데크·외부 상세도",
+  "설비 도면",
+  "전기 도면",
+  "제품·사양 결정",
+  "현장 확인",
+];
+
 /** 분석 한 번에 쓴 양. 비용 계산에 씁니다. */
 export interface Usage {
   model: string;
@@ -57,6 +77,8 @@ export interface Material {
   waste_rate: number; // 할증률(%)
   basis: string; // 산출 근거(식)
   confidence: "high" | "medium" | "low";
+  reason?: string; // 왜 medium/low 인지. 이유를 받기 전에 만든 기록에는 없음
+  needed?: string; // 확정하는 데 필요한 도면이나 확인 방법(NEEDED 중 하나)
 }
 
 export interface EstimateResult {
@@ -137,7 +159,9 @@ export const RESULT_SCHEMA = {
           "basis",
           "quantity",
           "waste_rate",
+          "reason",
           "confidence",
+          "needed",
         ],
         properties: {
           trade: str,
@@ -147,7 +171,9 @@ export const RESULT_SCHEMA = {
           basis: str,
           quantity: num,
           waste_rate: num,
+          reason: str,
           confidence: { type: "string", enum: ["high", "medium", "low"] },
+          needed: { type: "string", enum: ["", ...NEEDED] },
         },
       },
     },
@@ -173,6 +199,8 @@ const SYSTEM_PROMPT = `당신은 한국 건설 현장 경력이 많은 적산(�
 8. 판독이 불확실한 숫자, 도면 간 불일치, 워터마크나 저해상도로 가려진 부분은 warnings 에 적습니다.
 9. 더 정확해지려면 필요한 도면이나 정보는 missing_info 에 적습니다.
 10. confidence: 도면 치수만으로 계산하면 high, 일부 가정이 섞이면 medium, 대부분 가정이면 low.
+    medium 이나 low 이면 reason 에 무엇을 얼마로 가정했는지, 또는 도면에서 무엇이 안 보이는지를 현장 사람이 바로 알아듣게 한 문장으로 적습니다. 예: "기초 테두리의 폭과 깊이가 도면에 없어 폭 0.6m, 깊이 0.75m로 가정했습니다." "일부 가정", "정보 부족"처럼 뭉뚱그리지 않습니다.
+    needed 에는 그 가정을 확정하려면 무엇이 필요한지 목록에서 가장 알맞은 것 하나를 고릅니다. high 이면 reason 과 needed 를 빈 문자열로 둡니다.
 11. trade: 맞는 것이 있으면 다음 이름 중 하나를 씁니다: ${TRADES.join("; ")}. 변기·세면대·욕조·싱크대 같은 위생기구는 설비·난방에 넣습니다. 맞는 것이 없을 때만 다른 짧은 이름을 씁니다.
 12. building_use 와 drawing_type 은 "단독주택", "평면도"처럼 몇 글자로 짧게 쓰고, 자세한 내용은 summary 에 적습니다.
 13. 답하기 전에 도면을 다시 확인합니다. 도면에 그려지거나 이름이 적히거나 일람표에 있는 문, 창, 위생기구, 붙박이 기구는 모델이나 크기가 없어도 모두 materials 에 넣습니다. 그려진 것을 뺐다면 warnings 에 이름과 이유를 적습니다.
@@ -356,6 +384,8 @@ export function normalizeResult(raw: EstimateResult): EstimateResult {
         waste_rate: Math.max(0, n(m.waste_rate)),
         basis: t(m.basis),
         confidence: (["high", "medium", "low"] as const).includes(m.confidence) ? m.confidence : "low",
+        reason: t(m.reason),
+        needed: NEEDED.includes(t(m.needed)) ? t(m.needed) : "",
       })),
     assumptions: strs(raw.assumptions),
     warnings: strs(raw.warnings),

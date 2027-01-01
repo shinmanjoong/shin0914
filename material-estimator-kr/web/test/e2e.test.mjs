@@ -147,7 +147,7 @@ test("도면을 올리면 요청을 보내고 결과·CSV·기록을 보여준�
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
   const csv = fs.readFileSync(await download.path(), "utf8");
   assert.ok(csv.startsWith("﻿"), "엑셀용 BOM");
-  assert.match(csv, /레미콘,25-24-150,㎥,56\.5,1,57\.07,보통/);
+  assert.match(csv, /레미콘,25-24-150,㎥,56\.5,1,57\.07,일부 가정/);
   assert.match(download.suggestedFilename(), /^material_estimate_\d{8}_\d{4}\.csv$/);
 
   // 기록
@@ -384,7 +384,7 @@ test("[2차] CSV 에서 -로 시작하는 계산식(-1+2)도 수식으로 실행
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
   const csv = fs.readFileSync(await download.path(), "utf8");
   assert.ok(csv.includes(",'-1+2,"), "-1+2 가 수식으로 남음");
-  assert.ok(/,-5\r?\n|,-5$/m.test(csv), "숫자 -5 는 그대로 둬야 함");
+  assert.ok(/,-5(,|\r?\n|$)/m.test(csv), "숫자 -5 는 그대로 둬야 함");
   await context.close();
 });
 
@@ -818,5 +818,55 @@ test("계산식을 수량보다 먼저 받는다(숫자를 먼저 적으면 틀�
     for (const keys of [Object.keys(items.properties), items.required]) assert.ok(keys.indexOf("basis") < keys.indexOf(num), num);
     assert.deepEqual([...items.required].sort(), Object.keys(items.properties).sort());
   }
+  await context.close();
+});
+
+test("확정이 아닌 항목은 이유와 필요한 도면을 바로 보여 주고, 눌러서 모아 볼 수 있다", async () => {
+  const mk = (name, confidence, reason, needed) => ({ trade: "기초·골조", name, spec: "", unit: "EA", basis: "1", quantity: 1, waste_rate: 0, reason, confidence, needed });
+  const result = { ...SAMPLE, materials: [
+    mk("기둥", "high", "", ""),
+    mk("테두리 콘크리트", "low", "폭 0.6m로 가정했습니다. <b>", "기초 상세도"),
+    mk("테두리 거푸집", "low", "깊이 0.7m로 가정했습니다.", "기초 상세도"),
+    mk("지붕재", "medium", "처마를 0.4m로 가정했습니다.", "지붕 평면도·상세도"),
+    mk("이상한 값", "medium", "이유", "없는 도면 이름"),
+  ] };
+  const { page, context, errors, requests } = await newPage({ respond: (r) => r.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body: sseBody(result) }) });
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "floorplan.jpg"));
+  await ready(page);
+  await page.click("#btn-run");
+  await page.waitForSelector("#view-result:not([hidden])");
+  assert.deepEqual(await page.locator(".stat").allTextContents(), ["1도면 확인", "2일부 가정", "2확인 필요"]);
+  assert.equal(await page.locator(".why").count(), 4, "이유는 누르지 않아도 보인다");
+  assert.match(await page.locator(".why").first().innerText(), /폭 0\.6m로 가정했습니다\. <b>\s*확정하려면 기초 상세도/);
+  assert.deepEqual(await page.locator("[data-need] span:first-child").allTextContents(), ["기초 상세도", "지붕 평면도·상세도"]);
+
+  await page.click('[data-filter="low"]');
+  assert.equal(await page.locator(".mat:visible").count(), 2);
+  await page.click('[data-need="지붕 평면도·상세도"]');
+  assert.deepEqual(await page.locator(".mat:visible .mat-name").allTextContents(), ["지붕재"]);
+  await page.click("#btn-filter-off");
+  assert.equal(await page.locator(".mat:visible").count(), 5);
+
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
+  assert.match(fs.readFileSync(await download.path(), "utf8"), /확인 필요,1,깊이 0\.7m로 가정했습니다\.,기초 상세도/);
+  assert.match(JSON.stringify(requests[0].body.system), /reason 에 무엇을 얼마로 가정/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("이유가 없는 예전 기록도 열리고, 모든 항목이 확정이면 안내를 띄우지 않는다", async () => {
+  const { page, context, errors } = await newPage();
+  await page.evaluate((s) => {
+    const item = (id, m) => ({ id, title: id, createdAt: 1, thumb: "", fileNames: ["a"], options: {}, result: { ...s, materials: m } });
+    localStorage.setItem("me-kr.history.v1", JSON.stringify([item("old", s.materials), item("sure", [{ ...s.materials[0], confidence: "high" }])]));
+  }, SAMPLE);
+  await page.click('.tab[data-tab="history"]');
+  await page.click('[data-open="old"]');
+  assert.match(await page.locator(".why").first().innerText(), /기록하기 전에 만들었습니다/);
+  assert.equal(await page.locator("[data-need]").count(), 0);
+  await page.click('.tab[data-tab="history"]');
+  await page.click('[data-open="sure"]');
+  assert.equal(await page.locator("#status-guide").count(), 0);
+  assert.deepEqual(errors, []);
   await context.close();
 });
