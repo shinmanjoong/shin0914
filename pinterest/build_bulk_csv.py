@@ -31,10 +31,9 @@ D = {
 FILES = {"pin1": "pin1_2027", "pin2": "pin2_day_master", "pin3": "pin3_beyond_zodiac", "pin4": "pin4_worksheet",
          "pin5": "pin5_free_starter", "pin6": "pin6_five_elements"}
 SALE_TXT = " New Year launch: 30% off until January 7."
-# (date, pin, variant)  sale pins only before Jan 8; evergreen copies after.
-PLAN = [("2026-12-23","pin1","sale"),("2026-12-23","pin5","free"),("2026-12-25","pin2","sale"),
-        ("2026-12-27","pin3","sale"),("2026-12-27","pin6","free"),("2026-12-30","pin4","sale"),
-        ("2027-01-10","pin1","ever"),("2027-01-13","pin2","ever"),("2027-01-16","pin3","ever"),("2027-01-19","pin4","ever")]
+# (date, pin, variant)  The New Year sale ends Jan 7, 2027, so only evergreen and free pins are scheduled.
+PLAN = [("2027-01-03","pin1","ever"),("2027-01-03","pin5","free"),("2027-01-05","pin2","ever"),
+        ("2027-01-07","pin3","ever"),("2027-01-07","pin6","free"),("2027-01-10","pin4","ever")]
 rows = []
 for date, k, v in PLAN:
     title, desc, kw = D[k]
