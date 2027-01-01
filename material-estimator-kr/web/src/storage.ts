@@ -6,6 +6,10 @@ export interface HistoryItem {
   createdAt: number;
   thumb: string;
   fileNames: string[];
+  /** 화면·CSV에 보여 줄 파일 이름과 분석한 쪽수. 예전 기록에는 없습니다. */
+  fileLabels?: string[];
+  /** 분석한 쪽수 합계(그림은 1쪽). 쪽수를 모르는 PDF가 섞이면 없습니다. */
+  pageTotal?: number;
   options: EstimateOptions;
   result: EstimateResult;
   usage?: Usage;

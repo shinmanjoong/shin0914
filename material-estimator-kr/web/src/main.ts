@@ -8,7 +8,7 @@ import {
   type EstimateResult,
   type Material,
 } from "./estimate";
-import { MAX_FILES, MAX_TOTAL_BASE64, applyPages, prepareFile, sendName, type PreparedFile } from "./files";
+import { MAX_FILES, MAX_TOTAL_BASE64, applyPages, fileLabel, prepareFile, sendName, usedPages, type PreparedFile } from "./files";
 import { pagesLabel } from "./pdf";
 import { CONFIDENCE_LABEL, formatNumber, groupByTrade, toCsv } from "./report";
 import {
@@ -251,6 +251,8 @@ async function run() {
       createdAt: started,
       thumb: files.find((f) => f.mediaType !== "application/pdf")?.thumb ?? files[0].thumb,
       fileNames: files.map(sendName),
+      fileLabels: files.map(fileLabel),
+      ...(files.every(usedPages) ? { pageTotal: files.reduce((n, f) => n + usedPages(f), 0) } : {}),
       options,
       result,
       usage,
@@ -279,6 +281,8 @@ function makeTitle(r: EstimateResult, fs: { name: string }[]): string {
 }
 
 // ---------- 결과 ----------
+const filesSummary = (h: HistoryItem) => `도면 ${h.fileNames.length}개${h.pageTotal ? `, ${h.pageTotal}쪽` : ""}`;
+
 function showResult(item: HistoryItem, from: Tab) {
   current = item;
   showingResult = true;
@@ -290,10 +294,11 @@ function showResult(item: HistoryItem, from: Tab) {
   $("res-summary").innerHTML = `
     <div class="sum-head"><div>
       <h2>${esc(item.title)}</h2>
-      <div class="sum-sub">${new Date(item.createdAt).toLocaleString("ko-KR")} · 도면 ${item.fileNames.length}개</div>
+      <div class="sum-sub">${new Date(item.createdAt).toLocaleString("ko-KR")} · ${filesSummary(item)}</div>
     </div></div>
     ${r.drawing.summary ? `<p class="sum-text">${esc(r.drawing.summary)}</p>` : ""}
     <dl class="kv">
+      <dt>파일</dt><dd id="res-files">${(item.fileLabels ?? item.fileNames).map((n) => `<div>${esc(n)}</div>`).join("")}</dd>
       <dt>도면</dt><dd>${esc(r.drawing.drawing_type)}</dd>
       <dt>구조</dt><dd>${esc(r.drawing.structure_type)}</dd>
       <dt>축척</dt><dd>${esc(r.drawing.scale)}</dd>
@@ -441,7 +446,7 @@ function selectSeg(name: string) {
 
 function exportCsv() {
   if (!current) return;
-  const csv = toCsv(current.result, current.title, current.usage);
+  const csv = toCsv(current.result, current.title, current.usage, current.fileLabels ?? current.fileNames, current.pageTotal);
   const d = new Date(current.createdAt);
   const p2 = (v: number) => String(v).padStart(2, "0");
   // 일부 브라우저는 한글 파일명을 무시하므로 영문으로 저장합니다.
@@ -479,7 +484,8 @@ function renderHistory() {
       (h) => `<li data-open="${esc(h.id)}">
         <img src="${esc(h.thumb)}" alt="">
         <div class="h-main"><div class="h-title">${esc(h.title)}</div>
-          <div class="h-sub">${new Date(h.createdAt).toLocaleString("ko-KR")} · 자재 ${h.result.materials.length}개</div></div>
+          <div class="h-sub">${new Date(h.createdAt).toLocaleString("ko-KR")} · 자재 ${h.result.materials.length}개</div>
+          <div class="h-sub h-file">${esc((h.fileLabels ?? h.fileNames).join(", "))}</div></div>
         <button class="rm" data-del="${esc(h.id)}" aria-label="삭제"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
       </li>`,
     )

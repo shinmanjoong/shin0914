@@ -13,9 +13,11 @@ function row(cells: (string | number)[]): string {
 }
 
 /** 엑셀에서 바로 열리는 CSV(UTF-8 BOM 포함) */
-export function toCsv(r: EstimateResult, title: string, usage?: Usage): string {
+export function toCsv(r: EstimateResult, title: string, usage?: Usage, files: string[] = [], pageTotal?: number): string {
   const lines: string[] = [];
   lines.push(row(["자재 물량 산출서", title]));
+  files.forEach((f, i) => lines.push(row([files.length > 1 ? `도면 파일 ${i + 1}` : "도면 파일", f])));
+  if (pageTotal) lines.push(row(["분석한 쪽수", pageTotal]));
   lines.push(row(["도면 종류", r.drawing.drawing_type]));
   lines.push(row(["구조", r.drawing.structure_type]));
   lines.push(row(["전체 치수", r.drawing.overall_dimensions]));

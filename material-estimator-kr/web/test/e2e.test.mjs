@@ -870,3 +870,28 @@ test("이유가 없는 예전 기록도 열리고, 모든 항목이 확정이면
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test("결과, 기록, CSV에 도면 파일 이름과 분석한 쪽수를 남긴다", async () => {
+  const { page, context, errors } = await newPage();
+  const pdf = async (name, n) => ({ name, mimeType: "application/pdf", buffer: await makePdf(n) });
+  await page.setInputFiles("#in-files", [await pdf("집<b>.pdf", 12), await pdf("전체.pdf", 5), await pdf("한장.pdf", 1)]);
+  await page.setInputFiles("#in-files", path.join(FIXTURES, "floorplan.jpg"));
+  await page.waitForFunction(() => document.querySelectorAll(".file-item").length === 4 && !document.querySelector(".file-item.loading"));
+  await page.fill("[data-pages] >> nth=0", "3, 8-9");
+  await page.press("[data-pages] >> nth=0", "Enter");
+  await page.waitForFunction(() => /12쪽 중 3쪽 사용/.test(document.querySelector(".fi-size")?.textContent));
+  await page.click("#btn-run");
+  await page.waitForSelector("#view-result:not([hidden])");
+  const names = ["집<b>.pdf (12쪽 중 3쪽: 3, 8-9)", "전체.pdf (5쪽 전체)", "한장.pdf (1쪽)", "floorplan.jpg"];
+  assert.deepEqual(await page.locator("#res-files div").allTextContents(), names);
+  assert.match(await page.locator(".sum-sub").textContent(), /도면 4개, 10쪽/);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
+  const csv = fs.readFileSync(await download.path(), "utf8");
+  assert.ok(csv.includes('도면 파일 1,"집<b>.pdf (12쪽 중 3쪽: 3, 8-9)"'));
+  assert.ok(csv.includes("도면 파일 4,floorplan.jpg"));
+  assert.match(csv, /분석한 쪽수,10\r\n/);
+  await page.click('.tab[data-tab="history"]');
+  assert.equal(await page.locator(".h-file").textContent(), names.join(", "));
+  assert.deepEqual(errors, []);
+  await context.close();
+});

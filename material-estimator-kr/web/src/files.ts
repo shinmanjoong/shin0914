@@ -13,6 +13,8 @@ export interface PreparedFile extends DrawingInput {
   id: string;
   thumb: string; // 미리보기용 data URL
   sizeLabel: string;
+  /** 파일 전체 쪽수(그림은 1). 쪽수를 셀 수 없는 PDF는 0 */
+  pageCount: number;
   /** 여러 쪽짜리 PDF: 쓸 쪽을 고를 수 있습니다. data 가 비어 있으면 아직 골라야 하는 상태입니다. */
   pdf?: {
     source: File;
@@ -24,6 +26,16 @@ export interface PreparedFile extends DrawingInput {
 
 /** 보내는 파일 이름. 뽑아낸 PDF는 쪽 번호가 새로 매겨지므로 원본 쪽 번호를 함께 알려 줍니다. */
 export const sendName = (f: PreparedFile) => (f.pdf?.used ? `${f.name} (원본 ${pagesLabel(f.pdf.used)}쪽)` : f.name);
+
+/** 실제로 분석하는 쪽수. 셀 수 없으면 0 */
+export const usedPages = (f: PreparedFile) => f.pdf?.used?.length ?? f.pageCount;
+
+/** 결과에 남기는 이름: "집.pdf (22쪽 전체)", "집.pdf (81쪽 중 3쪽: 3, 8-9)", 그림은 이름만 */
+export function fileLabel(f: PreparedFile): string {
+  if (f.mediaType !== "application/pdf" || !f.pageCount) return f.name;
+  if (f.pdf?.used) return `${f.name} (${f.pageCount}쪽 중 ${f.pdf.used.length}쪽: ${pagesLabel(f.pdf.used)})`;
+  return `${f.name} (${f.pageCount}쪽${f.pageCount > 1 ? " 전체" : ""})`;
+}
 
 function readAsDataURL(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -111,6 +123,7 @@ export async function prepareFile(file: File, budget: number): Promise<PreparedF
       data: "",
       thumb: PDF_THUMB,
       sizeLabel: `${pageCount ? `${pageCount}쪽 · ` : ""}${humanSize(file.size)}`,
+      pageCount,
       ...(pageCount > 1 ? { pdf: { source: file, pageCount, draft: "", used: null } } : {}),
     };
     if (base64Size(file.size) > budget) {
@@ -136,6 +149,7 @@ export async function prepareFile(file: File, budget: number): Promise<PreparedF
     data,
     thumb,
     sizeLabel: humanSize(Math.round((data.length * 3) / 4)),
+    pageCount: 1,
   };
 }
 
