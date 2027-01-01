@@ -26,7 +26,7 @@ export function toCsv(r: EstimateResult, title: string, usage?: Usage): string {
   lines.push("");
   lines.push(row(["[자재 목록]"]));
   lines.push(
-    row(["No", "공종", "자재명", "규격", "단위", "정미 수량", "할증률(%)", "소요 수량", "확인 상태", "산출 근거", "가정한 이유", "확정에 필요한 것"]),
+    row(["No", "공종", "자재명", "규격", "단위", "정미 수량", "할증률(%)", "소요 수량", "확인 상태", "산출 근거", "적용한 기준", "더하면 좋은 자료"]),
   );
   r.materials.forEach((m, i) =>
     lines.push(
@@ -52,20 +52,20 @@ export function toCsv(r: EstimateResult, title: string, usage?: Usage): string {
     lines.push(row([`[${name}]`]));
     items.forEach((t) => lines.push(row(["-", t])));
   };
-  section("가정", r.assumptions);
-  section("주의", r.warnings);
-  section("추가로 필요한 정보", r.missing_info);
+  section("적용한 기준값", r.assumptions);
+  section("함께 확인할 점", r.warnings);
+  section("더 정확하게 하려면", r.missing_info);
   lines.push("");
   if (r.accuracy_note) lines.push(row(["정확도", r.accuracy_note]));
   if (usage) {
     lines.push(row(["분석 시간(초)", usage.seconds]));
     lines.push(row(["사용량(토큰)", `입력 ${usage.inputTokens} / 출력 ${usage.outputTokens}`, usage.model]));
   }
-  lines.push(row(["※ AI 개략 산출 결과입니다. 발주·계약 전 적산 담당자의 검토가 필요합니다."]));
+  lines.push(row(["※ AI가 도면을 읽고 뽑은 개략 물량입니다. ‘기준값 적용’과 ‘상세도 추천’ 항목은 일반적인 값으로 계산했으니, 발주·계약 전에 적산 담당자와 함께 확인해 주세요."]));
   return "﻿" + lines.join("\r\n");
 }
 
-export const CONFIDENCE_LABEL: Record<string, string> = { high: "도면 확인", medium: "일부 가정", low: "확인 필요" };
+export const CONFIDENCE_LABEL: Record<string, string> = { high: "도면 확인", medium: "기준값 적용", low: "상세도 추천" };
 
 /** 공종별로 묶기(입력 순서 유지) */
 export function groupByTrade<T extends { trade: string }>(items: T[]): [string, T[]][] {

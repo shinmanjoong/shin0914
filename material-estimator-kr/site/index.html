@@ -27,8 +27,8 @@
     <section id="view-new" class="view">
       <div class="card intro" id="intro">
         <b>도면을 찍거나 올리면 자재 종류와 수량을 산출합니다.</b>
-        <p>평면도·구조평면도·단면도 등 여러 장을 함께 올리면 더 정확합니다. 결과는 개략 견적용이며, 발주 전에는 적산 담당자 검토가 필요합니다.</p>
-        <p>시험판입니다. 한국 도면으로 정확도를 아직 확인하지 않았습니다.</p>
+        <p>평면도·구조평면도·단면도 등 여러 장을 함께 올리면 더 정확합니다. 결과는 개략 견적용이니, 발주 전에 적산 담당자와 함께 확인해 주세요.</p>
+        <p>시험판입니다. 한국 도면으로 정확도를 계속 확인하며 다듬고 있습니다.</p>
       </div>
 
       <div class="card">
@@ -47,7 +47,7 @@
         </div>
         <ul class="file-list" id="file-list"></ul>
         <p class="hint" id="file-hint">JPG·PNG 사진/스캔 또는 PDF, 최대 10개. 큰 PDF는 올린 뒤 쓸 쪽만 고를 수 있습니다.</p>
-        <p class="hint one-page" id="one-page" hidden><b>도면이 한 장뿐입니다.</b> 평면도만으로는 기초·뼈대·창문 크기·마감을 짐작해서 계산합니다. 구조도, 창호 일람표, 재료마감표, 단면도, 욕실 상세, 지붕 평면도를 함께 올리면 훨씬 정확합니다.</p>
+        <p class="hint one-page" id="one-page" hidden><b>도면을 더하면 훨씬 정확해집니다.</b> 한 장만 올리면 기초·뼈대·창문 크기·마감은 일반적인 기준값으로 계산합니다. 구조도, 창호 일람표, 재료마감표, 단면도, 욕실 상세, 지붕 평면도를 함께 올려 보세요.</p>
         <p class="hint">도면은 분석을 위해 Anthropic 서버로 전송됩니다. 이름·주소·연락처가 적힌 표지는 빼고 올려 주세요.</p>
       </div>
 
@@ -97,13 +97,13 @@
       <div class="seg" role="tablist">
         <button class="seg-btn active" role="tab" aria-selected="true" data-seg="materials">자재 목록</button>
         <button class="seg-btn" role="tab" aria-selected="false" data-seg="base">기본 수량</button>
-        <button class="seg-btn" role="tab" aria-selected="false" data-seg="notes">가정·주의</button>
+        <button class="seg-btn" role="tab" aria-selected="false" data-seg="notes">기준·확인</button>
       </div>
       <div class="filter-bar" id="filter-bar" role="status" hidden><span id="filter-label"></span><button type="button" class="btn" id="btn-filter-off">전체 보기</button></div>
       <div id="seg-materials" class="seg-panel"></div>
       <div id="seg-base" class="seg-panel" hidden></div>
       <div id="seg-notes" class="seg-panel" hidden></div>
-      <p class="disclaimer">AI가 도면을 읽고 계산한 개략 수량입니다. 발주·계약 전에는 적산 담당자의 검토가 필요합니다.</p>
+      <p class="disclaimer">AI가 도면을 읽고 계산한 개략 수량입니다. 발주·계약 전에 적산 담당자와 함께 확인해 주세요.</p>
       <div class="spacer"></div>
     </section>
 

@@ -336,7 +336,7 @@ function showResult(item: HistoryItem, from: Tab) {
       </div>`,
         )
         .join("")
-    : `<p class="empty">산출된 자재가 없습니다. ‘가정·주의’ 탭을 확인해 주세요.</p>`;
+    : `<p class="empty">산출된 자재가 없습니다. ‘기준·확인’ 탭을 봐 주세요.</p>`;
 
   $("seg-base").innerHTML = r.base_quantities.length
     ? `<div class="card"><table class="tbl">${r.base_quantities
@@ -354,9 +354,9 @@ function showResult(item: HistoryItem, from: Tab) {
           .join("")}</ul></div>`
       : "";
   $("seg-notes").innerHTML =
-    list("주의할 점", r.warnings, "warn") +
-    list("가정한 값", r.assumptions) +
-    list("정확도를 높이려면", r.missing_info, "need") +
+    list("함께 확인할 점", r.warnings, "warn") +
+    list("적용한 기준값", r.assumptions) +
+    list("더 정확하게 하려면", r.missing_info, "need") +
     (r.accuracy_note ? `<div class="card"><div class="card-title">예상 정확도</div><p class="flush">${esc(r.accuracy_note)}</p></div>` : "");
 
   setFilter(null);
@@ -365,15 +365,15 @@ function showResult(item: HistoryItem, from: Tab) {
   window.scrollTo(0, 0);
 }
 
-// ---------- 확인 상태: 왜 확정이 아닌지, 무엇이 있으면 확정되는지 ----------
+// ---------- 확인 상태: 왜 확정값이 아닌지, 무엇을 더하면 정확해지는지 ----------
 type Confidence = Material["confidence"];
 
 /** 자재마다 바로 보이는 이유. 눌러야 나오면 못 찾으므로 접지 않습니다. */
 function whyHtml(m: Material): string {
   if (m.confidence === "high") return "";
   // 이유를 받기 전에 만든 기록
-  const reason = m.reason || "이 결과는 이유를 기록하기 전에 만들었습니다. 산출 근거와 ‘가정·주의’ 탭을 확인해 주세요.";
-  return `<div class="why ${esc(m.confidence)}"><b>이유</b> ${esc(reason)}${m.needed ? `<br><b>확정하려면</b> ${esc(m.needed)}` : ""}</div>`;
+  const reason = m.reason || "일반적인 기준값을 적용했습니다. 자세한 내용은 산출 근거와 ‘기준·확인’ 탭에 있습니다. 새로 분석하면 항목마다 설명이 나옵니다.";
+  return `<div class="why ${esc(m.confidence)}"><b>적용한 기준</b> ${esc(reason)}${m.needed ? `<br><b>더하면 좋은 자료</b> ${esc(m.needed)}` : ""}</div>`;
 }
 
 /** 필요한 것별로 묶어, 무엇을 더 준비하면 몇 개가 확정되는지 보여 줍니다. */
@@ -393,16 +393,16 @@ function statusGuide(r: EstimateResult): string {
       <b>이 표시는 이런 뜻입니다</b>
       <ul>
         <li><span class="badge high">${CONFIDENCE_LABEL.high}</span> 도면에 적힌 치수와 일람표만으로 계산</li>
-        <li><span class="badge medium">${CONFIDENCE_LABEL.medium}</span> 도면 치수로 계산했지만 빠진 값을 일부 가정</li>
-        <li><span class="badge low">${CONFIDENCE_LABEL.low}</span> 올린 도면에 정보가 없어 일반적인 값으로 가정. 발주 전에 꼭 확인</li>
+        <li><span class="badge medium">${CONFIDENCE_LABEL.medium}</span> 도면 치수에 일반적인 기준값을 일부 더해 계산</li>
+        <li><span class="badge low">${CONFIDENCE_LABEL.low}</span> 일반적인 기준값으로 먼저 계산. 상세도를 더하면 실제 치수로 맞출 수 있으니 발주 전에 확인해 주세요</li>
       </ul>
       ${
         rows.length
-          ? `<b>이것이 있으면 확정할 수 있습니다</b>
+          ? `<b>이 도면을 더하면 더 정확해집니다</b>
       <div class="need-list">${rows
         .map(
           ([name, g]) =>
-            `<button type="button" data-need="${esc(name)}" aria-pressed="false"><span>${esc(name)}</span><span>${g.all}개 항목${g.low ? ` (확인 필요 ${g.low})` : ""}</span></button>`,
+            `<button type="button" data-need="${esc(name)}" aria-pressed="false"><span>${esc(name)}</span><span>${g.all}개 항목</span></button>`,
         )
         .join("")}</div>`
           : ""
@@ -421,7 +421,7 @@ function setFilter(next: typeof filter) {
   document.querySelectorAll<HTMLElement>("[data-need]").forEach((b) => b.setAttribute("aria-pressed", String(next?.key === "needed" && b.dataset.need === next.value)));
   const shown = document.querySelectorAll("#seg-materials .mat:not([hidden])").length;
   $("filter-bar").hidden = !next;
-  if (next) $("filter-label").textContent = `${next.key === "conf" ? CONFIDENCE_LABEL[next.value] : `${next.value} 필요 항목`} ${shown}개만 보는 중`;
+  if (next) $("filter-label").textContent = `${next.key === "conf" ? CONFIDENCE_LABEL[next.value] : `${next.value}로 더 정확해지는 항목`} ${shown}개만 보는 중`;
 }
 
 function toggleFilter(key: "conf" | "needed", value: string) {

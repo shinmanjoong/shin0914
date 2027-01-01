@@ -217,3 +217,7 @@ button.stat[aria-pressed=true] { border-color: var(--navy); background: #fff; }
 .why b { color: var(--text); margin-right: 4px; }
 .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--navy); color: #fff; font-weight: 600; }
 .filter-bar .btn { flex: none; padding: 8px 14px; }
+/* 경고처럼 보이지 않게 차분한 색으로 */
+button.stat.low b { color: var(--navy-2); }
+.badge.low { background: #e6eefa; color: var(--navy-2); }
+.why.low { background: #eff4fc; }

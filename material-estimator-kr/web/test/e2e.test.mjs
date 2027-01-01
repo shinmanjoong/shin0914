@@ -147,7 +147,7 @@ test("도면을 올리면 요청을 보내고 결과·CSV·기록을 보여준�
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
   const csv = fs.readFileSync(await download.path(), "utf8");
   assert.ok(csv.startsWith("﻿"), "엑셀용 BOM");
-  assert.match(csv, /레미콘,25-24-150,㎥,56\.5,1,57\.07,일부 가정/);
+  assert.match(csv, /레미콘,25-24-150,㎥,56\.5,1,57\.07,기준값 적용/);
   assert.match(download.suggestedFilename(), /^material_estimate_\d{8}_\d{4}\.csv$/);
 
   // 기록
@@ -835,9 +835,9 @@ test("확정이 아닌 항목은 이유와 필요한 도면을 바로 보여 주
   await ready(page);
   await page.click("#btn-run");
   await page.waitForSelector("#view-result:not([hidden])");
-  assert.deepEqual(await page.locator(".stat").allTextContents(), ["1도면 확인", "2일부 가정", "2확인 필요"]);
+  assert.deepEqual(await page.locator(".stat").allTextContents(), ["1도면 확인", "2기준값 적용", "2상세도 추천"]);
   assert.equal(await page.locator(".why").count(), 4, "이유는 누르지 않아도 보인다");
-  assert.match(await page.locator(".why").first().innerText(), /폭 0\.6m로 가정했습니다\. <b>\s*확정하려면 기초 상세도/);
+  assert.match(await page.locator(".why").first().innerText(), /폭 0\.6m로 가정했습니다\. <b>\s*더하면 좋은 자료 기초 상세도/);
   assert.deepEqual(await page.locator("[data-need] span:first-child").allTextContents(), ["기초 상세도", "지붕 평면도·상세도"]);
 
   await page.click('[data-filter="low"]');
@@ -848,8 +848,8 @@ test("확정이 아닌 항목은 이유와 필요한 도면을 바로 보여 주
   assert.equal(await page.locator(".mat:visible").count(), 5);
 
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-export")]);
-  assert.match(fs.readFileSync(await download.path(), "utf8"), /확인 필요,1,깊이 0\.7m로 가정했습니다\.,기초 상세도/);
-  assert.match(JSON.stringify(requests[0].body.system), /reason 에 무엇을 얼마로 가정/);
+  assert.match(fs.readFileSync(await download.path(), "utf8"), /상세도 추천,1,깊이 0\.7m로 가정했습니다\.,기초 상세도/);
+  assert.match(JSON.stringify(requests[0].body.system), /예상 오차 범위\(±%\)는 빠짐없이/);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -862,7 +862,7 @@ test("이유가 없는 예전 기록도 열리고, 모든 항목이 확정이면
   }, SAMPLE);
   await page.click('.tab[data-tab="history"]');
   await page.click('[data-open="old"]');
-  assert.match(await page.locator(".why").first().innerText(), /기록하기 전에 만들었습니다/);
+  assert.match(await page.locator(".why").first().innerText(), /새로 분석하면 항목마다 설명/);
   assert.equal(await page.locator("[data-need]").count(), 0);
   await page.click('.tab[data-tab="history"]');
   await page.click('[data-open="sure"]');
