@@ -7,7 +7,7 @@
 | 한국어 (유튜브에는 이 주소를 넣음) | `https://easy-saju-notes.netlify.app/` |
 | 영어 | `https://easy-saju-notes.netlify.app/en/` |
 
-옛 주소(`moonandcalm.netlify.app/saju/`)는 새 주소로 넘깁니다.
+옛 주소(`moonandcalm.netlify.app/saju/`)는 `netlify/assemble.sh`로 묶은 Moon & Calm 사이트를 올려야 새 주소로 넘어갑니다.
 
 언어 선택 화면도, 브라우저 언어에 따른 자동 이동도 없습니다. 모든 쪽 위쪽의 단추로 같은 쪽의 다른 언어로 갑니다.
 
