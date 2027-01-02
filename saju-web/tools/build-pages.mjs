@@ -1,19 +1,20 @@
-// 한국어(site/)와 영어(site/en/) 다섯 쪽씩과 sitemap.xml을 만든다. 실행: node tools/build-pages.mjs
+// 한국어(site/)와 영어(site/en/) 쪽들과 sitemap.xml을 만든다. 실행: node tools/build-pages.mjs
 // 글을 고치면 이 파일이나 site/js/의 글 파일을 고친 뒤 다시 돌리고, 글꼴도 다시 만든다(tools/subset-fonts.sh).
 import fs from "node:fs";
 import * as KO from "../site/js/texts.js";
 import * as EN from "../site/js/texts-en.js";
+import { WAYS, WAY_PAGES } from "./ways.mjs";
 const SITE = new URL("../site/", import.meta.url);
 const BASE = "https://easy-saju-notes.netlify.app/";
 const W = {
-  ko: { name: "쉬운 사주 노트", nav: ["홈", "정통운세", "생활운세", "애정/궁합", "일간", "보는 법"], menu: "주 메뉴", lang: "언어", locale: "ko_KR",
+  ko: { name: "쉬운 사주 노트", nav: ["홈", "점술", "정통운세", "생활운세", "애정/궁합", "보는 법"], menu: "주 메뉴", lang: "언어", locale: "ko_KR",
     foot: "쉬운 사주 노트는 Moon &amp; Calm이 만들었습니다. 재미와 자기 이해를 위한 글이며, 건강·돈·법과 관련된 결정은 전문가와 상의하세요.", noscript: "이 화면을 쓰려면 브라우저에서 자바스크립트를 켜 주세요." },
-  en: { name: "Easy Saju Notes", nav: ["Home", "Classic", "Everyday", "Love", "Day Masters", "Guide"], menu: "Main menu", lang: "Language", locale: "en_US",
+  en: { name: "Easy Saju Notes", nav: ["Home", "12 Ways", "Classic", "Everyday", "Love", "Guide"], menu: "Main menu", lang: "Language", locale: "en_US",
     foot: "Easy Saju Notes is made by Moon &amp; Calm. It is for fun and self-reflection. For decisions about health, money or law, talk to a professional.", noscript: "Turn on JavaScript in your browser to use this page." },
 };
-const PATHS = ["", "tarot", "read", "ilgan", "guide"];
-// 위쪽 메뉴. 가운데 셋은 첫 화면의 묶음으로 간다
-const NAV = ["", "./#classic", "./#everyday", "./#love", "ilgan", "guide"];
+const PATHS = ["", "read", "tarot", ...WAY_PAGES, "ilgan", "guide"];
+// 위쪽 메뉴. 가운데 넷은 첫 화면의 묶음으로 간다
+const NAV = ["", "./#ways", "./#classic", "./#everyday", "./#love", "guide"];
 const file = p => (p ? `${p}.html` : "./");
 
 const page = ({ lang, path, title, description, body, script = "", schema = "" }) => {
@@ -83,9 +84,9 @@ const TOPICS = {
     ["Premium Compatibility", "How well do the two of you fit?", "We put both birth dates side by side and read how your two hearts meet.", ["Your star rating", "Two hearts"]]],
 };
 const at = lang => (lang === "en" ? 1 : 0);
-// 그림은 모두 직접 그렸다: 달과 산, 복주머니, 포갠 마음
 const HEIGHT = 540; // site/img/ 그림의 높이
 const GROUPS = [
+  { id: "ways", name: ["열두 가지 점술", "Twelve ways to read"], lead: ["마음이 가는 것을 골라 보세요. 생일로 보는 것, 뽑아서 보는 것, 그림에서 고르는 것이 있습니다.", "Pick the one that speaks to you. Some use your birthday, some are drawn by chance, and some ask you to choose pictures."], items: Object.keys(WAYS) },
   { id: "classic", name: ["정통운세", "Classic readings"], lead: ["타고난 사주와 2027년 한 해의 흐름을 봅니다.", "Your birth chart and the year ahead."], items: ["health", "month", "life", "tojeong", "money"] },
   { id: "everyday", name: ["생활운세", "Everyday fortunes"], lead: ["오늘과 이번 주에 가볍게 봅니다.", "Quick readings for today and this week."], items: ["today", "tarot", "week", "lotto"] },
   { id: "love", name: ["애정/궁합", "Love and compatibility"], lead: ["내 짝과 두 사람의 사이를 봅니다.", "Your partner, and the two of you together."], items: ["half", "spouse", "match"] },
@@ -96,26 +97,26 @@ const FREE = {
 };
 
 const H = {
-  ko: { title: "운세와 사주, 오늘의 운세와 2027년 토정비결", h1: "운세/사주", daily: "오늘의 운세", desc: "생년월일을 넣으면 사주 풀이가 바로 나옵니다. 평생운세, 2027년 토정비결과 건강운, 월간·주간 운세, 궁합, 오늘의 운세와 타로를 무료로 보세요.", free: "무료", hint: "띠를 고르면 오늘의 운세가 나옵니다.", people: "사람", work: "일", money: "돈",
+  ko: { title: "사주, 타로, 자미두수, 주역까지 열두 가지 무료 점술", h1: "운세/사주", daily: "오늘의 운세", desc: "사주팔자, 자미두수, 주역과 육효, 오방기, 점성술, 타로, 수비학, 룬, 손금, 관상, 조티쉬, 토정비결 가운데 마음 가는 것을 골라 무료로 보세요.", free: "무료", hint: "띠를 고르면 오늘의 운세가 나옵니다.", people: "사람", work: "일", money: "돈",
     early: "1월 1일부터 2월 4일 무렵(입춘) 사이에 태어났다면 사주에서는 앞 해의 띠로 봅니다.",
-    lead: "생년월일을 넣고 내 운세를 바로 보세요.", note: "모든 메뉴를 가입 없이 무료로 볼 수 있습니다. 더 자세한 풀이는 결과 아래에서 고를 수 있습니다(4.99달러)." },
-  en: { title: "Korean fortunes and Saju readings", h1: "Fortunes and Saju", daily: "Today’s fortune", desc: "Enter your birth date for a free Korean Saju reading: lifetime, 2027 Tojeong, health, money, monthly and weekly fortunes, compatibility, daily fortunes and tarot.", free: "Free", hint: "Choose your animal to read today’s fortune.", people: "People", work: "Work", money: "Money",
+    lead: "열두 가지 점술 가운데 마음 가는 것을 골라 보세요.", note: "모든 메뉴를 가입 없이 무료로 볼 수 있습니다. 사주 풀이는 더 자세한 글을 결과 아래에서 고를 수 있습니다(4.99달러)." },
+  en: { title: "Twelve free readings: Saju, tarot, I Ching, runes and more", h1: "Fortunes and Saju", daily: "Today’s fortune", desc: "Choose your own free reading: Korean Saju, Zi Wei Dou Shu, I Ching, shaman flags, astrology, tarot, numerology, runes, palm, face, Jyotish or Tojeong.", free: "Free", hint: "Choose your animal to read today’s fortune.", people: "People", work: "Work", money: "Money",
     early: "Born between January 1 and about February 4? In Saju you belong to the animal of the year before.",
-    lead: "Enter your birth date and read your fortune right away.", note: "Every menu has a free reading, with no sign-up. You can open the fuller readings below your result ($4.99)." },
+    lead: "Choose from twelve ways to read your fortune.", note: "Every menu has a free reading, with no sign-up. Saju readings also have a fuller version you can open below your result ($4.99)." },
+};
+const card = (lang, ways, skip) => k => {
+    const t = H[lang], i = at(lang), [name, hook] = ways ? WAYS[k].text[i] : FREE[k]?.[i + 1] ?? TOPICS[k][i];
+    return k === skip ? "" : `<li><a href="${ways ? WAYS[k].href ?? `${k}.html` : FREE[k]?.[0] ?? `read.html#${k}`}"><span class="pic"><img src="${lang === "en" ? "../" : ""}img/${k}.webp" alt="" width="960" height="${HEIGHT}"${ways && !skip && GROUPS[0].items.indexOf(k) < 4 ? "" : ' loading="lazy"'}><small>${t.free}</small></span><b>${name}</b><span>${hook}</span></a></li>`;
 };
 const home = lang => {
   const t = H[lang], i = at(lang);
-  const card = k => {
-    const [name, hook] = FREE[k]?.[i + 1] ?? TOPICS[k][i];
-    return `<li><a href="${FREE[k]?.[0] ?? `read.html#${k}`}"><span class="pic"><img src="${lang === "en" ? "../" : ""}img/${k}.webp" alt="" width="960" height="${HEIGHT}"${GROUPS[0].items.includes(k) ? "" : ' loading="lazy"'}><small>${t.free}</small></span><b>${name}</b><span>${hook}</span></a></li>`;
-  };
   return page({ lang, path: "", title: t.title, description: t.desc, script: "daily.js",
     schema: `\n  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: W[lang].name, url: `${BASE}${lang === "en" ? "en/" : ""}`, inLanguage: lang, publisher: { "@type": "Organization", name: "Moon & Calm" } })}</script>`,
     body: `<div class="band"><h1>${t.h1}</h1><p>${t.lead}</p></div>
 ${GROUPS.map(g => `<section class="group" id="${g.id}">
   <h2>${g.name[i]}</h2>
   <p>${g.lead[i]}</p>
-  <ul class="cards n${g.items.length}">${g.items.map(card).join("")}</ul>
+  <ul class="cards n${g.items.length}">${g.items.map(card(lang, g.id === "ways")).join("")}</ul>
 </section>`).join("\n")}
 <p class="group-note">${t.note}</p>
 <section class="hero daily" id="today">
@@ -146,6 +147,16 @@ const tarot = lang => page({ lang, path: "tarot", title: TAROT[lang].title, desc
   <ul class="deck" id="deck"></ul>
   <div class="drawn" id="drawn" tabindex="-1" aria-live="polite" hidden></div>
 </section>` });
+
+const wayPage = key => lang => {
+  const i = at(lang), [name, hook, about, points, how] = WAYS[key].text[i], up = lang === "en" ? "../" : "";
+  return page({ lang, path: key, title: lang === "en" ? `${name}, free` : `무료 ${name}`, description: about, script: "ways/way.js",
+    body: `<div data-way="${key}"><section class="entry"><div class="intro"><img src="${up}img/${key}.webp" alt="" width="960" height="${HEIGHT}"><h1>${name}</h1><p class="hook">${hook}</p><p>${about}</p><ul class="points">${points.map(x => `<li>${x}</li>`).join("")}</ul></div>
+<div class="fill" id="fill"></div></section>
+<section class="reading way-reading" id="reading" tabindex="-1" aria-label="${lang === "en" ? "Your reading" : "결과"}" hidden></section></div>
+<section class="group about-way"><h2>${lang === "en" ? `About ${name}` : `${name} 이야기`}</h2><p>${how}</p><p class="small">${lang === "en" ? "This is for fun and self-reflection. It does not predict the future." : "재미와 자기 이해를 위한 글이며 앞날을 맞히는 도구가 아닙니다."}</p></section>
+<section class="group"><h2>${lang === "en" ? "Try another way" : "다른 점술도 보기"}</h2><ul class="cards more-ways">${Object.keys(WAYS).map(card(lang, true, key)).join("")}</ul></section>` });
+};
 
 const R = {
   ko: { title: "무료 사주 풀이", desc: "생년월일과 태어난 시각을 넣으면 사주 여덟 글자와 풀이가 바로 나옵니다. 평생운세, 2027년 토정비결·건강·재물, 월간·주간 운세, 궁합을 봅니다.", load: "화면을 불러오고 있습니다.", forget: "열쇠 지우기" },
@@ -248,7 +259,7 @@ const guide = lang => page({ lang, path: "guide", title: lang === "en" ? "How to
   body: `<article class="article">\n${GUIDE[lang]}</article>` });
 
 fs.mkdirSync(new URL("en/", SITE), { recursive: true });
-for (const lang of ["ko", "en"]) for (const [name, make] of [["index", home], ["tarot", tarot], ["read", read], ["ilgan", ilgan], ["guide", guide]]) fs.writeFileSync(new URL(`${lang === "en" ? "en/" : ""}${name}.html`, SITE), make(lang));
+for (const lang of ["ko", "en"]) for (const [name, make] of [["index", home], ["tarot", tarot], ["read", read], ["ilgan", ilgan], ["guide", guide], ...WAY_PAGES.map(k => [k, wayPage(k)])]) fs.writeFileSync(new URL(`${lang === "en" ? "en/" : ""}${name}.html`, SITE), make(lang));
 const date = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 fs.writeFileSync(new URL("sitemap.xml", SITE), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

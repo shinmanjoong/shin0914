@@ -14,10 +14,11 @@ import * as DK from "../site/js/daily-ko.js";
 import * as DE from "../site/js/daily-en.js";
 import { CARDS } from "../site/js/tarot-texts.js";
 import { CITIES } from "../site/js/cities.js";
+import { WAY_PAGES } from "../tools/ways.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2" };
 const chart = (y, m, d, minutes = null, lateNight, place) => { const c = S.fourPillars({ y, m, d, minutes, lateNight, place }); return ["year", "month", "day", "hour"].map(k => c[k] && S.name(c[k])).join(" ").trim(); };
 
 test("알려진 사주", () => {
@@ -107,7 +108,7 @@ test.before(async () => {
 });
 test.after(async () => { await browser?.close(); server?.close(); });
 const go = async p => { await page.goto(base + p); if (!/ilgan|guide/.test(p)) await page.waitForSelector("html[data-ready]"); };
-const PAGES = ["", "tarot.html", "read.html", "ilgan.html", "guide.html"];
+const PAGES = ["", "tarot.html", "read.html", "ilgan.html", "guide.html", ...WAY_PAGES.map(k => `${k}.html`)];
 
 test("첫 화면: 띠를 고르면 오늘의 운세가 나오고 언어를 바꿔도 이어진다", async () => {
   await page.clock.setFixedTime(new Date(2027, 0, 2, 12));
@@ -126,14 +127,14 @@ test("첫 화면: 띠를 고르면 오늘의 운세가 나오고 언어를 바�
   assert.match(await page.textContent("#f-title"), /^Dragon: /);
   assert.match(await page.textContent("#f-years"), /2024/);
 });
-test("첫 화면: 그림 카드 열두 장이 세 묶음으로 나뉘고 그림이 모두 나온다", async () => {
+test("첫 화면: 점술 열두 가지와 그림 카드 열두 장이 네 묶음으로 나뉘고 그림이 모두 나온다", async () => {
   await page.setViewportSize({ width: 1280, height: 800 });
   for (const dir of ["", "en/"]) {
     await go(dir);
-    assert.deepEqual(await page.$$eval(".group", l => l.map(x => [x.id, x.querySelectorAll("a").length])), [["classic", 5], ["everyday", 4], ["love", 3]]);
-    assert.ok(await page.$$eval(".cards img", l => Promise.all(l.map(x => { x.loading = "eager"; return x.decode().then(() => x.naturalWidth === 960 && x.naturalHeight === +x.getAttribute("height")); })).then(r => r.length === 12 && r.every(Boolean))));
+    assert.deepEqual(await page.$$eval(".group", l => l.map(x => [x.id, x.querySelectorAll("a").length])), [["ways", 12], ["classic", 5], ["everyday", 4], ["love", 3]]);
+    assert.ok(await page.$$eval(".cards img", l => Promise.all(l.map(x => { x.loading = "eager"; return x.decode().then(() => x.naturalWidth === 960 && x.naturalHeight === +x.getAttribute("height")); })).then(r => r.length === 24 && r.every(Boolean))));
     assert.ok((await page.$$eval(".cards a > span:last-child", l => l.map(x => x.textContent))).every(x => x.endsWith("?")));
-    const a = page.locator('.cards a[href$="#tojeong"]'), name = await a.locator("b").textContent(); await a.click();
+    const a = page.locator('#classic a[href$="#tojeong"]'), name = await a.locator("b").textContent(); await a.click();
     await page.waitForSelector("html[data-ready]"); assert.equal(await page.textContent("#t-title"), name);
     await page.click(".langs a"); await page.waitForSelector(`html[lang=${dir ? "ko" : "en"}][data-ready]`);
     assert.match(await page.textContent("#t-title"), dir ? /토정비결/ : /Tojeong/);

@@ -20,7 +20,7 @@
 | `fortune-en/` | 운세·타로·로또 영문판 앱. 화면은 `app/src/main/assets/www/`, 테스트는 `test/` |
 | `material-estimator-en/` | 도면 자재 산출 영문판 앱. TypeScript 원본은 `web/src/`, 빌드 결과는 `app/src/main/assets/www/app.js`. 소개 페이지는 `intro/`. 공개는 moonandcalm.netlify.app(`netlify/assemble.sh`) |
 | `seo-check-kr/` | 가게 홈페이지 검색 점검 도구 ‘SEO 간판불’(한국어). 사이트는 `site/`, 테스트는 `test/`. 공개는 moonandcalm.netlify.app/ganpan/(`netlify/assemble.sh`) |
-| `saju-web/` | 한국어·영어 사주 사이트 ‘쉬운 사주 노트’(Easy Saju Notes). 누구나 생년월일을 넣고 무료 풀이를 보고, 더 자세한 풀이만 유료. 사이트는 `site/`, 테스트는 `test/`, HTML은 `tools/build-pages.mjs`로 만듦. 풀이 글과 함수는 비공개 저장소 `saju-app`의 `web/`에만 둠. 공개 주소는 easy-saju-notes.netlify.app, /en/(2027-01-02 공개, 전체 풀이는 Gumroad `saju-online` $4.99) |
+| `saju-web/` | 한국어·영어 사주 사이트 ‘쉬운 사주 노트’(Easy Saju Notes). 열두 가지 점술(사주, 자미두수, 주역, 오방기, 점성술, 타로, 수비학, 룬, 손금, 관상, 조티쉬, 토정비결)을 무료로 골라 보고, 더 자세한 풀이만 유료. 사이트는 `site/`, 테스트는 `test/`, HTML은 `tools/build-pages.mjs`로 만듦. 풀이 글과 함수는 비공개 저장소 `saju-app`의 `web/`에만 둠. 공개 주소는 easy-saju-notes.netlify.app, /en/(2027-01-02 공개, 전체 풀이는 Gumroad `saju-online` $4.99) |
 | `estimator-relay/` | 견적 앱 중계 서버(Cloudflare Workers, 아직 배포 안 함). 설계는 `docs/estimator-relay-design.md` |
 | `web-landing/` | GitHub Pages 첫 화면(랜딩), 사주 전자책 무료판 파일(`saju/`), Korea Plus 블로그 이미지(`blog-img/`) |
 | `brand/` | Moon & Calm 로고·아바타 |

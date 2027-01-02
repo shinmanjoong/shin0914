@@ -305,7 +305,7 @@ html[lang="en"] .scraps b { font-size: clamp(0.85rem, 0.6rem + 1.2vw, 1.4rem); }
 .lock form { display: grid; gap: 0.9rem; margin-top: 1rem; }
 /* 입력 화면: 왼쪽 그림과 소개, 오른쪽 입력 칸 */
 .entry { gap: 2rem; }
-.intro, .fill { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+.intro, .fill { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; min-width: 0; }
 .intro img { display: block; width: 100%; height: auto; }
 .intro h1 { font-size: clamp(1.8rem, 1.5rem + 1.2vw, 2.4rem); }
 .entry h2 { margin-top: 0; }
@@ -315,3 +315,68 @@ html[lang="en"] .scraps b { font-size: clamp(0.85rem, 0.6rem + 1.2vw, 1.4rem); }
   .entry .cells { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
   html[lang="en"] .entry .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* 열두 가지 점술 */
+@media (min-width: 860px) { .cards.n12, .cards.more-ways { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.more-ways b { font-size: 1.05rem; } .more-ways { padding-bottom: 3.5rem; } .more-ways a > span:last-child, .more-ways small { display: none; }
+.way-reading { scroll-margin-top: 0; } .way-reading:focus-visible { outline: none; }
+.way-reading > :first-child { padding-top: 0; }
+.about-way p { margin-top: 0.75rem; }
+.fill form { max-width: none; }
+.role { font-weight: 600; color: var(--ink-soft); }
+.three { display: grid; gap: 2.25rem; } .three section { display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
+.part + .three { padding-top: 3rem; }
+.three h2 small, .three h3 small { font: 400 0.95rem/1.3 "Plex KR", sans-serif; color: var(--ink-soft); }
+@media (min-width: 860px) { .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; } }
+.ask-what { display: grid; gap: 0.35rem; max-width: 22rem; }
+/* 괘 */
+.cast { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; min-height: 9.5rem; }
+.cast .hexa, .sign .hexa { width: 9rem; }
+#coins { display: flex; gap: 0.5rem; }
+.coin { display: grid; place-content: center; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: var(--ramie-deep); font-weight: 600; font-size: 0.95rem; }
+.coin.front { background: var(--earth); }
+.hexa { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; align-content: start; }
+.hexa li { height: 0.85rem; background: var(--ink); }
+.hexa .yin { background: linear-gradient(90deg, var(--ink) 43%, transparent 43% 57%, var(--ink) 57%); }
+.hexa .moving { --ink: var(--fire); }
+.sign { display: grid; gap: 1.5rem; } .sign > div { display: grid; gap: 0.5rem; }
+@media (min-width: 620px) { .sign { grid-template-columns: 9rem 1fr; gap: 2.5rem; } }
+.key td { background: #dfe8e5; font-weight: 600; }
+/* 오방기와 룬 */
+.sticks { list-style: none; margin: 0.5rem 0; padding: 0; display: flex; gap: clamp(0.5rem, 3vw, 1.5rem); }
+.sticks button { width: clamp(2.9rem, 12vw, 4rem); height: 13rem; padding: 0; border: 0; background: none; display: grid; justify-items: center; align-content: start; }
+.sticks span { display: block; width: 1.9rem; height: 6.5rem; background: repeating-linear-gradient(115deg, var(--ramie-deep) 0 9px, #b6c6c2 9px 11px); position: relative; }
+.sticks span::after { content: ""; position: absolute; left: calc(50% - 0.2rem); top: 100%; width: 0.4rem; height: 6rem; background: #9a7147; }
+.flagpole { border-left: 0.5rem solid #9a7147; height: 13rem; }
+.flag { display: block; width: min(13rem, 80%); height: 8rem; background: var(--c); box-shadow: inset 0 0 0 1px rgba(34, 48, 74, 0.2); }
+.stones { display: grid; grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr)); gap: 0.75rem; max-width: 30rem; } .stones.got { grid-template-columns: repeat(3, 5rem); }
+.stone { display: grid; place-content: center; width: 100%; max-width: 5rem; aspect-ratio: 1 / 1.2; padding: 0; border: 0; border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%; background: #8fa09d; color: #fff; }
+.stone:nth-child(3n + 2) { background: #7d8f97; } button.stone:hover { background: var(--ink-soft); }
+.stones .stone:has(svg), .three .stone { background: var(--ink); }
+.stone svg { width: 2.2rem; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) { .sticks button, button.stone { transition: transform 0.18s ease-out; } @media (hover: hover) { .sticks button:hover { transform: translateY(-0.5rem); } } }
+/* 숫자 */
+.numbers { display: grid; gap: 2rem; } .numbers section { display: grid; grid-template-columns: 6rem 1fr; gap: 1.25rem; align-items: start; } .numbers section > div { display: grid; gap: 0.4rem; }
+.big { aspect-ratio: 1 / 1.1; } .big b { font-size: 2.6rem; }
+/* 손금과 관상: 그림에서 고르기 */
+.tiles { padding-block: 1.25rem; border-top: 1px solid #a9b9b6; } .tiles legend { float: left; width: 100%; font: 600 1.2rem/1.4 "Hahmlet", serif; } .tiles legend + * { clear: both; }
+.tiles > div { padding-top: 0.75rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.6rem; }
+.tiles label { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.4rem; padding: 0.75rem 0.5rem; background: var(--ramie-light); border: 1.5px solid #a9b9b6; border-radius: 3px; text-align: center; line-height: 1.4; font-size: 0.98rem; cursor: pointer; }
+.tiles label:hover { border-color: var(--ink); } .tiles label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); background: #fff; }
+.tiles label:has(:focus-visible) { outline: 3px solid var(--fire); outline-offset: 2px; }
+.tiles input { position: absolute; top: 0.5rem; left: 0.5rem; }
+.tiles svg, .picked svg { height: 5.5rem; width: auto; max-width: 100%; }
+.skin { fill: #ecd9bf; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; } .mark { fill: none; stroke: var(--fire); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.picked { margin: 0; display: grid; gap: 1.25rem; max-width: 46rem; } .picked > div { display: grid; grid-template-columns: 6rem 1fr; column-gap: 1.25rem; align-items: center; } .picked svg { grid-row: span 2; justify-self: center; }
+.picked dt { align-self: end; } .picked dd { align-self: start; } .picked dt span { font-weight: 400; color: var(--ink-soft); margin-left: 0.6rem; }
+/* 자미두수 명반 */
+.way-reading > h2:first-child { margin-bottom: 1rem; }
+.board { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(8.5rem, auto); gap: 3px; max-width: 54rem; background: var(--ramie-deep); border: 3px solid var(--ramie-deep); }
+.board li { background: #fff; padding: 0.5rem 0.6rem; display: grid; grid-template-rows: auto 1fr auto; gap: 0.3rem; line-height: 1.4; min-width: 0; }
+.board li > b { font-size: 0.95rem; } .board i { font-style: normal; font-weight: 400; background: var(--earth); padding: 0 0.3rem; } .board small { color: var(--ink-soft); text-align: right; }
+.board li > span { display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-content: start; } .board .main { font: 600 1.15rem/1.5 "Hahmlet", serif; } .board .help { font-size: 0.95rem; color: var(--ink-soft); line-height: 1.8; }
+.board em { display: inline-block; white-space: nowrap; font: 600 0.8rem/1 "Plex KR", sans-serif; color: #fff; background: var(--fire); padding: 0.15rem 0.25rem; margin-left: 0.2rem; vertical-align: 0.15em; }
+.board .life { background: var(--ink); color: #fff; } .board .life .help, .board .life small { color: #d5dedc; } .board .life i { color: var(--ink); }
+.board .centre { grid-area: 2 / 2 / 4 / 4; background: var(--ramie-light); align-content: center; grid-template-rows: auto; text-align: center; } .board .centre span { display: block; }
+@media (max-width: 560px) { .board { grid-auto-rows: minmax(7.5rem, auto); } .board li { padding: 0.35rem 0.3rem; } .board li > b { font-size: 0.8rem; } .board .main { font-size: 0.95rem; } .board .help { font-size: 0.8rem; } .board small { font-size: 0.75rem; } .board em { font-size: 0.7rem; }
+  html[lang="en"] .board .main { font-size: 0.72rem; } html[lang="en"] .board li > b { font-size: 0.74rem; } .board .centre { font-size: 0.85rem; } }
