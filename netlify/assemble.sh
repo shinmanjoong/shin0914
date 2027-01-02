@@ -4,6 +4,7 @@
 #   /estimator/        견적 앱 (material-estimator-en/app/src/main/assets/www)
 #   /material-takeoff/ 견적 앱 소개 페이지 (material-estimator-en/intro)
 #   /ganpan/           SEO 간판불 (seo-check-kr/site)
+#   /saju-kr/          여덟조각 사주 (saju-kr/site)
 # 사진 컬러링 앱(/coloring/, /coloring-kr/, /coloring-vn/, /photo-coloring/)은 2026-12-31에 없앴다.
 # 그 주소는 첫 화면으로 넘기고, 방문자 기기에 남은 오프라인 사본(서비스 워커)은 지우게 한다.
 # 사용: netlify/assemble.sh <출력 폴더> [사이트 브랜치]
@@ -17,15 +18,18 @@ git -C "$ROOT" archive FETCH_HEAD moon-and-calm/public | tar -x -C "$OUT" --stri
 cp -r "$ROOT/material-estimator-en/app/src/main/assets/www" "$OUT/estimator"
 cp -r "$ROOT/material-estimator-en/intro" "$OUT/material-takeoff"
 cp -r "$ROOT/seo-check-kr/site" "$OUT/ganpan"
-rm "$OUT/ganpan/sitemap.xml" # 주소는 아래에서 본 사이트맵에 넣는다
+cp -r "$ROOT/saju-kr/site" "$OUT/saju-kr"
+rm "$OUT/ganpan/sitemap.xml" "$OUT/saju-kr/sitemap.xml" # 주소는 아래에서 본 사이트맵에 넣는다
 add_url() { # <주소 경로> <원본 폴더>
   grep -q "netlify.app/$1/<" "$OUT/sitemap.xml" && return
   sed -i "s|</urlset>|<url><loc>https://moonandcalm.netlify.app/$1/</loc><lastmod>$(git -C "$ROOT" log -1 --format=%cs -- "$2")</lastmod></url></urlset>|" "$OUT/sitemap.xml"
 }
 add_url material-takeoff material-estimator-en/intro
 add_url estimator material-estimator-en/app/src/main/assets/www
-# 간판불은 사이트맵에 적힌 주소와 날짜를 그대로 옮긴다
-sed -i "s|</urlset>|$(tr -d '\n' < "$ROOT/seo-check-kr/site/sitemap.xml" | grep -oE '<url>.*</url>')</urlset>|" "$OUT/sitemap.xml"
+# 간판불과 여덟조각 사주는 사이트맵에 적힌 주소와 날짜를 그대로 옮긴다
+for d in seo-check-kr saju-kr; do
+  sed -i "s|</urlset>|$(tr -d '\n' < "$ROOT/$d/site/sitemap.xml" | grep -oE '<url>.*</url>')</urlset>|" "$OUT/sitemap.xml"
+done
 # 없앤 사진 컬러링 앱
 for p in coloring coloring-kr coloring-vn; do
   mkdir -p "$OUT/$p"

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>무료 사주 풀이 | 여덟조각 사주</title>
+  <meta name="description" content="생년월일과 태어난 시각으로 사주 여덟 글자와 일간, 오행, 2027년 정미년 풀이를 무료로 봅니다. 가입이 없고 생일을 저장하지 않습니다.">
+  <link rel="canonical" href="https://moonandcalm.netlify.app/saju-kr/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="여덟조각 사주">
+  <meta property="og:title" content="무료 사주 풀이 | 여덟조각 사주">
+  <meta property="og:description" content="생년월일과 태어난 시각으로 사주 여덟 글자와 일간, 오행, 2027년 정미년 풀이를 무료로 봅니다. 가입이 없고 생일을 저장하지 않습니다.">
+  <meta property="og:url" content="https://moonandcalm.netlify.app/saju-kr/">
+  <meta property="og:image" content="https://moonandcalm.netlify.app/saju-kr/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#e3eae8">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/hahmlet.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"여덟조각 사주","url":"https://moonandcalm.netlify.app/saju-kr/","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"Moon & Calm"}}</script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="./">여덟조각 사주</a>
+  <nav aria-label="주 메뉴">
+    <a href="ilgan.html">일간 풀이</a>
+    <a href="guide.html">보는 법</a>
+  </nav>
+</header>
+<main>
+<section class="hero">
+  <div class="ask">
+    <h1>태어난 순간을<br>여덟 조각으로 풀다</h1>
+    <p>생일을 넣으면 사주 여덟 글자와 타고난 성향, 2027년의 주제를 보여 드립니다. 무료이고 가입이 없습니다.</p>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="birth">생년월일 여덟 자리</label>
+        <input type="text" id="birth" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="19900515" aria-describedby="birth-error">
+        <p class="error" id="birth-error" role="alert"></p>
+      </div>
+      <fieldset>
+        <legend>달력</legend>
+        <div class="choices">
+          <label><input type="radio" name="calendar" value="solar" checked> 양력</label>
+          <label><input type="radio" name="calendar" value="lunar"> 음력</label>
+          <label><input type="radio" name="calendar" value="leap"> 음력 윤달</label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="time">태어난 시각 네 자리(24시간제)</label>
+        <div class="pair">
+          <input type="text" id="time" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="1430" aria-describedby="time-error">
+          <label class="check"><input type="checkbox" id="unknown"> 모름</label>
+        </div>
+        <p class="error" id="time-error" role="alert"></p>
+      </div>
+      <button class="main-button">풀이</button>
+      <p class="small">생일은 이 기기 안에서만 계산하고 어디에도 보내거나 저장하지 않습니다. 한국에서 태어난 분을 기준으로 합니다.</p>
+    </form>
+  </div>
+  <div class="cloth-wrap" id="cloth-wrap" tabindex="-1" role="group" aria-labelledby="cloth-caption">
+    <ol class="cloth" id="cloth"></ol>
+    <p class="small" id="cloth-caption" aria-live="polite"></p>
+    <p id="to-reading" hidden><a href="#reading">아래 풀이 읽기</a></p>
+    <noscript><p>풀이를 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+  </div>
+</section>
+<section class="reading" id="reading" aria-labelledby="r-title" hidden>
+  <div class="reading-head">
+    <h2 id="r-title"></h2>
+    <p id="r-lead"></p>
+  </div>
+  <div class="two">
+    <div><h3>힘이 되는 점</h3><p id="r-good"></p></div>
+    <div><h3>돌아볼 점</h3><p id="r-care"></p></div>
+  </div>
+  <div class="part">
+    <h2>오행은 이렇게 나뉩니다</h2>
+    <ul class="scraps" id="r-scraps"></ul>
+    <ul class="notes" id="r-elements"></ul>
+    <p class="small">글자 수만 센 값입니다. 많거나 없다고 좋고 나쁨이 정해지지 않습니다.</p>
+  </div>
+  <div class="two">
+    <div class="part"><h2>2027년 정미년</h2><p id="r-year"></p><p class="small">사주에서 2027년은 2월 4일 입춘부터입니다.</p></div>
+    <div class="part"><h2 id="r-today-title"></h2><p id="r-today"></p></div>
+  </div>
+  <div class="part">
+    <h2>이렇게 계산했습니다</h2>
+    <ul class="notes" id="r-notes"></ul>
+    <div id="late" hidden><p id="late-text"></p><div class="actions" style="padding-top:.75rem"><button type="button" class="quiet" id="late-button"></button></div></div>
+  </div>
+  <div class="actions"><button type="button" class="quiet" id="copy">결과 복사</button><span id="copied" role="status"></span></div>
+</section>
+<section class="text">
+  <h2>사주를 조금 더 알고 싶다면</h2>
+  <div class="links">
+    <div><a href="ilgan.html">일간 열 가지</a><p>갑목부터 계수까지, 나를 나타내는 글자의 성향을 모았습니다.</p></div>
+    <div><a href="guide.html">사주 여덟 글자 보는 법</a><p>네 기둥의 뜻과 입춘, 시각 보정, 윤달을 설명합니다.</p></div>
+  </div>
+</section>
+</main>
+<footer class="bottom">
+  <p>여덟조각 사주는 Moon &amp; Calm이 만들었습니다. 재미와 자기 이해를 위한 글이며, 건강·돈·법과 관련된 결정은 전문가와 상의하세요.</p>
+</footer>
+</body>
+</html>
