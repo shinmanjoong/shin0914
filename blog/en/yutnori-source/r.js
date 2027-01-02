@@ -1,0 +1,3 @@
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();await Promise.all([['poster','8.5in','11in'],['kit','8.5in','11in'],['pin','10in','15in']].map(async([n,w,h])=>{const p=await b.newPage({viewport:{width:parseFloat(w)*96,height:parseFloat(h)*96},deviceScaleFactor:n=='pin'?1000/960:2});await p.goto('file://'+__dirname+'/'+n+'.html');await p.evaluate(()=>document.fonts.ready);
+console.log(n,await p.evaluate(()=>[...document.querySelectorAll('section,.c,.t,body')].filter(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1).map(e=>e.className||e.tagName)));
+if(n=='pin')await p.screenshot({path:'pin.png'});else await p.pdf({path:n+'.pdf',width:w,height:h,printBackground:true,preferCSSPageSize:true})}));await b.close()})()
