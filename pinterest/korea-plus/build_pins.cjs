@@ -1,4 +1,4 @@
-// Korea Plus 설날 핀 6장(1000x1500) 만들기. Moon & Calm 핀(../build_pins.py)과 섞지 않는다.
+// Korea Plus 설날 핀 7장(1000x1500) 만들기. Moon & Calm 핀(../build_pins.py)과 섞지 않는다.
 // 글꼴: 빈 폴더에서 npm i @fontsource/young-serif @fontsource/instrument-sans @fontsource/noto-serif-kr
 // 사용법: node build_pins.cjs <그 폴더의 node_modules 경로>
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
@@ -35,6 +35,14 @@ const pins = {
     <li><b>Simmer</b><span>dried anchovies and kelp for 15 minutes, or use beef brisket</span></li>
     <li><b>Cook</b><span>the rice cakes a few minutes, until they float</span></li>
     <li><b>Top</b><span>with egg, toasted seaweed, green onion and sesame oil</span></li></ol></section>${foot}</main>`,
+  'sebae-howto': `<main class="red steps"><section class="top"><h1>How to do a Korean New Year’s bow</h1>
+    <p class="lead">It’s called sebae. Once is enough, and slow is better.</p></section>
+    <section class="recipe"><ol><li><b>Fold</b><span>your hands at your belly. Men: left on top. Women: right on top.</span></li>
+    <li><b>Kneel</b><span>left knee first, then the right</span></li>
+    <li><b>Bow</b><span>slowly, for about three seconds, without speaking</span></li>
+    <li><b>Rise</b><span>right knee first, then fold your hands again</span></li>
+    <li><b>Listen</b><span>to the elder’s good wishes, then say yours</span></li></ol></section>
+    <section class="greet"><p lang="ko">새해 복 많이 받으세요</p><span>sae-hae bok ma-ni ba-deu-se-yo<br>Happy New Year</span></section>${foot}</main>`,
 };
 const css = `*{box-sizing:border-box;margin:0;padding:0}body{width:1000px;height:1500px}
 main{width:1000px;height:1500px;display:flex;flex-direction:column;font:400 34px/1.35 'Instrument Sans','Noto Serif KR',sans-serif;overflow:hidden}
@@ -51,7 +59,7 @@ footer{margin-top:auto;flex:none;height:96px;padding:0 64px;display:flex;align-i
 .words b{font:700 86px 'Noto Serif KR'}.words em{font-style:normal;color:var(--a);font-weight:600}.words p{font-size:38px}
 .greet{flex:none;margin-top:14px;padding:32px 64px 34px;background:#f4c95d;color:#2b1d17}.greet p{font:700 72px/1.2 'Noto Serif KR';white-space:nowrap}.greet span{display:block;margin-top:10px;font-size:34px}
 dl{display:grid;grid-template-columns:230px 1fr;margin-top:40px;align-items:baseline;row-gap:22px}dt{font:400 58px 'Young Serif';color:var(--a)}dd{font-size:42px}
-.recipe{padding-top:44px}.recipe .lead{margin-top:12px}ol{list-style:none;margin-top:30px}li{display:grid;grid-template-columns:225px 1fr;align-items:baseline;padding:15px 0;border-top:2px solid #2b1d1726}li b{font:400 46px 'Young Serif';color:var(--a)}li span{font-size:34px;line-height:1.25}`;
+.steps .top{padding-bottom:0}.steps .recipe{padding-top:10px}.steps li{padding:22px 0;border-color:#fff6e938}.steps li b{font-size:54px}.steps li span{font-size:37px}.recipe{padding-top:44px}.recipe .lead{margin-top:12px}ol{list-style:none;margin-top:30px}li{display:grid;grid-template-columns:225px 1fr;align-items:baseline;padding:15px 0;border-top:2px solid #2b1d1726}li b{font:400 46px 'Young Serif';color:var(--a)}li span{font-size:34px;line-height:1.25}`;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1000, height: 1500 } });
   const out = path.join(__dirname, 'pins'), tmp = path.join(out, '_tmp.html');

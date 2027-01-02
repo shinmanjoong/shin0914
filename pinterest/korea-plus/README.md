@@ -29,7 +29,7 @@ Korea Plus Pinterest 계정(@thekoreaplus) 전용입니다. Moon & Calm 계정�
 
 ## 4. `seollal-2-yutnori.jpg` (1월 13일)
 - 보드: Korean Culture & Traditions
-- 링크: 윷놀이 글을 게시했으면 그 주소, 아니면 설날 글 (`posts/README.md` 참고)
+- 링크: 윷놀이 글 주소. 글을 게시하면 이 핀은 자동으로 올라갈 예정이니, 올라갔으면 건너뜁니다 (`posts/README.md` 참고)
 - 제목: How to Play Yutnori, the Korean New Year Board Game
 - 설명: Yutnori is the game Korean families play on Lunar New Year. Throw four wooden sticks and count how many land flat side up: do, gae, geol, yut or mo. That tells you how far to move. Save this chart for your own game, and read more about Seollal traditions.
 - 대체 텍스트: Chart of the five yutnori throws: do 1 space, gae 2, geol 3, yut 4 and mo 5.
@@ -47,3 +47,10 @@ Korea Plus Pinterest 계정(@thekoreaplus) 전용입니다. Moon & Calm 계정�
 - 제목: The Meaning Behind Korean New Year Rice Cakes
 - 설명: White for a clean start, long for a long life, round like old coins for money. The rice cakes in tteokguk, Korea's Lunar New Year soup, all carry a wish. Find out where the tradition comes from and how the soup changes from region to region.
 - 대체 텍스트: Hands slicing a long white rice cake stick into thin oval pieces.
+
+## 7. `sebae-howto.jpg` (세배 글과 함께, 1월 19일까지)
+- 보드: Korean Culture & Traditions
+- 링크: 세배 글 주소. 자동으로 올라갔으면 건너뜁니다
+- 제목: How to Do Sebae: The Korean New Year's Bow, Step by Step
+- 설명: Which hand goes on top? When do you speak? Learn how to do sebae, the bow Koreans give their elders on Lunar New Year, in five steps, plus how to say Happy New Year in Korean. Save it for Seollal, February 7, 2027.
+- 대체 텍스트: Five steps for a Korean New Year's bow: fold, kneel, bow, rise and listen.
