@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>내 사주 풀이 | 쉬운 사주 노트</title>
-  <meta name="description" content="생년월일과 태어난 시각으로 사주 여덟 글자를 찾고 평생운세, 월간·주간 운세, 2027년 건강·재물·토정비결, 궁합을 풀어 주는 유료 풀이입니다.">
-  <link rel="canonical" href="https://moonandcalm.netlify.app/saju/read">
-  <link rel="alternate" hreflang="ko" href="https://moonandcalm.netlify.app/saju/read">
-  <link rel="alternate" hreflang="en" href="https://moonandcalm.netlify.app/saju/en/read">
+  <title>무료 사주 풀이 | 쉬운 사주 노트</title>
+  <meta name="description" content="생년월일과 태어난 시각을 넣으면 사주 여덟 글자와 풀이가 바로 나옵니다. 평생운세, 2027년 토정비결·건강·재물, 월간·주간 운세, 궁합을 봅니다.">
+  <link rel="canonical" href="https://easy-saju-notes.netlify.app/read">
+  <link rel="alternate" hreflang="ko" href="https://easy-saju-notes.netlify.app/read">
+  <link rel="alternate" hreflang="en" href="https://easy-saju-notes.netlify.app/en/read">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:site_name" content="쉬운 사주 노트">
-  <meta property="og:title" content="내 사주 풀이">
-  <meta property="og:description" content="생년월일과 태어난 시각으로 사주 여덟 글자를 찾고 평생운세, 월간·주간 운세, 2027년 건강·재물·토정비결, 궁합을 풀어 주는 유료 풀이입니다.">
-  <meta property="og:url" content="https://moonandcalm.netlify.app/saju/read">
-  <meta property="og:image" content="https://moonandcalm.netlify.app/saju/share.png">
+  <meta property="og:title" content="무료 사주 풀이">
+  <meta property="og:description" content="생년월일과 태어난 시각을 넣으면 사주 여덟 글자와 풀이가 바로 나옵니다. 평생운세, 2027년 토정비결·건강·재물, 월간·주간 운세, 궁합을 봅니다.">
+  <meta property="og:url" content="https://easy-saju-notes.netlify.app/read">
+  <meta property="og:image" content="https://easy-saju-notes.netlify.app/share.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#e3eae8">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -26,35 +26,13 @@
 <header class="top">
   <a class="name" href="./">쉬운 사주 노트</a>
   <div class="langs" role="group" aria-label="언어"><span aria-current="true">한국어</span><a href="en/read.html" hreflang="en" lang="en">English</a></div>
-  <nav aria-label="주 메뉴"><a href="./">운세</a><a href="tarot.html">타로</a><a href="read.html" aria-current="page">사주 풀이</a><a href="ilgan.html">일간</a><a href="guide.html">보는 법</a></nav>
+  <nav aria-label="주 메뉴"><a href="./">홈</a><a href="./#classic">정통운세</a><a href="./#everyday">생활운세</a><a href="./#love">애정/궁합</a><a href="ilgan.html">일간</a><a href="guide.html">보는 법</a></nav>
 </header>
 <main>
 <noscript><p>이 화면을 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
-<div id="gate" class="gate">
-  <section class="ask">
-    <h1 id="gate-title">내 사주 풀이</h1>
-    <p>구매한 분만 볼 수 있는 풀이입니다. 열쇠를 넣으면 생년월일을 적는 화면이 열립니다.</p>
-    <p><a class="main-button" href="https://shinspire535.gumroad.com/l/saju-online">구매</a></p><p>4.99달러, 한 번 결제로 열 가지 모두. Gumroad에서 결제하면 메일로 열쇠가 옵니다.</p>
-    <form id="unlock" novalidate>
-      <h2>열쇠가 있다면</h2>
-      <div class="field">
-        <label for="key">구매 메일에 있는 열쇠</label>
-        <input type="text" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" aria-describedby="key-error key-note">
-        <p class="error" id="key-error" role="alert"></p>
-        <p id="key-state" role="status"></p>
-      </div>
-      <button class="main-button">열기</button>
-      <p class="small" id="key-note">열쇠는 이 기기에 저장해 다음에 바로 열립니다.</p>
-    </form>
-  </section>
-  <section class="inside">
-    <h2>풀이에 담긴 것</h2>
-    <ul class="five"><li data-topic="health"><b>2027 건강운</b><span>타고난 몸의 기운과 돌볼 곳, 열두 달의 생활 습관을 봅니다.</span></li><li data-topic="month"><b>월간 종합운세</b><span>고른 달을 총론, 재물, 애정, 건강, 일, 사람, 좋은 날까지 일곱 가지로 봅니다.</span></li><li data-topic="life"><b>평생운세</b><span>여덟 글자로 타고난 성향과 십 년마다 바뀌는 대운을 봅니다.</span></li><li data-topic="tojeong"><b>2027 토정비결</b><span>음력 생일로 144괘 가운데 내 괘를 뽑아 한 해를 봅니다. 괘는 전해 오는 방법으로 뽑고, 글은 요즘 말로 새로 썼습니다.</span></li><li data-topic="money"><b>2027 부자되기</b><span>돈이 들어오는 길과 새는 곳, 챙길 달과 아낄 달을 봅니다.</span></li><li data-topic="week"><b>주간 종합운세</b><span>한 주의 가장 좋은 날과 쉬어 갈 날, 날마다 챙길 일을 봅니다.</span></li><li data-topic="lotto"><b>프리미엄 로또운세</b><span>내 사주의 숫자를 섞어 이번 주 번호를 뽑습니다. 재미로 보는 번호이며 당첨 확률을 높이지 않습니다.</span></li><li data-topic="half"><b>내 사랑 반쪽찾기</b><span>나를 채워 주는 사람은 어떤 사람인지, 어디에서 만나기 쉬운지 봅니다.</span></li><li data-topic="spouse"><b>내 운명의 배우자</b><span>사주의 배우자 자리와 배우자 별로 어울리는 짝과 인연의 해를 봅니다.</span></li><li data-topic="match"><b>프리미엄 궁합</b><span>두 사람의 생년월일로 마음, 생활, 집안, 서로 채워 주는 기운을 봅니다.</span></li></ul>
-    <p class="small">생년월일은 서버로 보내거나 저장하지 않습니다. 풀이는 모두 쓰는 분의 기기에서 계산합니다.</p>
-  </section>
-</div>
-<div id="reader" tabindex="-1" hidden></div>
-<p class="small forget"><button type="button" class="plain" id="forget">열쇠 지우기</button></p>
+<div id="reader"><p role="status">화면을 불러오고 있습니다.</p></div>
+<script type="application/json" id="topics">{"health":["2027 건강운","올해는 몸 어디부터 챙기면 좋을까요?","타고난 기운으로 쉽게 지치는 곳을 찾고, 생활에서 돌보는 방법을 알려 드립니다.",["약해지기 쉬운 곳","기운의 치우침","생활 습관"]],"month":["월간 종합운세","이번 달, 나아갈 때일까요 쉬어 갈 때일까요?","내 일간과 이달의 글자를 견주어 한 달의 흐름을 봅니다.",["이달의 총론","흐름 별점","좋은 날과 쉬어 갈 날"]],"life":["평생운세","나는 어떤 사람으로 태어났을까요?","태어난 해, 달, 날, 시각에서 여덟 글자를 찾아 성격과 사랑, 일, 기운의 균형을 풀어 드립니다.",["타고난 성격","사랑과 일","오행 균형"]],"tojeong":["2027 토정비결","144괘 가운데 올해 내 괘는 무엇일까요?","음력 생일로 괘를 뽑아 한 해의 바탕을 봅니다. 괘는 전해 오는 방법으로 뽑고, 글은 요즘 말로 새로 썼습니다.",["올해의 괘","한 해의 바탕","괘를 뽑은 방법"]],"money":["2027 부자되기","내 돈은 어디에서 들어올까요?","사주에서 재물을 뜻하는 글자를 세어, 나에게 맞는 돈 버는 길을 찾아 드립니다.",["타고난 재물 그릇","돈이 들어오는 길"]],"week":["주간 종합운세","이번 주 중요한 약속, 언제가 좋을까요?","월요일부터 일요일까지 내 사주와 맞는 날을 찾아 드립니다.",["가장 좋은 날","쉬어 갈 날","요일별 흐름"]],"lotto":["프리미엄 로또운세","내 사주에 맞는 숫자는 무엇일까요?","나를 돕는 기운의 숫자를 섞어 이번 주 번호를 뽑습니다. 재미로 보는 번호이며 당첨 확률을 높이지 않습니다.",["나를 돕는 기운","이번 주 번호"]],"half":["내 사랑 반쪽찾기","나를 채워 줄 사람은 어떤 사람일까요?","내 사주에 모자란 기운을 찾아, 함께 있을 때 편한 사람을 그려 봅니다.",["내 반쪽의 모습","마음이 끌리는 짝"]],"spouse":["내 운명의 배우자","나와 평생을 함께할 사람은 누구일까요?","사주에는 배우자를 뜻하는 자리가 있습니다. 그 자리의 글자로 짝의 성격과 함께 사는 모습을 봅니다.",["배우자의 성격","함께 사는 모습"]],"match":["프리미엄 궁합","우리 두 사람, 얼마나 잘 맞을까요?","두 사람의 생년월일을 나란히 놓고 두 마음이 어떻게 만나는지 봅니다.",["궁합 별점","두 사람의 마음"]]}</script>
+<p class="small forget"><button type="button" class="plain" id="forget" hidden>열쇠 지우기</button></p>
 </main>
 <footer class="bottom">
   <p>쉬운 사주 노트는 Moon &amp; Calm이 만들었습니다. 재미와 자기 이해를 위한 글이며, 건강·돈·법과 관련된 결정은 전문가와 상의하세요.</p>

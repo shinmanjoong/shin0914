@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Saju reading | Easy Saju Notes</title>
-  <meta name="description" content="A paid Korean Saju reading from your date, time and place of birth: lifetime, monthly and weekly readings, 2027 health, money and Tojeong, and compatibility.">
-  <link rel="canonical" href="https://moonandcalm.netlify.app/saju/en/read">
-  <link rel="alternate" hreflang="ko" href="https://moonandcalm.netlify.app/saju/read">
-  <link rel="alternate" hreflang="en" href="https://moonandcalm.netlify.app/saju/en/read">
+  <title>Free Saju reading | Easy Saju Notes</title>
+  <meta name="description" content="Enter your date, time and place of birth to see your eight characters and reading right away: lifetime, 2027 Tojeong, health, money, monthly and weekly fortunes, and compatibility.">
+  <link rel="canonical" href="https://easy-saju-notes.netlify.app/en/read">
+  <link rel="alternate" hreflang="ko" href="https://easy-saju-notes.netlify.app/read">
+  <link rel="alternate" hreflang="en" href="https://easy-saju-notes.netlify.app/en/read">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Easy Saju Notes">
-  <meta property="og:title" content="Your Saju reading">
-  <meta property="og:description" content="A paid Korean Saju reading from your date, time and place of birth: lifetime, monthly and weekly readings, 2027 health, money and Tojeong, and compatibility.">
-  <meta property="og:url" content="https://moonandcalm.netlify.app/saju/en/read">
-  <meta property="og:image" content="https://moonandcalm.netlify.app/saju/share-en.png">
+  <meta property="og:title" content="Free Saju reading">
+  <meta property="og:description" content="Enter your date, time and place of birth to see your eight characters and reading right away: lifetime, 2027 Tojeong, health, money, monthly and weekly fortunes, and compatibility.">
+  <meta property="og:url" content="https://easy-saju-notes.netlify.app/en/read">
+  <meta property="og:image" content="https://easy-saju-notes.netlify.app/share-en.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#e3eae8">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -26,35 +26,13 @@
 <header class="top">
   <a class="name" href="./">Easy Saju Notes</a>
   <div class="langs" role="group" aria-label="Language"><a href="../read.html" hreflang="ko" lang="ko">한국어</a><span aria-current="true">English</span></div>
-  <nav aria-label="Main menu"><a href="./">Home</a><a href="tarot.html">Tarot</a><a href="read.html" aria-current="page">Reading</a><a href="ilgan.html">Day Masters</a><a href="guide.html">Guide</a></nav>
+  <nav aria-label="Main menu"><a href="./">Home</a><a href="./#classic">Classic</a><a href="./#everyday">Everyday</a><a href="./#love">Love</a><a href="ilgan.html">Day Masters</a><a href="guide.html">Guide</a></nav>
 </header>
 <main>
 <noscript><p>Turn on JavaScript in your browser to use this page.</p></noscript>
-<div id="gate" class="gate">
-  <section class="ask">
-    <h1 id="gate-title">Your Saju reading</h1>
-    <p>This reading is for people who have bought it. Enter your key and the birth date form opens.</p>
-    <p><a class="main-button" href="https://shinspire535.gumroad.com/l/saju-online">Buy</a></p><p>$4.99, one payment for all ten. Pay on Gumroad and your key arrives by email.</p>
-    <form id="unlock" novalidate>
-      <h2>Already have a key?</h2>
-      <div class="field">
-        <label for="key">The key in your receipt</label>
-        <input type="text" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" aria-describedby="key-error key-note">
-        <p class="error" id="key-error" role="alert"></p>
-        <p id="key-state" role="status"></p>
-      </div>
-      <button class="main-button">Open</button>
-      <p class="small" id="key-note">We keep the key on this device so the reading opens next time.</p>
-    </form>
-  </section>
-  <section class="inside">
-    <h2>What the reading covers</h2>
-    <ul class="five"><li data-topic="health"><b>2027 Health</b><span>See your element, what to look after, and a habit for each month.</span></li><li data-topic="month"><b>Monthly Reading</b><span>See any month in seven parts: overview, money, love, health, work, people and good days.</span></li><li data-topic="life"><b>Lifetime Reading</b><span>See your eight characters, your nature and your ten-year seasons.</span></li><li data-topic="tojeong"><b>2027 Tojeong</b><span>A Korean New Year custom that draws your sign out of 144 from your lunar birthday. We use the traditional method and wrote the text in plain words.</span></li><li data-topic="money"><b>2027 Money</b><span>See how money comes in, where it slips away, and which months to save.</span></li><li data-topic="week"><b>Weekly Reading</b><span>See the best day, the slow day and one thing to do each day of the week.</span></li><li data-topic="lotto"><b>Premium Lucky Numbers</b><span>Draw this week’s lottery numbers from the numbers in your chart. They are for fun and don’t improve your odds.</span></li><li data-topic="half"><b>Find Your Other Half</b><span>See what kind of person balances you and where you might meet.</span></li><li data-topic="spouse"><b>Your Future Spouse</b><span>Read the spouse seat and spouse star in your chart, and the years when ties move.</span></li><li data-topic="match"><b>Premium Compatibility</b><span>Use both birth dates to see heart, daily life, family and how your elements fill each other.</span></li></ul>
-    <p class="small">Your birth date is never sent to or stored on a server. The reading is worked out on your own device.</p>
-  </section>
-</div>
-<div id="reader" tabindex="-1" hidden></div>
-<p class="small forget"><button type="button" class="plain" id="forget">Remove key</button></p>
+<div id="reader"><p role="status">Loading the page.</p></div>
+<script type="application/json" id="topics">{"health":["2027 Health","Where should you look after yourself first this year?","We find what tires you easily from the elements you were born with, and suggest everyday ways to care for it.",["What to look after","Your balance","Daily habits"]],"month":["Monthly Reading","Is this a month to push on or to slow down?","We compare your Day Master with the signs of the month to read how it flows.",["This month’s overview","Your star rating","Good days and slow days"]],"life":["Lifetime Reading","What kind of person were you born to be?","We find the eight characters in your year, month, day and hour of birth, and read your nature, love, work and balance from them.",["Your nature","Love and work","Five Elements"]],"tojeong":["2027 Tojeong","Which of the 144 signs is yours this year?","Koreans have long drawn a Tojeong sign at New Year. We draw yours from your lunar birthday the traditional way and explain it in plain words.",["Your sign for 2027","The mood of your year","How we drew it"]],"money":["2027 Money","Where is your money likely to come from?","We count the characters that stand for wealth in your chart and find the way of earning that suits you.",["Your money nature","How money comes in"]],"week":["Weekly Reading","Which day this week suits your important plans?","We look at Monday to Sunday and find the days that go well with your chart.",["Your best day","Your slow day","Each day’s flow"]],"lotto":["Premium Lucky Numbers","Which numbers go with your chart?","We mix in the numbers of the element that helps you and draw a set for this week. They are for fun and don’t improve your odds.",["Your helping element","This week’s numbers"]],"half":["Find Your Other Half","What kind of person completes you?","We find the element your chart has least of and describe someone who feels easy to be with.",["What they are like","Who attracts you"]],"spouse":["Your Future Spouse","Who might you share your life with?","One seat in a Saju chart stands for your spouse. Its character describes their nature and your life together.",["Their nature","Life together"]],"match":["Premium Compatibility","How well do the two of you fit?","We put both birth dates side by side and read how your two hearts meet.",["Your star rating","Two hearts"]]}</script>
+<p class="small forget"><button type="button" class="plain" id="forget" hidden>Remove key</button></p>
 </main>
 <footer class="bottom">
   <p>Easy Saju Notes is made by Moon &amp; Calm. It is for fun and self-reflection. For decisions about health, money or law, talk to a professional.</p>

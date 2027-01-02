@@ -177,9 +177,6 @@ th { font-weight: 600; }
 .lines div { display: grid; grid-template-columns: 4.5rem 1fr; }
 dt { font-weight: 600; } dd { margin: 0; }
 .words, .powers { max-width: 42rem; gap: 0.9rem; }
-.gate { display: grid; gap: 3rem; padding-block: 1.25rem 3rem; }
-.gate form { gap: 0.9rem; margin-top: 0.75rem; }
-.gate section { display: grid; gap: 1.25rem; align-content: start; }
 .forget { padding-bottom: 1.5rem; }
 
 /* 유료 풀이 */
@@ -215,8 +212,8 @@ dt { font-weight: 600; } dd { margin: 0; }
 html[lang="en"] body { word-break: normal; }
 html[lang="en"] .patch small { overflow-wrap: anywhere; }
 html[lang="en"] .scraps b { font-size: clamp(0.85rem, 0.6rem + 1.2vw, 1.4rem); }
-@media (min-width: 860px) { .gate { grid-template-columns: 1fr 1fr; gap: 5rem; } .top nav { flex-basis: auto; order: 1; margin-left: auto; } .langs { order: 2; } }
-@media (max-width: 480px) { html[lang="en"] .top nav { justify-content: space-between; margin-inline: 0; } html[lang="en"] .top nav a { padding-inline: 0; font-size: 0.95rem; }
+@media (min-width: 860px) { .top nav { flex-basis: auto; order: 1; margin-left: auto; } .langs { order: 2; } }
+@media (max-width: 480px) { .top nav { justify-content: space-between; margin-inline: 0; } .top nav a { padding-inline: 0; font-size: 0.95rem; }
   html[lang="en"] #reader .patch .hanja { font-size: 0.82rem; }
   html[lang="en"] #reader .patch small { font-size: 0.72rem; }
   html[lang="en"] #reader .scraps b { font-size: 0.78rem; } html[lang="en"] #reader .scraps .patch { padding-inline: 0; }
@@ -227,19 +224,24 @@ html[lang="en"] .scraps b { font-size: clamp(0.85rem, 0.6rem + 1.2vw, 1.4rem); }
 .band h1 { font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.5rem); max-width: none; }
 .daily { scroll-margin-top: 1rem; }
 .daily h3 { font-size: 1.4rem; }
-.groups { display: grid; }
-.groups .patch { place-content: start stretch; justify-items: stretch; text-align: left; gap: 0.75rem; padding: 2rem 1.75rem 2.25rem; }
-.groups h2 { font-size: 1.5rem; margin: 0; }
-.groups svg { width: 10.5rem; max-width: 100%; justify-self: center; margin-block: 0.25rem 1rem; }
-.menu { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-.wide-first li:first-child { grid-column: 1 / -1; }
-.menu li { display: grid; min-width: 0; }
-.menu a { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 0 0.4rem; min-height: 3.25rem; padding: 0.4rem; background: #fff; color: var(--ink); border-radius: 3px; text-align: center; text-decoration: none; font-size: 1rem; line-height: 1.3; }
-.menu a:hover { background: var(--earth); }
-.menu a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.menu small { color: #9c2b22; font-weight: 600; }
-.menu a:hover small { color: inherit; }
-.group-note { padding-top: 1rem; }
+.group { padding-top: 3rem; scroll-margin-top: 0.5rem; }
+.cards { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+.cards.n5 li:first-child, .cards.n3 li:first-child { grid-column: 1 / -1; }
+.cards a { display: grid; gap: 0.15rem; text-decoration: none; line-height: 1.5; }
+.cards .pic { position: relative; display: block; overflow: hidden; margin-bottom: 0.6rem; background: var(--ramie-deep); }
+.cards img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.cards small { position: absolute; left: 0; top: 0; background: var(--fire); color: #fff; font-size: 0.9rem; font-weight: 600; line-height: 1; padding: 0.5rem 0.65rem; }
+.cards b { font: 600 1.2rem/1.35 "Hahmlet", serif; }
+.cards a:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
+.cards a > span:last-child { color: var(--ink-soft); font-size: 1rem; }
+@media (prefers-reduced-motion: no-preference) { .cards img { transition: transform 0.25s ease-out; } @media (hover: hover) { .cards a:hover img { transform: scale(1.03); } } }
+@media (min-width: 860px) {
+  .cards { gap: 2.25rem 1.5rem; }
+  .cards.n5 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .cards.n5 li { grid-column: span 2; } .cards.n5 li:nth-child(-n+2) { grid-column: span 3; }
+  .cards.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cards.n3 li:first-child { grid-column: auto; }
+}
+.group-note { padding-top: 2rem; }
 .hero.daily { padding-top: 3rem; }
 /* 오늘의 타로 */
 .tarot { display: grid; gap: 1.25rem; padding-block: 1.25rem 4rem; }
@@ -280,10 +282,6 @@ html[lang="en"] .scraps b { font-size: clamp(0.85rem, 0.6rem + 1.2vw, 1.4rem); }
   .cells { grid-template-columns: repeat(4, minmax(0, 11rem)); }
   .result-top { grid-template-columns: minmax(0, 34rem) 1fr; gap: 3rem; align-items: end; }
 }
-@media (min-width: 900px) { .groups { grid-template-columns: repeat(3, 1fr); } }
-.five { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
-.five li { display: grid; padding-left: 0.9rem; border-left: 3px solid #a9b9b6; }
-.five [aria-current] { border-color: var(--fire); }
 .topics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.5rem; }
 .topics button { border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font-weight: 400; }
 .topics button:not([aria-current]):hover { background: var(--ramie); }
@@ -293,3 +291,27 @@ html[lang="en"] .scraps b { font-size: clamp(0.85rem, 0.6rem + 1.2vw, 1.4rem); }
 .part + .small, .year12 + .small, .two + .small { margin-top: 1.25rem; }
 #themes { display: grid; gap: 1.25rem; }
 @media (max-width: 480px) { .year12 > div { grid-template-columns: 5.5rem 1fr; gap: 0.75rem; } }
+
+/* 풀이 소개 */
+.band p { margin: 0.35rem auto 0; max-width: none; }
+.hook { font-family: "Hahmlet", serif; font-size: 1.25rem; font-weight: 600; line-height: 1.5; }
+.points { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.points li { background: #cfdad7; padding: 0.25rem 0.7rem; }
+.forget button[hidden] { display: none; }
+/* 전체 풀이 안내 */
+.lock { border: 1.5px dashed var(--ink); margin-top: 3rem; padding: 1.5rem 1.25rem; display: grid; gap: 1rem; justify-items: start; }
+.lock h2 { margin: 0; }
+.lock details, .lock form { width: 100%; max-width: 30rem; }
+.lock form { display: grid; gap: 0.9rem; margin-top: 1rem; }
+/* 입력 화면: 왼쪽 그림과 소개, 오른쪽 입력 칸 */
+.entry { gap: 2rem; }
+.intro, .fill { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+.intro img { display: block; width: 100%; height: auto; }
+.intro h1 { font-size: clamp(1.8rem, 1.5rem + 1.2vw, 2.4rem); }
+.entry h2 { margin-top: 0; }
+@media (min-width: 960px) {
+  .entry { grid-template-columns: 22rem minmax(0, 1fr); gap: 3.5rem; padding-top: 2rem; }
+  .entry .line { grid-template-columns: 7rem minmax(0, 1fr); }
+  .entry .cells { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+  html[lang="en"] .entry .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

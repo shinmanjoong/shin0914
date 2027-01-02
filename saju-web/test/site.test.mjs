@@ -126,18 +126,17 @@ test("첫 화면: 띠를 고르면 오늘의 운세가 나오고 언어를 바�
   assert.match(await page.textContent("#f-title"), /^Dragon: /);
   assert.match(await page.textContent("#f-years"), /2024/);
 });
-test("첫 화면 메뉴: 세 묶음이 나란하고 무료 둘, 유료 열이다", async () => {
+test("첫 화면: 그림 카드 열두 장이 세 묶음으로 나뉘고 그림이 모두 나온다", async () => {
   await page.setViewportSize({ width: 1280, height: 800 });
   for (const dir of ["", "en/"]) {
     await go(dir);
-    const y = await page.$$eval(".groups > section", l => l.map(x => Math.round(x.getBoundingClientRect().top)));
-    assert.equal(y.length, 3); assert.equal(new Set(y).size, 1);
-    assert.deepEqual(await page.$$eval(".groups > section", l => l.map(x => x.querySelectorAll("a").length)), [5, 4, 3]);
-    assert.equal(await page.locator(".menu small").count(), 2);
-    const a = page.locator('.menu a[href$="#tojeong"]'), name = await a.textContent(); await a.click();
-    await page.waitForSelector("html[data-ready]"); assert.equal(await page.textContent("#gate-title"), name);
+    assert.deepEqual(await page.$$eval(".group", l => l.map(x => [x.id, x.querySelectorAll("a").length])), [["classic", 5], ["everyday", 4], ["love", 3]]);
+    assert.ok(await page.$$eval(".cards img", l => Promise.all(l.map(x => { x.loading = "eager"; return x.decode().then(() => x.naturalWidth === 960 && x.naturalHeight === +x.getAttribute("height")); })).then(r => r.length === 12 && r.every(Boolean))));
+    assert.ok((await page.$$eval(".cards a > span:last-child", l => l.map(x => x.textContent))).every(x => x.endsWith("?")));
+    const a = page.locator('.cards a[href$="#tojeong"]'), name = await a.locator("b").textContent(); await a.click();
+    await page.waitForSelector("html[data-ready]"); assert.equal(await page.textContent("#t-title"), name);
     await page.click(".langs a"); await page.waitForSelector(`html[lang=${dir ? "ko" : "en"}][data-ready]`);
-    assert.match(await page.textContent("#gate-title"), dir ? /토정비결/ : /Tojeong/);
+    assert.match(await page.textContent("#t-title"), dir ? /토정비결/ : /Tojeong/);
   }
   await page.setViewportSize({ width: 360, height: 760 });
 });
@@ -161,26 +160,18 @@ test("모든 쪽: 언어 단추가 맨 위에 있고 같은 쪽으로 이어진�
   }
 });
 test("Gumroad 연결과 유료 풀이 글이 공개 파일에 없다", () => {
-  const files = fs.readdirSync(SITE, { recursive: true }).filter(f => /\.(html|js|css|xml)$/.test(f));
+  const files = fs.readdirSync(SITE, { recursive: true }).filter(f => /\.(html|js|css|xml)$/.test(f) && !/free-(ko|en)\.js$/.test(f)); // free-*.js는 비공개 저장소에서 시험한다
   for (const f of files) {
     const s = fs.readFileSync(path.join(SITE, f), "utf8");
     assert.doesNotMatch(s, /saju-2027-reading|지장간들|해중금 노중화|정보가 없는/, f);
   }
 });
-test("구매 버튼: 두 언어 모두 공개된 상품으로 간다", async () => {
-  for (const [dir, price] of [["", "4.99달러"], ["en/", "$4.99"]]) {
-    await go(dir + "read.html");
-    assert.equal(await page.$eval("#gate a.main-button", a => a.href), "https://shinspire535.gumroad.com/l/saju-online");
-    assert.ok((await page.textContent("#gate")).includes(price));
-  }
-});
-test("열쇠: 형식을 먼저 보고, 판매 전이면 그렇게 말한다", async () => {
-  await go("read.html");
-  await page.fill("#key", "1234"); await page.click("#unlock button");
-  assert.match(await page.textContent("#key-error"), /여덟 자리씩/);
-  await page.fill("#key", "aaaaaaaa-bbbbbbbb-cccccccc-dddddddd"); await page.click("#unlock button");
-  await page.waitForFunction(() => /시작하지/.test(document.getElementById("key-error").textContent));
-  assert.equal(await page.isVisible("#reader"), false);
+test("풀이 쪽: 열 가지 소개가 두 언어에 모두 있고 구매 안내가 먼저 나오지 않는다", () => {
+  const [ko, en] = ["read.html", "en/read.html"].map(f => fs.readFileSync(path.join(SITE, f), "utf8"));
+  const [a, b] = [ko, en].map(x => JSON.parse(x.match(/id="topics">(.+?)<\/script>/)[1]));
+  assert.deepEqual(Object.keys(a), Object.keys(b)); assert.equal(Object.keys(a).length, 10);
+  for (const k of Object.keys(a)) { for (const x of [a[k], b[k]]) { assert.equal(x.length, 4); assert.ok(x[1].endsWith("?")); } assert.equal(a[k][3].length, b[k][3].length, k); }
+  for (const x of [ko, en]) assert.doesNotMatch(x, /gumroad|구매/i);
 });
 test("모든 쪽: 가로 넘침, 오류, 끊긴 링크가 없다", async () => {
   for (const dir of ["", "en/"]) for (const p of PAGES) for (const width of [320, 768, 1280]) {

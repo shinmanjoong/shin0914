@@ -1,11 +1,13 @@
 # 쉬운 사주 노트 (Easy Saju Notes)
 
-한국어와 영어로 된 사주 사이트입니다. 첫 화면은 정통운세(다섯 가지), 생활운세(네 가지), 애정/궁합(세 가지) 메뉴입니다. 오늘의 띠별 운세와 타로는 무료이고, 생년월일로 보는 나머지 열 가지는 구매한 사람만 엽니다. 2027-01-02에 사이트와 Gumroad 상품($4.99)을 공개했습니다.
+한국어와 영어로 된 독립 운세 사이트입니다. 첫 화면은 정통운세(다섯 가지), 생활운세(네 가지), 애정/궁합(세 가지) 그림 카드 열두 장입니다. 카드를 누르면 누구나 바로 생년월일을 넣고 무료 풀이를 봅니다. 더 자세한 풀이는 결과 아래에서 엽니다(2027-01-02 기준 $4.99, 한 번 결제로 열 가지 모두).
 
 | 언어 | 주소 |
 |---|---|
-| 한국어 (유튜브에는 이 주소를 넣음) | `https://moonandcalm.netlify.app/saju/` |
-| 영어 | `https://moonandcalm.netlify.app/saju/en/` |
+| 한국어 (유튜브에는 이 주소를 넣음) | `https://easy-saju-notes.netlify.app/` |
+| 영어 | `https://easy-saju-notes.netlify.app/en/` |
+
+옛 주소(`moonandcalm.netlify.app/saju/`)는 새 주소로 넘깁니다.
 
 언어 선택 화면도, 브라우저 언어에 따른 자동 이동도 없습니다. 모든 쪽 위쪽의 단추로 같은 쪽의 다른 언어로 갑니다.
 
@@ -16,11 +18,13 @@
 | `site/js/saju.js`, `tables.js`, `cities.js` | 사주 계산, 절기·음력·옛 표준시 표, 태어난 곳의 시간대와 경도 |
 | `site/js/daily.js`, `daily-ko.js`, `daily-en.js` | 첫 화면 오늘의 운세와 두 언어의 글 |
 | `site/js/tarot.js`, `tarot-texts.js` | 무료 오늘의 타로와 두 언어의 글 |
-| `site/js/read.js` | 구매 열쇠를 확인하고 풀이 프로그램을 받아 여는 화면 |
+| `site/js/read.js` | 입력 화면을 열고, 구매 열쇠가 맞으면 전체 풀이로 바꿈 |
+| `site/js/free-ko.js`, `free-en.js` | 누구나 보는 풀이. `saju-app`의 `web/build.mjs`가 만들며 커밋하지 않음(`.gitignore`) |
+| `site/img/` | 카드와 입력 화면 그림 열두 장(960×540). 2027-01-02에 Higgsfield로 만듦 |
 | `site/js/texts.js`, `texts-en.js` | 일간 열 가지 글 |
 | `tools/build-pages.mjs` | 두 언어의 HTML 열 쪽과 `sitemap.xml` 생성 |
 | `tools/subset-fonts.sh` | 쓰는 글자만 남긴 글꼴 생성 |
-| 비공개 저장소 `saju-app`의 `web/` | 유료 풀이 화면과 글, 열쇠를 확인하는 Netlify 함수 |
+| 비공개 저장소 `saju-app`의 `web/` | 풀이 화면과 글(무료·전체), 열쇠를 확인하는 Netlify 함수 |
 
 이 저장소는 공개라서 유료 풀이 글을 넣지 않습니다. HTML은 직접 고치지 않습니다. 글을 고친 뒤 아래를 실행하고, 새 글자가 생겼으면 글꼴도 다시 만듭니다.
 
@@ -28,7 +32,7 @@
 node tools/build-pages.mjs && node --test test/*.test.mjs
 ```
 
-유료 풀이와 글꼴 시험은 `saju-app` 폴더에서 돌립니다.
+풀이와 글꼴 시험은 `saju-app` 폴더에서 돌립니다.
 
 ```bash
 SAJU_SITE=<shin0914>/saju-web/site node --test web/test/*.test.mjs
@@ -38,8 +42,9 @@ SAJU_SITE=<shin0914>/saju-web/site node --test web/test/*.test.mjs
 
 - 상품: `https://shinspire535.gumroad.com/l/saju-online`($4.99, 2027-01-02 공개). License key가 상품 내용에 들어 있어 구매할 때마다 열쇠가 나갑니다.
 - Netlify 환경 변수 `SAJU_PRODUCT_ID`에 상품 번호가 들어 있습니다. 바꾸면 다시 배포해야 적용됩니다.
-- 가격이나 주소를 바꾸면 `tools/build-pages.mjs`의 `SHOP`도 고쳐 다시 만듭니다.
-- 배포: `SAJU_APP=<saju-app 폴더> netlify/assemble.sh <출력 폴더>`로 묶습니다. 사이트 전체가 바뀌므로 지금 공개된 쪽과 비교한 뒤 올립니다.
+- 가격이나 상품 주소를 바꾸면 `saju-app`의 `web/ko.js`, `web/en.js`에 있는 `lock`과 첫 화면 안내문(`tools/build-pages.mjs`의 `note`)도 고칩니다.
+- 무료와 유료의 경계는 `saju-app`의 `web/build.mjs`(`PAID`)와 `web/reader.js`(`open`)에 있습니다.
+- 배포: `SAJU_APP=<saju-app 폴더> netlify/assemble-saju.sh <출력 폴더>`로 묶어 Netlify 프로젝트 `easy-saju-notes`에 올립니다. `main`에 병합해도 자동으로 올라가지 않습니다.
 - 실제 구매 열쇠로 여는 확인은 아직 하지 않았습니다(2027-01-02).
 
 ## 계산 근거
