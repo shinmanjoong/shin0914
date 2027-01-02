@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오늘의 띠별 운세 | 쉬운 사주 노트</title>
+  <meta name="description" content="열두 띠의 오늘 운세를 무료로 봅니다. 생일을 넣지 않고 띠만 고르면 됩니다. 매일 그날의 일진으로 새로 바뀝니다.">
+  <link rel="canonical" href="https://moonandcalm.netlify.app/saju/">
+  <link rel="alternate" hreflang="ko" href="https://moonandcalm.netlify.app/saju/">
+  <link rel="alternate" hreflang="en" href="https://moonandcalm.netlify.app/saju/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="쉬운 사주 노트">
+  <meta property="og:title" content="오늘의 띠별 운세">
+  <meta property="og:description" content="열두 띠의 오늘 운세를 무료로 봅니다. 생일을 넣지 않고 띠만 고르면 됩니다. 매일 그날의 일진으로 새로 바뀝니다.">
+  <meta property="og:url" content="https://moonandcalm.netlify.app/saju/">
+  <meta property="og:image" content="https://moonandcalm.netlify.app/saju/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#e3eae8">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/hahmlet.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"쉬운 사주 노트","url":"https://moonandcalm.netlify.app/saju/","inLanguage":"ko","publisher":{"@type":"Organization","name":"Moon & Calm"}}</script>
+  <script type="module" src="js/daily.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="./">쉬운 사주 노트</a>
+  <div class="langs" role="group" aria-label="언어"><span aria-current="true">한국어</span><a href="en/" hreflang="en" lang="en">English</a></div>
+  <nav aria-label="주 메뉴"><a href="./" aria-current="page">오늘의 운세</a><a href="read.html">사주 풀이</a><a href="ilgan.html">일간</a><a href="guide.html">보는 법</a></nav>
+</header>
+<main>
+<noscript><p>이 화면을 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+<section class="hero daily">
+  <div class="ask">
+    <h1>오늘의 띠별 운세</h1>
+    <p><span id="date"></span><br><span id="day"></span></p>
+    <p id="hint">띠를 고르면 오늘의 운세가 나옵니다.</p>
+    <div id="fortune" aria-live="polite" hidden>
+      <h2 id="f-title"></h2>
+      <p id="f-text"></p>
+      <dl class="lines"><div><dt>사람</dt><dd id="f-people"></dd></div><div><dt>일</dt><dd id="f-work"></dd></div><div><dt>돈</dt><dd id="f-money"></dd></div></dl>
+      <p class="small" id="f-years"></p>
+      <p class="small">1월 1일부터 2월 4일 무렵(입춘) 사이에 태어났다면 사주에서는 앞 해의 띠로 봅니다.</p>
+    </div>
+  </div>
+  <ul class="animals" id="animals"></ul>
+</section>
+<section class="text">
+  <h2>내 생일로 더 자세히</h2>
+  <p>생년월일과 태어난 시각으로 여덟 글자를 찾고 성향, 연애, 일, 대운, 날마다의 운세를 풀어 드립니다. 유료 풀이입니다.</p>
+  <p><a href="read.html">사주 풀이 보기</a></p>
+</section>
+</main>
+<footer class="bottom">
+  <p>쉬운 사주 노트는 Moon &amp; Calm이 만들었습니다. 재미와 자기 이해를 위한 글이며, 건강·돈·법과 관련된 결정은 전문가와 상의하세요.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>내 사주 풀이 | 쉬운 사주 노트</title>
+  <meta name="description" content="생년월일과 태어난 시각으로 사주 여덟 글자를 찾고 성향, 연애, 일, 대운, 신살, 날마다의 운세를 풀어 주는 유료 풀이입니다.">
+  <link rel="canonical" href="https://moonandcalm.netlify.app/saju/read">
+  <link rel="alternate" hreflang="ko" href="https://moonandcalm.netlify.app/saju/read">
+  <link rel="alternate" hreflang="en" href="https://moonandcalm.netlify.app/saju/en/read">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="쉬운 사주 노트">
+  <meta property="og:title" content="내 사주 풀이">
+  <meta property="og:description" content="생년월일과 태어난 시각으로 사주 여덟 글자를 찾고 성향, 연애, 일, 대운, 신살, 날마다의 운세를 풀어 주는 유료 풀이입니다.">
+  <meta property="og:url" content="https://moonandcalm.netlify.app/saju/read">
+  <meta property="og:image" content="https://moonandcalm.netlify.app/saju/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#e3eae8">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/hahmlet.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/read.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="./">쉬운 사주 노트</a>
+  <div class="langs" role="group" aria-label="언어"><span aria-current="true">한국어</span><a href="en/read.html" hreflang="en" lang="en">English</a></div>
+  <nav aria-label="주 메뉴"><a href="./">오늘의 운세</a><a href="read.html" aria-current="page">사주 풀이</a><a href="ilgan.html">일간</a><a href="guide.html">보는 법</a></nav>
+</header>
+<main>
+<noscript><p>이 화면을 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+<div id="gate" class="gate">
+  <section class="ask">
+    <h1>내 사주 풀이</h1>
+    <p>구매한 분만 볼 수 있는 풀이입니다. 열쇠를 넣으면 생년월일을 적는 화면이 열립니다.</p>
+    <p><b>곧 판매를 시작합니다.</b></p>
+    <form id="unlock" novalidate>
+      <h2>열쇠가 있다면</h2>
+      <div class="field">
+        <label for="key">구매 메일에 있는 열쇠</label>
+        <input type="text" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" aria-describedby="key-error key-note">
+        <p class="error" id="key-error" role="alert"></p>
+        <p id="key-state" role="status"></p>
+      </div>
+      <button class="main-button">열기</button>
+      <p class="small" id="key-note">열쇠는 이 기기에 저장해 다음에 바로 열립니다.</p>
+    </form>
+  </section>
+  <section class="inside">
+    <h2>풀이에 담긴 것</h2>
+    <ul class="notes"><li>사주 여덟 글자와 일간 성향, 연애와 일</li><li>오행 균형과 나의 다섯 가지 힘</li><li>2027년의 흐름과 십 년마다 바뀌는 대운</li><li>신살, 지장간, 12운성, 납음, 합·충·형, 공망</li><li>내 사주로 보는 오늘, 주간, 월별, 한 해 운세</li></ul>
+    <p class="small">생년월일은 서버로 보내거나 저장하지 않습니다. 풀이는 모두 쓰는 분의 기기에서 계산합니다.</p>
+  </section>
+</div>
+<div id="reader" tabindex="-1" hidden></div>
+<p class="small forget"><button type="button" class="plain" id="forget">열쇠 지우기</button></p>
+</main>
+<footer class="bottom">
+  <p>쉬운 사주 노트는 Moon &amp; Calm이 만들었습니다. 재미와 자기 이해를 위한 글이며, 건강·돈·법과 관련된 결정은 전문가와 상의하세요.</p>
+</footer>
+</body>
+</html>

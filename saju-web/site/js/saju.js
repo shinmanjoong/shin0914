@@ -13,7 +13,7 @@ const TEN_GODS = ["비견", "겁재", "식신", "상관", "편재", "정재", "�
 
 export const MIN_YEAR = 1920;
 export const MAX_YEAR = 2049;
-const SOLAR_OFFSET = 508; // 동경 127도(서울 근처)의 평균태양시 = UTC + 8시간 28분
+export const KOREA = { zone: "Asia/Seoul", lon: 127 }; // 평균태양시 = UTC + 경도 1도마다 4분 (동경 127도는 8시간 28분)
 const DAY = 1440;
 const mod = (a, n) => ((a % n) + n) % n;
 const dayNo = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5;
@@ -59,21 +59,41 @@ function koreaToUtc(y, m, d, minutes) {
   return { utc: local - 540, offset: 540 };
 }
 
+const formats = {};
+/** 그 시간대가 UTC보다 몇 분 빠른지 */
+export function zoneOffset(zone, utc) {
+  formats[zone] ??= new Intl.DateTimeFormat("en-US", { timeZone: zone, calendar: "gregory", numberingSystem: "latn", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
+  const p = {};
+  for (const { type, value } of formats[zone].formatToParts(utc * 6e4)) p[type] = +value;
+  return Math.round(Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) / 6e4 - utc);
+}
+
+/** 태어난 곳의 시계 시각을 UTC 분으로. 시계가 겹치는 때는 앞선 쪽으로 본다 */
+function localToUtc(zone, y, m, d, minutes) {
+  if (zone === KOREA.zone) return koreaToUtc(y, m, d, minutes);
+  const local = dayNo(y, m, d) * DAY + minutes;
+  const before = zoneOffset(zone, local - 1560), after = zoneOffset(zone, local + 1560);
+  const offset = [before, after].find(o => zoneOffset(zone, local - o) === o) ?? before;
+  return { utc: local - offset, offset };
+}
+
 const pillar = n => ({ n, stem: n % 10, branch: n % 12 });
 const pillarOf = (stem, branch) => pillar(mod(6 * stem - 5 * branch, 60));
 
 /**
  * 태어난 때의 사주.
  * minutes: 0~1439 또는 null(시각 모름)
+ * place: { zone: IANA 시간대, lon: 경도 }
  * lateNight: "next"(밤 11시부터 다음 날 일주) 또는 "same"(자정까지 그날 일주)
  */
-export function fourPillars({ y, m, d, minutes = null, lateNight = "next" }) {
+export function fourPillars({ y, m, d, minutes = null, lateNight = "next", place = KOREA }) {
   const known = minutes !== null;
-  const { utc, offset } = koreaToUtc(y, m, d, known ? minutes : 720);
+  const solarOffset = Math.round(place.lon * 4);
+  const { utc, offset } = localToUtc(place.zone, y, m, d, known ? minutes : 720);
 
   // 연주와 월주: 절기가 드는 시각이 경계
   let i = Math.floor((utc - TERM_START) / 43829.07) + 1;
-  i = Math.min(i, TERMS.length / 3 - 1);
+  i = Math.min(i, TERMS.length / 3 - 2);
   while (termAt(i) > utc) i--;
   const sajuYear = 1919 + Math.floor((i - 1) / 12);
   const monthIndex = mod(i - 1, 12); // 0 = 인월
@@ -81,14 +101,14 @@ export function fourPillars({ y, m, d, minutes = null, lateNight = "next" }) {
   const month = pillarOf(mod((year.stem % 5) * 2 + 2 + monthIndex, 10), mod(monthIndex + 2, 12));
 
   // 그날 안에 절기가 드는지(시각을 모를 때 알려 줄 것)
-  const start = koreaToUtc(y, m, d, 0).utc;
+  const start = localToUtc(place.zone, y, m, d, 0).utc;
   const termToday = [i, i + 1].some(k => k < TERMS.length / 3 && termAt(k) > start && termAt(k) < start + DAY);
 
   // 일주와 시주: 태양시 기준
   const dayBase = n => mod(n + 17, 60); // 1970-01-01 = 신사(17)
   let day, hour = null, solar = null, lateNightBorn = false;
   if (known) {
-    const local = utc + SOLAR_OFFSET;
+    const local = utc + solarOffset;
     const solarDay = Math.floor(local / DAY);
     solar = mod(local, DAY);
     lateNightBorn = solar >= 1380;
@@ -99,7 +119,7 @@ export function fourPillars({ y, m, d, minutes = null, lateNight = "next" }) {
   } else {
     day = pillar(dayBase(dayNo(y, m, d)));
   }
-  return { year, month, day, hour, solar, lateNightBorn, termToday, summerTime: known && (offset === 600 || offset === 570), shift: known ? SOLAR_OFFSET - offset : 0 };
+  return { year, month, day, hour, solar, lateNightBorn, termToday, sinceTerm: (utc - termAt(i)) / DAY, untilTerm: (termAt(i + 1) - utc) / DAY, utc, shift: known ? solarOffset - offset : 0 };
 }
 
 /** 일간에서 본 다른 천간의 십성 */
@@ -125,8 +145,7 @@ export function countElements(chart) {
 export const name = p => STEMS[p.stem] + BRANCHES[p.branch];
 export const hanja = p => STEMS_HANJA[p.stem] + BRANCHES_HANJA[p.branch];
 
-/** 지금 한국의 날짜와 시각 */
-export function koreaNow(now = Date.now()) {
-  const t = new Date(now + 540 * 6e4);
-  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), minutes: t.getUTCHours() * 60 + t.getUTCMinutes() };
+/** 지금 이 기기의 날짜와 시각 */
+export function deviceNow(t = new Date()) {
+  return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate(), minutes: t.getHours() * 60 + t.getMinutes() };
 }

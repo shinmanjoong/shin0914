@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Saju reading | Easy Saju Notes</title>
+  <meta name="description" content="A paid Korean Saju reading from your date, time and place of birth: eight characters, character, love, work, ten-year seasons and daily fortunes.">
+  <link rel="canonical" href="https://moonandcalm.netlify.app/saju/en/read">
+  <link rel="alternate" hreflang="ko" href="https://moonandcalm.netlify.app/saju/read">
+  <link rel="alternate" hreflang="en" href="https://moonandcalm.netlify.app/saju/en/read">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Easy Saju Notes">
+  <meta property="og:title" content="Your Saju reading">
+  <meta property="og:description" content="A paid Korean Saju reading from your date, time and place of birth: eight characters, character, love, work, ten-year seasons and daily fortunes.">
+  <meta property="og:url" content="https://moonandcalm.netlify.app/saju/en/read">
+  <meta property="og:image" content="https://moonandcalm.netlify.app/saju/share-en.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#e3eae8">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/hahmlet.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/read.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="./">Easy Saju Notes</a>
+  <div class="langs" role="group" aria-label="Language"><a href="../read.html" hreflang="ko" lang="ko">한국어</a><span aria-current="true">English</span></div>
+  <nav aria-label="Main menu"><a href="./">Today</a><a href="read.html" aria-current="page">Reading</a><a href="ilgan.html">Day Masters</a><a href="guide.html">Guide</a></nav>
+</header>
+<main>
+<noscript><p>Turn on JavaScript in your browser to use this page.</p></noscript>
+<div id="gate" class="gate">
+  <section class="ask">
+    <h1>Your Saju reading</h1>
+    <p>This reading is for people who have bought it. Enter your key and the birth date form opens.</p>
+    <p><b>Sales open soon.</b></p>
+    <form id="unlock" novalidate>
+      <h2>Already have a key?</h2>
+      <div class="field">
+        <label for="key">The key in your receipt</label>
+        <input type="text" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" aria-describedby="key-error key-note">
+        <p class="error" id="key-error" role="alert"></p>
+        <p id="key-state" role="status"></p>
+      </div>
+      <button class="main-button">Open</button>
+      <p class="small" id="key-note">We keep the key on this device so the reading opens next time.</p>
+    </form>
+  </section>
+  <section class="inside">
+    <h2>What the reading covers</h2>
+    <ul class="notes"><li>Your eight characters, Day Master, love and work</li><li>Your balance of elements and five powers</li><li>The theme of 2027 and your ten-year seasons</li><li>Special stars, hidden stems, life stages and how your characters relate</li><li>Daily, weekly, monthly and yearly fortunes from your own chart</li></ul>
+    <p class="small">Your birth date is never sent to or stored on a server. The reading is worked out on your own device.</p>
+  </section>
+</div>
+<div id="reader" tabindex="-1" hidden></div>
+<p class="small forget"><button type="button" class="plain" id="forget">Remove key</button></p>
+</main>
+<footer class="bottom">
+  <p>Easy Saju Notes is made by Moon &amp; Calm. It is for fun and self-reflection. For decisions about health, money or law, talk to a professional.</p>
+</footer>
+</body>
+</html>
