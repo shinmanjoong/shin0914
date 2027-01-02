@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오늘의 타로 | 쉬운 사주 노트</title>
+  <meta name="description" content="엎어 놓은 카드 다섯 장 가운데 한 장을 골라 오늘의 타로를 무료로 봅니다.">
+  <link rel="canonical" href="https://moonandcalm.netlify.app/saju/tarot">
+  <link rel="alternate" hreflang="ko" href="https://moonandcalm.netlify.app/saju/tarot">
+  <link rel="alternate" hreflang="en" href="https://moonandcalm.netlify.app/saju/en/tarot">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="쉬운 사주 노트">
+  <meta property="og:title" content="오늘의 타로">
+  <meta property="og:description" content="엎어 놓은 카드 다섯 장 가운데 한 장을 골라 오늘의 타로를 무료로 봅니다.">
+  <meta property="og:url" content="https://moonandcalm.netlify.app/saju/tarot">
+  <meta property="og:image" content="https://moonandcalm.netlify.app/saju/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#e3eae8">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/hahmlet.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/tarot.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="./">쉬운 사주 노트</a>
+  <div class="langs" role="group" aria-label="언어"><span aria-current="true">한국어</span><a href="en/tarot.html" hreflang="en" lang="en">English</a></div>
+  <nav aria-label="주 메뉴"><a href="./">운세</a><a href="tarot.html" aria-current="page">타로</a><a href="read.html">사주 풀이</a><a href="ilgan.html">일간</a><a href="guide.html">보는 법</a></nav>
+</header>
+<main>
+<noscript><p>이 화면을 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+<section class="tarot">
+  <h1>오늘의 타로</h1>
+  <p id="t-lead">마음이 가는 카드를 한 장 고르세요. 하루에 한 장이며, 같은 날에는 같은 카드가 나옵니다.</p>
+  <ul class="deck" id="deck"></ul>
+  <div class="drawn" id="drawn" tabindex="-1" aria-live="polite" hidden></div>
+</section>
+</main>
+<footer class="bottom">
+  <p>쉬운 사주 노트는 Moon &amp; Calm이 만들었습니다. 재미와 자기 이해를 위한 글이며, 건강·돈·법과 관련된 결정은 전문가와 상의하세요.</p>
+</footer>
+</body>
+</html>

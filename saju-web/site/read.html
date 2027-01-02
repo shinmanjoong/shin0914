@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>내 사주 풀이 | 쉬운 사주 노트</title>
-  <meta name="description" content="생년월일과 태어난 시각으로 사주 여덟 글자를 찾고 성향, 연애, 일, 대운, 신살, 날마다의 운세를 풀어 주는 유료 풀이입니다.">
+  <meta name="description" content="생년월일과 태어난 시각으로 사주 여덟 글자를 찾고 평생운세, 월간·주간 운세, 2027년 건강·재물·토정비결, 궁합을 풀어 주는 유료 풀이입니다.">
   <link rel="canonical" href="https://moonandcalm.netlify.app/saju/read">
   <link rel="alternate" hreflang="ko" href="https://moonandcalm.netlify.app/saju/read">
   <link rel="alternate" hreflang="en" href="https://moonandcalm.netlify.app/saju/en/read">
@@ -12,7 +12,7 @@
   <meta property="og:locale" content="ko_KR">
   <meta property="og:site_name" content="쉬운 사주 노트">
   <meta property="og:title" content="내 사주 풀이">
-  <meta property="og:description" content="생년월일과 태어난 시각으로 사주 여덟 글자를 찾고 성향, 연애, 일, 대운, 신살, 날마다의 운세를 풀어 주는 유료 풀이입니다.">
+  <meta property="og:description" content="생년월일과 태어난 시각으로 사주 여덟 글자를 찾고 평생운세, 월간·주간 운세, 2027년 건강·재물·토정비결, 궁합을 풀어 주는 유료 풀이입니다.">
   <meta property="og:url" content="https://moonandcalm.netlify.app/saju/read">
   <meta property="og:image" content="https://moonandcalm.netlify.app/saju/share.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -26,13 +26,13 @@
 <header class="top">
   <a class="name" href="./">쉬운 사주 노트</a>
   <div class="langs" role="group" aria-label="언어"><span aria-current="true">한국어</span><a href="en/read.html" hreflang="en" lang="en">English</a></div>
-  <nav aria-label="주 메뉴"><a href="./">오늘의 운세</a><a href="read.html" aria-current="page">사주 풀이</a><a href="ilgan.html">일간</a><a href="guide.html">보는 법</a></nav>
+  <nav aria-label="주 메뉴"><a href="./">운세</a><a href="tarot.html">타로</a><a href="read.html" aria-current="page">사주 풀이</a><a href="ilgan.html">일간</a><a href="guide.html">보는 법</a></nav>
 </header>
 <main>
 <noscript><p>이 화면을 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
 <div id="gate" class="gate">
   <section class="ask">
-    <h1>내 사주 풀이</h1>
+    <h1 id="gate-title">내 사주 풀이</h1>
     <p>구매한 분만 볼 수 있는 풀이입니다. 열쇠를 넣으면 생년월일을 적는 화면이 열립니다.</p>
     <p><b>곧 판매를 시작합니다.</b></p>
     <form id="unlock" novalidate>
@@ -49,7 +49,7 @@
   </section>
   <section class="inside">
     <h2>풀이에 담긴 것</h2>
-    <ul class="notes"><li>사주 여덟 글자와 일간 성향, 연애와 일</li><li>오행 균형과 나의 다섯 가지 힘</li><li>2027년의 흐름과 십 년마다 바뀌는 대운</li><li>신살, 지장간, 12운성, 납음, 합·충·형, 공망</li><li>내 사주로 보는 오늘, 주간, 월별, 한 해 운세</li></ul>
+    <ul class="five"><li data-topic="health"><b>2027 건강운</b><span>타고난 몸의 기운과 돌볼 곳, 열두 달의 생활 습관을 봅니다.</span></li><li data-topic="month"><b>월간 종합운세</b><span>고른 달을 총론, 재물, 애정, 건강, 일, 사람, 좋은 날까지 일곱 가지로 봅니다.</span></li><li data-topic="life"><b>평생운세</b><span>여덟 글자로 타고난 성향과 십 년마다 바뀌는 대운을 봅니다.</span></li><li data-topic="tojeong"><b>2027 토정비결</b><span>음력 생일로 144괘 가운데 내 괘를 뽑아 한 해를 봅니다. 괘는 전해 오는 방법으로 뽑고, 글은 요즘 말로 새로 썼습니다.</span></li><li data-topic="money"><b>2027 부자되기</b><span>돈이 들어오는 길과 새는 곳, 챙길 달과 아낄 달을 봅니다.</span></li><li data-topic="week"><b>주간 종합운세</b><span>한 주의 가장 좋은 날과 쉬어 갈 날, 날마다 챙길 일을 봅니다.</span></li><li data-topic="lotto"><b>프리미엄 로또운세</b><span>내 사주의 숫자를 섞어 이번 주 번호를 뽑습니다. 재미로 보는 번호이며 당첨 확률을 높이지 않습니다.</span></li><li data-topic="half"><b>내 사랑 반쪽찾기</b><span>나를 채워 주는 사람은 어떤 사람인지, 어디에서 만나기 쉬운지 봅니다.</span></li><li data-topic="spouse"><b>내 운명의 배우자</b><span>사주의 배우자 자리와 배우자 별로 어울리는 짝과 인연의 해를 봅니다.</span></li><li data-topic="match"><b>프리미엄 궁합</b><span>두 사람의 생년월일로 마음, 생활, 집안, 서로 채워 주는 기운을 봅니다.</span></li></ul>
     <p class="small">생년월일은 서버로 보내거나 저장하지 않습니다. 풀이는 모두 쓰는 분의 기기에서 계산합니다.</p>
   </section>
 </div>

@@ -1,0 +1,29 @@
+// 메이저 카드 스물두 장의 글: [한국어, 영어]마다 [이름, 한 줄, 풀이, 오늘 해 볼 일]. 쉬운 사주 노트가 직접 썼다.
+export const CARDS = [
+  [["바보", "가볍게 시작하는 날", "완벽하게 준비하지 않아도 됩니다. 해 보고 싶던 일을 작게 시작해 보세요.", "새로운 길로 걸어 보세요."], ["The Fool", "Start light", "You don’t have to be fully ready. Try the thing you’ve been curious about, in a small way.", "Take a new route today."]],
+  [["마법사", "가진 것으로 해내는 날", "필요한 것은 이미 손안에 있습니다. 미루던 생각을 눈에 보이는 것으로 만들어 보세요.", "할 일 하나를 지금 끝내세요."], ["The Magician", "Use what you have", "What you need is already in your hands. Turn an idea into something you can see.", "Finish one task now."]],
+  [["여사제", "조용히 듣는 날", "서둘러 답하지 않아도 됩니다. 말보다 느낌이 먼저 알려 주는 것이 있습니다.", "중요한 답은 하룻밤 두고 보세요."], ["The High Priestess", "Listen quietly", "You don’t need to answer right away. A feeling may tell you something before words do.", "Sleep on an important answer."]],
+  [["여황제", "넉넉하게 돌보는 날", "나와 가까운 것에 정성을 들이면 기분이 풀립니다. 맛있는 것과 편한 자리를 즐기세요.", "스스로에게 작은 선물을 하세요."], ["The Empress", "Care generously", "Give care to yourself and what is near you. Enjoy good food and a comfortable seat.", "Give yourself a small treat."]],
+  [["황제", "기준을 세우는 날", "흐트러진 일을 정리하기 좋습니다. 할 것과 하지 않을 것을 분명히 나누세요.", "시간표를 적어 보세요."], ["The Emperor", "Set the rules", "A good day to put things in order. Separate what you will do from what you won’t.", "Write down a timetable."]],
+  [["교황", "배우고 묻는 날", "혼자 끙끙대지 말고 먼저 겪은 사람에게 물어보세요. 익숙한 방법이 통합니다.", "고마운 스승에게 안부를 전하세요."], ["The Hierophant", "Learn and ask", "Don’t struggle alone. Ask someone who has been there. A familiar method works.", "Say hello to someone who taught you."]],
+  [["연인", "마음으로 고르는 날", "둘 사이에서 망설인다면 더 오래 웃을 수 있는 쪽을 고르세요. 솔직한 말이 가까움을 만듭니다.", "좋아하는 마음을 말로 하세요."], ["The Lovers", "Choose with your heart", "If you’re torn, choose the one that lets you smile longer. Honest words bring people closer.", "Say what you like out loud."]],
+  [["전차", "앞으로 나아가는 날", "방향을 정했다면 밀고 나가도 좋습니다. 다만 속도보다 운전대를 꽉 잡으세요.", "가장 먼저 할 일 하나만 정하세요."], ["The Chariot", "Move ahead", "If you know the direction, go. Hold the wheel firmly and don’t chase speed.", "Pick just one first thing."]],
+  [["힘", "부드럽게 이기는 날", "큰 소리보다 기다림이 힘을 냅니다. 스스로를 다독이면 어려운 일도 풀립니다.", "화가 나면 물 한 잔을 마시세요."], ["Strength", "Win gently", "Patience does more than a loud voice. Be kind to yourself and a hard thing loosens.", "If you get angry, drink a glass of water."]],
+  [["은둔자", "혼자 생각하는 날", "잠시 물러나면 길이 보입니다. 약속을 줄이고 생각을 정리해 보세요.", "십 분만 전화를 꺼 두세요."], ["The Hermit", "Time alone", "Step back and the path shows. Keep plans few and sort out your thoughts.", "Turn your phone off for ten minutes."]],
+  [["운명의 수레바퀴", "흐름이 바뀌는 날", "뜻밖의 변화가 와도 놀라지 마세요. 계획을 조금 비워 두면 기회로 바꿀 수 있습니다.", "바뀐 일정에 웃어 보세요."], ["Wheel of Fortune", "The wheel turns", "Don’t be startled by a change. Leave some room in your plan and you can use it.", "Smile at a changed plan."]],
+  [["정의", "공평하게 보는 날", "감정보다 사실을 먼저 적어 보세요. 주고받는 것을 맞추면 마음이 편해집니다.", "서류나 영수증을 확인하세요."], ["Justice", "See it fairly", "Write down the facts before the feelings. When give and take are even, you feel at ease.", "Check a document or receipt."]],
+  [["매달린 사람", "거꾸로 보는 날", "막힌 것 같으면 잠시 멈추세요. 다른 사람의 자리에서 보면 답이 달라집니다.", "늘 앉던 자리를 바꿔 보세요."], ["The Hanged Man", "Look upside down", "If you feel stuck, stop for a while. From someone else’s seat the answer looks different.", "Sit somewhere different."]],
+  [["죽음", "하나를 마무리하는 날", "끝내야 새것이 들어옵니다. 무서운 뜻이 아니라 정리하고 새로 시작한다는 뜻입니다.", "안 쓰는 물건 하나를 버리세요."], ["Death", "Close one door", "Something has to end for the new to enter. The card isn’t scary. It means clearing and starting again.", "Let go of one unused thing."]],
+  [["절제", "알맞게 섞는 날", "치우친 것을 가운데로 돌려 놓으세요. 조금 덜 하고 조금 더 쉬면 딱 맞습니다.", "밥을 천천히 드세요."], ["Temperance", "Mix it well", "Bring what leans back to the middle. Do a little less and rest a little more.", "Eat slowly."]],
+  [["악마", "유혹을 알아차리는 날", "끌리는 것이 나를 편하게 하는지 묶어 두는지 살펴보세요. 알아차리면 반은 벗어난 것입니다.", "사고 싶은 것은 내일 다시 보세요."], ["The Devil", "Notice the pull", "See whether what attracts you gives comfort or ties you down. Noticing is half the way out.", "Look again tomorrow at what you want to buy."]],
+  [["탑", "틀을 고치는 날", "생각과 다른 일이 생겨도 괜찮습니다. 약한 곳을 먼저 알게 된 것이니 차분히 고치세요.", "중요한 파일을 따로 저장하세요."], ["The Tower", "Fix the frame", "It’s fine if things don’t go as planned. You found the weak spot early, so fix it calmly.", "Back up an important file."]],
+  [["별", "희망이 돌아오는 날", "천천히 좋아지고 있습니다. 먼 목표를 다시 떠올리고 작은 걸음을 이어 가세요.", "바라는 것을 한 줄로 적으세요."], ["The Star", "Hope returns", "Things are slowly getting better. Recall a far goal and keep taking small steps.", "Write one wish in one line."]],
+  [["달", "흐릿한 것을 기다리는 날", "아직 다 보이지 않는 일이 있습니다. 짐작으로 정하지 말고 확인한 뒤 움직이세요.", "오해가 생기면 바로 물어보세요."], ["The Moon", "Wait for the mist", "Not everything is visible yet. Don’t decide on a guess. Check, then move.", "If something feels off, ask right away."]],
+  [["태양", "환하게 웃는 날", "숨기지 않아도 좋은 날입니다. 기쁜 일은 나누고 밖으로 나가 보세요.", "햇볕을 쬐며 걸어 보세요."], ["The Sun", "A bright day", "No need to hide today. Share good news and go outside.", "Walk in the daylight."]],
+  [["심판", "다시 부르는 날", "미뤄 둔 일이나 사람에게 다시 연락하기 좋습니다. 지난 일은 배운 것만 남기세요.", "미안했던 일을 짧게 사과하세요."], ["Judgement", "A second call", "Good for returning to a task or person you put off. Keep only what you learned from the past.", "Make one short apology."]],
+  [["세계", "한 바퀴를 마치는 날", "해 온 일이 모양을 갖춥니다. 스스로를 칭찬하고 다음 길을 천천히 고르세요.", "끝낸 일을 세어 보세요."], ["The World", "A circle completed", "What you’ve been doing takes shape. Praise yourself and take time choosing the next road.", "Count what you have finished."]],
+];
+export const SAY = [
+  { card: n => `${n}번째 카드`, tip: "오늘 해 볼 일", done: "오늘 고른 카드입니다. 내일 새로 고를 수 있습니다.", note: "재미로 보는 글입니다. 고른 카드는 이 기기에만 남고 내일이면 바뀝니다." },
+  { card: n => `Card ${n}`, tip: "Try this today", done: "This is your card for today. Come back tomorrow for a new one.", note: "This is for fun. Your card is kept only on this device and changes tomorrow." },
+];

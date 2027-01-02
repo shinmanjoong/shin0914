@@ -24,7 +24,7 @@ async function open(key) {
       const { DAY_MASTERS } = await import(lang === "en" ? "./texts-en.js" : "./texts.js");
       store.set(key);
       $("gate").hidden = true; $("reader").hidden = false;
-      mount($("reader"), { S, CITIES, DAY_MASTERS });
+      mount($("reader"), { S, CITIES, DAY_MASTERS, topic, about });
       $("reader").focus({ preventScroll: true });
       return;
     }
@@ -41,6 +41,13 @@ $("unlock").addEventListener("submit", e => {
   open(key);
 });
 $("forget").addEventListener("click", () => { store.set(null); location.reload(); });
+// 첫 화면 카드(#health 등)로 들어오면 그 풀이부터 연다. 언어를 바꿔도 이 탭에서는 이어진다
+const session = { get() { try { return sessionStorage.getItem("saju-topic"); } catch { return null; } }, set(v) { try { sessionStorage.setItem("saju-topic", v); } catch { /* 없어도 된다 */ } } };
+let topic = location.hash.slice(1);
+const item = t => document.querySelector(`.inside [data-topic="${CSS.escape(t ?? "")}"]`);
+if (item(topic)) session.set(topic); else topic = session.get();
+if (item(topic)) { $("gate-title").textContent = item(topic).querySelector("b").textContent; item(topic).setAttribute("aria-current", "true"); } else topic = undefined;
+const about = Object.fromEntries([...document.querySelectorAll(".inside [data-topic]")].map(x => [x.dataset.topic, [...x.children].map(c => c.textContent)]));
 // 구매 완료 쪽이나 메일의 링크(#key=...)로 들어오면 열쇠를 채워 준다
 const given = new URLSearchParams(location.hash.slice(1)).get("key");
 if (given) { history.replaceState(null, "", location.pathname); $("key").value = given; }

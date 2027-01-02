@@ -12,6 +12,7 @@ import * as KO from "../site/js/texts.js";
 import * as EN from "../site/js/texts-en.js";
 import * as DK from "../site/js/daily-ko.js";
 import * as DE from "../site/js/daily-en.js";
+import { CARDS } from "../site/js/tarot-texts.js";
 import { CITIES } from "../site/js/cities.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -59,6 +60,12 @@ test("음력과 윤달", () => {
   assert.deepEqual(S.lunarToSolar(2025, 6, 1, true), { y: 2025, m: 7, d: 25 }); // 윤달은 다른 날
   assert.deepEqual(S.lunarToSolar(2020, 4, 1, true), { y: 2020, m: 5, d: 23 });
   assert.equal(S.lunarToSolar(2026, 6, 1, true), null);
+  // 양력에서 음력으로 갔다가 돌아오면 같은 날이다
+  assert.deepEqual(S.solarToLunar(1992, 10, 24), { y: 1992, m: 9, d: 29, leap: false });
+  for (let t = Date.UTC(1921, 0, 1); t < Date.UTC(2049, 0, 1); t += 864e5 * 7) {
+    const d = new Date(t), a = { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }, l = S.solarToLunar(a.y, a.m, a.d);
+    assert.deepEqual(S.lunarToSolar(l.y, l.m, l.d, l.leap), a);
+  }
 });
 test("태어난 시각 모름: 시주가 없고 절입일이면 알린다", () => {
   const c = S.fourPillars({ y: 1992, m: 10, d: 24 });
@@ -100,7 +107,7 @@ test.before(async () => {
 });
 test.after(async () => { await browser?.close(); server?.close(); });
 const go = async p => { await page.goto(base + p); if (!/ilgan|guide/.test(p)) await page.waitForSelector("html[data-ready]"); };
-const PAGES = ["", "read.html", "ilgan.html", "guide.html"];
+const PAGES = ["", "tarot.html", "read.html", "ilgan.html", "guide.html"];
 
 test("첫 화면: 띠를 고르면 오늘의 운세가 나오고 언어를 바꿔도 이어진다", async () => {
   await page.clock.setFixedTime(new Date(2027, 0, 2, 12));
@@ -118,6 +125,30 @@ test("첫 화면: 띠를 고르면 오늘의 운세가 나오고 언어를 바�
   await page.waitForSelector("html[lang=en][data-ready]");
   assert.match(await page.textContent("#f-title"), /^Dragon: /);
   assert.match(await page.textContent("#f-years"), /2024/);
+});
+test("첫 화면 메뉴: 세 묶음이 나란하고 무료 둘, 유료 열이다", async () => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const dir of ["", "en/"]) {
+    await go(dir);
+    const y = await page.$$eval(".groups > section", l => l.map(x => Math.round(x.getBoundingClientRect().top)));
+    assert.equal(y.length, 3); assert.equal(new Set(y).size, 1);
+    assert.deepEqual(await page.$$eval(".groups > section", l => l.map(x => x.querySelectorAll("a").length)), [5, 4, 3]);
+    assert.equal(await page.locator(".menu small").count(), 2);
+    const a = page.locator('.menu a[href$="#tojeong"]'), name = await a.textContent(); await a.click();
+    await page.waitForSelector("html[data-ready]"); assert.equal(await page.textContent("#gate-title"), name);
+    await page.click(".langs a"); await page.waitForSelector(`html[lang=${dir ? "ko" : "en"}][data-ready]`);
+    assert.match(await page.textContent("#gate-title"), dir ? /토정비결/ : /Tojeong/);
+  }
+  await page.setViewportSize({ width: 360, height: 760 });
+});
+test("오늘의 타로: 하루에 한 장이고 언어를 바꿔도 같은 카드다", async () => {
+  assert.equal(CARDS.length, 22); for (const c of CARDS) for (const l of c) { assert.equal(l.length, 4); assert.ok(l.every(Boolean)); }
+  await page.clock.setFixedTime(new Date(2027, 0, 2, 12)); await go("tarot.html"); await page.waitForSelector("html[data-ready]");
+  assert.equal(await page.locator("#deck button").count(), 5);
+  await page.click("#deck li:nth-child(3) button"); const name = await page.textContent("#drawn h2"), i = CARDS.findIndex(c => c[0][0] === name); assert.ok(i >= 0);
+  await page.click(".langs a"); await page.waitForSelector("html[lang=en][data-ready]"); assert.equal(await page.textContent("#drawn h2"), CARDS[i][1][0]);
+  await page.clock.setFixedTime(new Date(2027, 0, 3, 12)); await go("tarot.html"); assert.equal(await page.isVisible("#deck"), true);
+  await page.clock.setFixedTime(new Date(2027, 0, 2, 12));
 });
 test("모든 쪽: 언어 단추가 맨 위에 있고 같은 쪽으로 이어진다. 저절로 옮기지 않는다", async () => {
   for (const p of PAGES) for (const [dir, lang] of [["", "ko"], ["en/", "en"]]) {

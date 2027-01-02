@@ -49,6 +49,18 @@ export function lunarToSolar(y, m, d, leap = false) {
   return null;
 }
 
+/** 음력 달의 날수(평달) */
+export const lunarMonthDays = (y, m, leap = false) => (lunarToSolar(y, m, 30, leap) ? 30 : 29);
+/** 양력 날짜를 음력으로 */
+export function solarToLunar(y, m, d) {
+  const n = dayNo(y, m, d);
+  for (const ly of [y, y - 1]) for (let lm = 12; lm > 0; lm--) for (const leap of [true, false]) {
+    const t = lunarToSolar(ly, lm, 1, leap), k = t && n - dayNo(t.y, t.m, t.d);
+    if (t && k >= 0 && k < lunarMonthDays(ly, lm, leap)) return { y: ly, m: lm, d: k + 1, leap };
+  }
+  return null;
+}
+
 /** 한국의 시계 시각을 UTC 분으로. 옛 표준시와 서머타임을 반영한다 */
 function koreaToUtc(y, m, d, minutes) {
   const local = dayNo(y, m, d) * DAY + minutes;
