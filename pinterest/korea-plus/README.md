@@ -29,7 +29,7 @@ Korea Plus Pinterest 계정(@thekoreaplus) 전용입니다. Moon & Calm 계정�
 
 ## 4. `seollal-2-yutnori.jpg` (1월 13일)
 - 보드: Korean Culture & Traditions
-- 링크: 설날 글
+- 링크: 윷놀이 글을 게시했으면 그 주소, 아니면 설날 글 (`posts/README.md` 참고)
 - 제목: How to Play Yutnori, the Korean New Year Board Game
 - 설명: Yutnori is the game Korean families play on Lunar New Year. Throw four wooden sticks and count how many land flat side up: do, gae, geol, yut or mo. That tells you how far to move. Save this chart for your own game, and read more about Seollal traditions.
 - 대체 텍스트: Chart of the five yutnori throws: do 1 space, gae 2, geol 3, yut 4 and mo 5.
