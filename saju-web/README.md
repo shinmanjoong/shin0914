@@ -35,8 +35,8 @@ SAJU_SITE=<shin0914>/saju-web/site node --test web/test/*.test.mjs
 
 ## 공개하는 순서
 
-1. Gumroad에 풀이 상품을 만들고 구매자마다 라이선스 키가 나가게 켭니다.
-2. Netlify 환경 변수 `SAJU_PRODUCT_ID`(범위에 Functions 포함)에 그 상품 번호를 넣습니다. 없으면 풀이 쪽은 "아직 판매를 시작하지 않았습니다"라고 답합니다.
+1. Gumroad 상품은 초안까지 만들었습니다(2027-01-02, $4.99, 주소 끝부분 `saju-online`, 표지 `store/cover.png`). 상품의 Content 쪽에서 Insert → License key를 넣어야 구매자에게 열쇠가 나갑니다.
+2. Netlify 환경 변수 `SAJU_PRODUCT_ID`(범위에 Functions 포함)에 상품 번호 `pzF0xks3zpQbiQsS5Ny3Jg==`를 넣습니다. 없으면 풀이 쪽은 "아직 판매를 시작하지 않았습니다"라고 답합니다.
 3. 상품 쪽이 열리는지 확인하고 `tools/build-pages.mjs`의 `SHOP`에 주소와 가격을 적어 다시 만듭니다.
 4. `SAJU_APP=<saju-app 폴더> netlify/assemble.sh <출력 폴더>`로 묶어 배포합니다.
 5. 실제 열쇠로 한 번 열어 봅니다.
