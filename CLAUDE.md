@@ -20,7 +20,7 @@
 | `fortune-en/` | 운세·타로·로또 영문판 앱. 화면은 `app/src/main/assets/www/`, 테스트는 `test/` |
 | `material-estimator-en/` | 도면 자재 산출 영문판 앱. TypeScript 원본은 `web/src/`, 빌드 결과는 `app/src/main/assets/www/app.js`. 소개 페이지는 `intro/`. 공개는 moonandcalm.netlify.app(`netlify/assemble.sh`) |
 | `seo-check-kr/` | 가게 홈페이지 검색 점검 도구 ‘SEO 간판불’(한국어). 사이트는 `site/`, 테스트는 `test/`. 공개는 moonandcalm.netlify.app/ganpan/(`netlify/assemble.sh`) |
-| `saju-web/` | 한국어·영어 사주 사이트 ‘쉬운 사주 노트’(Easy Saju Notes). 첫 화면 메뉴 열두 가지 가운데 오늘의 운세와 타로는 무료, 생년월일로 보는 열 가지는 유료. 사이트는 `site/`, 테스트는 `test/`, HTML은 `tools/build-pages.mjs`로 만듦. 유료 풀이 글과 함수는 비공개 저장소 `saju-app`의 `web/`에만 둠. 공개 주소는 moonandcalm.netlify.app/saju/, /saju/en/(아직 공개 전) |
+| `saju-web/` | 한국어·영어 사주 사이트 ‘쉬운 사주 노트’(Easy Saju Notes). 첫 화면 메뉴 열두 가지 가운데 오늘의 운세와 타로는 무료, 생년월일로 보는 열 가지는 유료. 사이트는 `site/`, 테스트는 `test/`, HTML은 `tools/build-pages.mjs`로 만듦. 유료 풀이 글과 함수는 비공개 저장소 `saju-app`의 `web/`에만 둠. 공개 주소는 moonandcalm.netlify.app/saju/, /saju/en/(2027-01-02 공개, 유료 풀이 판매는 아직) |
 | `estimator-relay/` | 견적 앱 중계 서버(Cloudflare Workers, 아직 배포 안 함). 설계는 `docs/estimator-relay-design.md` |
 | `web-landing/` | GitHub Pages 첫 화면(랜딩), 사주 전자책 무료판 파일(`saju/`), Korea Plus 블로그 이미지(`blog-img/`) |
 | `brand/` | Moon & Calm 로고·아바타 |
@@ -58,7 +58,7 @@ cd estimator-relay && npm install && npm run typecheck && npm test
 ## 배포
 
 - `main`에 푸시하면 GitHub Actions가 랜딩·운세 앱을 GitHub Pages에 올립니다(`pages.yml`의 `paths`에 있는 폴더가 바뀔 때만).
-- 견적 앱(`/estimator/`, `/material-takeoff/`)과 간판불(`/ganpan/`)은 GitHub Pages가 아니라 Moon & Calm 사이트(moonandcalm.netlify.app)에 올립니다. `main`에 병합해도 자동으로 올라가지 않습니다. `netlify/assemble.sh <폴더>`로 사이트 본체(`claude/magical-hamilton-mb9vrx` 브랜치의 `moon-and-calm/public`)와 합친 뒤 Netlify에 배포합니다. Pages의 옛 주소는 새 주소로 넘겨 줍니다.
+- 견적 앱(`/estimator/`, `/material-takeoff/`), 간판불(`/ganpan/`), 사주 노트(`/saju/`)는 GitHub Pages가 아니라 Moon & Calm 사이트(moonandcalm.netlify.app)에 올립니다. `main`에 병합해도 자동으로 올라가지 않습니다. `netlify/assemble.sh <폴더>`로 사이트 본체(`claude/magical-hamilton-mb9vrx` 브랜치의 `moon-and-calm/public`)와 합친 뒤 Netlify에 배포합니다. Pages의 옛 주소는 새 주소로 넘겨 줍니다. 사주 노트를 넣으려면 `SAJU_APP=<saju-app 폴더>`를 함께 줍니다. 배포는 사이트 전체를 바꾸므로, 빠뜨리면 그 쪽이 사라집니다. 올리기 전에 지금 공개된 쪽과 비교합니다.
 - 그래서 `main`에 들어가는 것은 곧 공개됩니다. 공개 전에 링크와 화면을 확인합니다.
 
 ## 작업 규칙
