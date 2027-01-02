@@ -6,7 +6,9 @@ import * as EN from "../site/js/texts-en.js";
 const SITE = new URL("../site/", import.meta.url);
 const BASE = "https://moonandcalm.netlify.app/saju/";
 // 결제 상품. Gumroad 상품이 공개되고 쪽이 열리는 것을 확인한 뒤에만 넣는다: { ko: { url, price }, en: { url, price } }
-const SHOP = null;
+// 2027-01-02에 상품 쪽이 열리는 것과 가격 $4.99를 확인함
+const BUY = "https://shinspire535.gumroad.com/l/saju-online";
+const SHOP = { ko: { url: BUY, price: "4.99달러" }, en: { url: BUY, price: "$4.99" } };
 
 const W = {
   ko: { name: "쉬운 사주 노트", nav: ["운세", "타로", "사주 풀이", "일간", "보는 법"], menu: "주 메뉴", lang: "언어", locale: "ko_KR",
@@ -136,12 +138,12 @@ const tarot = lang => page({ lang, path: "tarot", title: TAROT[lang].title, desc
 
 const R = {
   ko: { title: "내 사주 풀이", desc: "생년월일과 태어난 시각으로 사주 여덟 글자를 찾고 평생운세, 월간·주간 운세, 2027년 건강·재물·토정비결, 궁합을 풀어 주는 유료 풀이입니다.",
-    lead: "구매한 분만 볼 수 있는 풀이입니다. 열쇠를 넣으면 생년월일을 적는 화면이 열립니다.", buy: "구매", price: p => `${p}, 한 번 결제`, closed: "곧 판매를 시작합니다.",
+    lead: "구매한 분만 볼 수 있는 풀이입니다. 열쇠를 넣으면 생년월일을 적는 화면이 열립니다.", buy: "구매", price: p => `${p}, 한 번 결제로 열 가지 모두. Gumroad에서 결제하면 메일로 열쇠가 옵니다.`, closed: "곧 판매를 시작합니다.",
     have: "열쇠가 있다면", key: "구매 메일에 있는 열쇠", open: "열기", keep: "열쇠는 이 기기에 저장해 다음에 바로 열립니다.", forget: "열쇠 지우기",
     inside: "풀이에 담긴 것",
     privacy: "생년월일은 서버로 보내거나 저장하지 않습니다. 풀이는 모두 쓰는 분의 기기에서 계산합니다." },
   en: { title: "Your Saju reading", desc: "A paid Korean Saju reading from your date, time and place of birth: lifetime, monthly and weekly readings, 2027 health, money and Tojeong, and compatibility.",
-    lead: "This reading is for people who have bought it. Enter your key and the birth date form opens.", buy: "Buy", price: p => `${p}, one payment`, closed: "Sales open soon.",
+    lead: "This reading is for people who have bought it. Enter your key and the birth date form opens.", buy: "Buy", price: p => `${p}, one payment for all ten. Pay on Gumroad and your key arrives by email.`, closed: "Sales open soon.",
     have: "Already have a key?", key: "The key in your receipt", open: "Open", keep: "We keep the key on this device so the reading opens next time.", forget: "Remove key",
     inside: "What the reading covers",
     privacy: "Your birth date is never sent to or stored on a server. The reading is worked out on your own device." },
@@ -153,7 +155,7 @@ const read = lang => {
   <section class="ask">
     <h1 id="gate-title">${t.title}</h1>
     <p>${t.lead}</p>
-    ${shop ? `<p><a class="main-button" href="${shop.url}">${t.buy}</a> <span>${t.price(shop.price)}</span></p>` : `<p><b>${t.closed}</b></p>`}
+    ${shop ? `<p><a class="main-button" href="${shop.url}">${t.buy}</a></p><p>${t.price(shop.price)}</p>` : `<p><b>${t.closed}</b></p>`}
     <form id="unlock" novalidate>
       <h2>${t.have}</h2>
       <div class="field">

@@ -167,6 +167,13 @@ test("Gumroad 연결과 유료 풀이 글이 공개 파일에 없다", () => {
     assert.doesNotMatch(s, /saju-2027-reading|지장간들|해중금 노중화|정보가 없는/, f);
   }
 });
+test("구매 버튼: 두 언어 모두 공개된 상품으로 간다", async () => {
+  for (const [dir, price] of [["", "4.99달러"], ["en/", "$4.99"]]) {
+    await go(dir + "read.html");
+    assert.equal(await page.$eval("#gate a.main-button", a => a.href), "https://shinspire535.gumroad.com/l/saju-online");
+    assert.ok((await page.textContent("#gate")).includes(price));
+  }
+});
 test("열쇠: 형식을 먼저 보고, 판매 전이면 그렇게 말한다", async () => {
   await go("read.html");
   await page.fill("#key", "1234"); await page.click("#unlock button");
@@ -180,7 +187,7 @@ test("모든 쪽: 가로 넘침, 오류, 끊긴 링크가 없다", async () => {
     await page.setViewportSize({ width, height: 800 });
     await go(dir + p);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${dir}${p} ${width}`);
-    if (width === 320) for (const href of await page.$$eval("a[href], link[href]:not([rel=canonical]):not([rel=alternate])", a => a.map(x => x.href))) assert.equal((await page.request.get(href)).status(), 200, href);
+    if (width === 320) for (const href of await page.$$eval("a[href], link[href]:not([rel=canonical]):not([rel=alternate])", a => a.map(x => x.href).filter(h => h.startsWith(location.origin)))) assert.equal((await page.request.get(href)).status(), 200, href);
   }
   assert.deepEqual(errors, []);
   assert.ok(requests.every(u => u.startsWith(base)));

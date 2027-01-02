@@ -1,8 +1,8 @@
 # 쉬운 사주 노트 (Easy Saju Notes)
 
-한국어와 영어로 된 사주 사이트입니다. 첫 화면은 정통운세(다섯 가지), 생활운세(네 가지), 애정/궁합(세 가지) 메뉴입니다. 오늘의 띠별 운세와 타로는 무료이고, 생년월일로 보는 나머지 열 가지는 구매한 사람만 엽니다. **아직 공개하지 않았습니다**(2027-01-02).
+한국어와 영어로 된 사주 사이트입니다. 첫 화면은 정통운세(다섯 가지), 생활운세(네 가지), 애정/궁합(세 가지) 메뉴입니다. 오늘의 띠별 운세와 타로는 무료이고, 생년월일로 보는 나머지 열 가지는 구매한 사람만 엽니다. 2027-01-02에 사이트와 Gumroad 상품($4.99)을 공개했습니다.
 
-| 언어 | 공개할 주소 |
+| 언어 | 주소 |
 |---|---|
 | 한국어 (유튜브에는 이 주소를 넣음) | `https://moonandcalm.netlify.app/saju/` |
 | 영어 | `https://moonandcalm.netlify.app/saju/en/` |
@@ -34,13 +34,13 @@ node tools/build-pages.mjs && node --test test/*.test.mjs
 SAJU_SITE=<shin0914>/saju-web/site node --test web/test/*.test.mjs
 ```
 
-## 공개하는 순서
+## 판매와 배포
 
-1. Gumroad 상품은 초안까지 만들었습니다(2027-01-02, $4.99, 주소 끝부분 `saju-online`, 표지 `store/cover.png`). 상품의 Content 쪽에서 Insert → License key를 넣어야 구매자에게 열쇠가 나갑니다.
-2. Netlify 환경 변수 `SAJU_PRODUCT_ID`(범위에 Functions 포함)에 상품 번호 `pzF0xks3zpQbiQsS5Ny3Jg==`를 넣습니다. 없으면 풀이 쪽은 "아직 판매를 시작하지 않았습니다"라고 답합니다.
-3. 상품 쪽이 열리는지 확인하고 `tools/build-pages.mjs`의 `SHOP`에 주소와 가격을 적어 다시 만듭니다.
-4. `SAJU_APP=<saju-app 폴더> netlify/assemble.sh <출력 폴더>`로 묶어 배포합니다.
-5. 실제 열쇠로 한 번 열어 봅니다.
+- 상품: `https://shinspire535.gumroad.com/l/saju-online`($4.99, 2027-01-02 공개). License key가 상품 내용에 들어 있어 구매할 때마다 열쇠가 나갑니다.
+- Netlify 환경 변수 `SAJU_PRODUCT_ID`에 상품 번호가 들어 있습니다. 바꾸면 다시 배포해야 적용됩니다.
+- 가격이나 주소를 바꾸면 `tools/build-pages.mjs`의 `SHOP`도 고쳐 다시 만듭니다.
+- 배포: `SAJU_APP=<saju-app 폴더> netlify/assemble.sh <출력 폴더>`로 묶습니다. 사이트 전체가 바뀌므로 지금 공개된 쪽과 비교한 뒤 올립니다.
+- 실제 구매 열쇠로 여는 확인은 아직 하지 않았습니다(2027-01-02).
 
 ## 계산 근거
 
